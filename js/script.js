@@ -2008,9 +2008,86 @@ function resetComprobante() {
 }
 
 // =============================================================================
-// 6. CONFIRMAR PEDIDO (CREACIÓN CON negocio_id Y CHECKOUT WHATSAPP)
+// 6. CONFIRMAR PEDIDO (SOLO RPC registrar_pedido_seguro + CHECKOUT WHATSAPP)
 // =============================================================================
+const CHECKOUT_TIMEOUT_MS = 20000;
+const REGEX_UUID_CHECKOUT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Estado del checkout: bloqueo síncrono anti doble clic + clave de idempotencia por intento
+let checkoutEnCurso = false;
+let checkoutPedidoConfirmado = false;
+let checkoutIntento = null; // { huella, clave, comprobantePath }
+
+function generarUuidV4() {
+  if (window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const b = new Uint8Array(16);
+  if (window.crypto && typeof crypto.getRandomValues === 'function') {
+    crypto.getRandomValues(b);
+  } else {
+    for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+  }
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+// Un intento = una clave. Se conserva mientras el contenido del pedido no cambie, así un
+// reintento tras un corte de red devuelve el mismo pedido en vez de duplicarlo; si el
+// cliente cambia carrito, datos o comprobante se genera una clave nueva.
+function obtenerIntentoCheckout(huella) {
+  if (!checkoutIntento || checkoutIntento.huella !== huella) {
+    checkoutIntento = { huella, clave: generarUuidV4(), comprobantePath: null };
+  }
+  return checkoutIntento;
+}
+
+function prepararNuevoIntentoCheckout() {
+  checkoutPedidoConfirmado = false;
+  const btn = $('#btnConfirmOrder');
+  if (btn && !checkoutEnCurso) btn.disabled = false;
+}
+
+function mensajeErrorCheckout(error) {
+  const code = String(error?.code || '');
+  const msg = String(error?.message || '');
+  if (code === 'P0001' && msg) return msg;
+  if (code === 'PGRST202' || code === '42883') {
+    return 'La tienda se está actualizando. Intenta de nuevo en unos minutos.';
+  }
+  if (code === '22P02') {
+    return 'Hay datos inválidos en tu pedido. Revisa tu carrito e intenta nuevamente.';
+  }
+  if (!code && /fetch|network|timeout|abort|load failed/i.test(msg)) {
+    return 'No hay conexión con el servidor. Revisa tu internet e intenta de nuevo; tu pedido no se duplicará.';
+  }
+  return 'No se pudo registrar el pedido. Intenta nuevamente.';
+}
+
+async function llamarRegistrarPedidoSeguro(params) {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  let builder = supabaseClient.rpc('registrar_pedido_seguro', params);
+  if (controller && typeof builder.abortSignal === 'function') {
+    builder = builder.abortSignal(controller.signal);
+  }
+  let timeoutId = null;
+  const timeoutPromise = new Promise((resolve) => {
+    timeoutId = setTimeout(() => {
+      if (controller) controller.abort();
+      resolve({ data: null, error: { message: 'timeout al registrar el pedido' } });
+    }, CHECKOUT_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([Promise.resolve(builder), timeoutPromise]);
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
+}
+
 async function confirmOrder() {
+  // Bloqueo síncrono: ningún await entre esta comprobación y la asignación (doble clic)
+  if (checkoutEnCurso || checkoutPedidoConfirmado) return;
+
   const nombre = $('#cNombre').value.trim(), telefono = $('#cTelefono').value.trim();
   const tipo = $('#cTipoEntrega').value, direccion = $('#cDireccion').value.trim();
   if (!nombre || !telefono) return showToast('Completa nombre y teléfono', 'warning');
@@ -2023,24 +2100,38 @@ async function confirmOrder() {
   }
   const esMetodoDigital = METODOS_PAGO_DIGITALES.includes(selectedPayment);
   if (esMetodoDigital && !comprobanteFile) return showToast('Adjunta la captura de tu pago', 'warning');
+  if (!cart.length) return showToast('Tu carrito está vacío', 'warning');
 
-  const total = getCartTotal();
+  const itemInvalido = cart.find(i =>
+    !REGEX_UUID_CHECKOUT.test(String(i.id || '')) ||
+    !Number.isInteger(Number(i.qty)) || Number(i.qty) < 1 || Number(i.qty) > 100
+  );
+  if (itemInvalido) {
+    return showToast('Hay productos o cantidades inválidas en tu carrito (cada cantidad debe ser de 1 a 100). Revísalo e intenta de nuevo.', 'warning');
+  }
+
+  if (!supabaseClient) return showToast('Error de conexión con el servidor. Intenta nuevamente.', 'danger');
+  if (!window.negocioActual || !window.negocioActual.id) {
+    return showToast('Error: No se ha identificado la tienda activa.', 'danger');
+  }
+
+  const telefonoLimpio = telefono.replace(/[\s\-()]/g, '').replace(/^\+?51(?=\d{9}$)/, '');
+  const itemsRpcPayload = cart.map(i => ({ producto_id: String(i.id), cantidad: Number(i.qty) }));
+  const huella = JSON.stringify([
+    window.negocioActual.id, nombre, telefonoLimpio, tipo,
+    tipo === 'Delivery' ? direccion : '', pagoLabel, itemsRpcPayload,
+    comprobanteFile ? [comprobanteFile.name, comprobanteFile.size, comprobanteFile.lastModified] : null
+  ]);
+  const intento = obtenerIntentoCheckout(huella);
+
+  checkoutEnCurso = true;
   const btn = $('#btnConfirmOrder'), orig = btn.innerHTML;
   btn.disabled = true; btn.innerHTML = 'Procesando...';
+  let pedidoRegistrado = false;
 
   try {
-    if (!supabaseClient) {
-      showToast('Error de conexión con el servidor. Intenta nuevamente.', 'danger');
-      return;
-    }
-    if (!window.negocioActual || !window.negocioActual.id) {
-      showToast('Error: No se ha identificado la tienda activa.', 'danger');
-      return;
-    }
-
-    const telefonoLimpio = telefono.replace(/[\s\-()]/g, '').replace(/^\+?51(?=\d{9}$)/, '');
-    let comprobantePath = null;
-    if (comprobanteFile) {
+    // Comprobante: se sube una sola vez por intento (un reintento reutiliza la misma ruta)
+    if (comprobanteFile && !intento.comprobantePath) {
       const rawExt = (comprobanteFile.name.split('.').pop() || '').toLowerCase();
       const allowedExts = { jpg: 'jpg', jpeg: 'jpeg', png: 'png', webp: 'webp' };
       const mimeExts = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
@@ -2049,89 +2140,55 @@ async function confirmOrder() {
         showToast('Formato de imagen no válido. Usa JPG, PNG o WEBP.', 'warning');
         return;
       }
-      const uuid = (window.crypto && crypto.randomUUID)
-        ? crypto.randomUUID()
-        : `${Date.now()}_${Math.random().toString(16).slice(2)}_${Math.random().toString(16).slice(2)}`;
-      comprobantePath = `pedidos/${uuid}.${ext}`;
+      const rutaNueva = `pedidos/${generarUuidV4()}.${ext}`;
       const { error: upErr } = await supabaseClient.storage
         .from('comprobantes')
-        .upload(comprobantePath, comprobanteFile, { upsert: false, contentType: comprobanteFile.type || `image/${ext === 'jpg' ? 'jpeg' : ext}` });
+        .upload(rutaNueva, comprobanteFile, { upsert: false, contentType: comprobanteFile.type || `image/${ext === 'jpg' ? 'jpeg' : ext}` });
       if (upErr) {
         console.error('Error subiendo comprobante:', upErr);
-        showToast('No se pudo subir el comprobante (máx. 5 MB, JPG/PNG/WEBP).', 'danger');
+        showToast('No se pudo subir el comprobante (máx. 5 MB, JPG/PNG/WEBP). Tu carrito sigue intacto.', 'danger');
         return;
       }
+      intento.comprobantePath = rutaNueva;
+    }
+    const comprobantePath = intento.comprobantePath;
+
+    // REGISTRO DEL PEDIDO: únicamente por RPC (precios y total los calcula el servidor)
+    const { data: rpcPedido, error: rpcErr } = await llamarRegistrarPedidoSeguro({
+      p_negocio_id: window.negocioActual.id,
+      p_nombre: nombre,
+      p_telefono: telefonoLimpio,
+      p_tipo_entrega: tipo,
+      p_direccion: tipo === 'Delivery' ? direccion : null,
+      p_metodo_pago: pagoLabel,
+      p_comprobante_url: comprobantePath,
+      p_items: itemsRpcPayload,
+      p_idempotency_key: intento.clave
+    });
+
+    if (rpcErr || !rpcPedido || !rpcPedido.numero_pedido) {
+      console.error('Error registrando pedido:', rpcErr);
+      // Sin WhatsApp y sin vaciar el carrito: el cliente puede corregir o reintentar
+      showToast(mensajeErrorCheckout(rpcErr), 'danger');
+      return;
     }
 
-    // REGISTRO DEL PEDIDO MULTI-TENANT
-    let numeroPedido = null;
-    let pedidoId = null;
-
-    // 1. Inserción directa en tabla 'pedidos' vinculando obligatoriamente negocio_id
-    const pedidoPayload = {
-      negocio_id: window.negocioActual.id,
-      cliente_nombre: nombre,
-      cliente_telefono: telefonoLimpio,
-      tipo_entrega: tipo,
-      direccion: tipo === 'Delivery' ? direccion : null,
-      metodo_pago: pagoLabel,
-      total: total,
-      comprobante_url: comprobantePath
-    };
-
-    const { data: pedidoData, error: pedidoErr } = await supabaseClient
-      .from('pedidos')
-      .insert(pedidoPayload)
-      .select('id, numero_pedido')
-      .single();
-
-    if (!pedidoErr && pedidoData) {
-      pedidoId = pedidoData.id;
-      numeroPedido = pedidoData.numero_pedido;
-
-      // Inserción de los items del pedido
-      const itemsPayload = cart.map(i => ({
-        pedido_id: pedidoId,
-        producto_id: String(i.id),
-        producto_nombre: i.name,
-        precio_unitario: Number(i.price),
-        cantidad: Number(i.qty),
-        subtotal: Number(i.price * i.qty)
-      }));
-
-      const { error: itemsErr } = await supabaseClient
-        .from('pedido_items')
-        .insert(itemsPayload);
-
-      if (itemsErr) console.warn('Advertencia al registrar pedido_items:', itemsErr);
-    } else {
-      // Fallback a función RPC si estuviera configurada en Supabase
-      const itemsRpcPayload = cart.map(i => ({ producto_id: String(i.id), cantidad: Number(i.qty) }));
-      const { data: rpcPedido, error: rpcErr } = await supabaseClient.rpc('registrar_pedido_seguro', {
-        p_negocio_id: window.negocioActual.id,
-        p_nombre: nombre,
-        p_telefono: telefonoLimpio,
-        p_tipo_entrega: tipo,
-        p_direccion: tipo === 'Delivery' ? direccion : null,
-        p_metodo_pago: pagoLabel,
-        p_comprobante_url: comprobantePath,
-        p_items: itemsRpcPayload
-      });
-
-      if (rpcErr || !rpcPedido) {
-        console.error('Error registrando pedido:', pedidoErr || rpcErr);
-        showToast((pedidoErr && pedidoErr.message) || (rpcErr && rpcErr.message) || 'No se pudo registrar el pedido. Intenta nuevamente.', 'danger');
-        return;
-      }
-      numeroPedido = rpcPedido.numero_pedido;
-    }
+    pedidoRegistrado = true;
+    checkoutPedidoConfirmado = true;
+    const numeroPedido = rpcPedido.numero_pedido;
+    const totalServidor = Number(rpcPedido.total);
+    const total = Number.isFinite(totalServidor) ? totalServidor : getCartTotal();
+    const lineas = Array.isArray(rpcPedido.items) && rpcPedido.items.length
+      ? rpcPedido.items.map(it => ({ qty: Number(it.cantidad), name: String(it.nombre || ''), subtotal: Number(it.subtotal) }))
+      : cart.map(i => ({ qty: i.qty, name: i.name, subtotal: i.price * i.qty }));
+    checkoutIntento = null;
 
     // CHECKOUT WHATSAPP DINÁMICO
     const storeName = window.negocioActual.nombre || 'Tienda';
     const storeWa = (window.negocioActual.whatsapp || window.WHATSAPP_NUMBER || '').replace(/\D/g, '');
-    let msg = `🛒 *NUEVO PEDIDO #${numeroPedido || ''} - ${storeName}*\n👤 ${nombre}\n📱 ${telefono}\n📍 ${tipo}\n`;
+    let msg = `🛒 *NUEVO PEDIDO #${numeroPedido} - ${storeName}*\n👤 ${nombre}\n📱 ${telefono}\n📍 ${tipo}\n`;
     if (tipo === 'Delivery') msg += `🏠 ${direccion}\n`;
-    cart.forEach(i => { msg += `• ${i.qty}× ${i.name} — ${formatPrice(i.price * i.qty)}\n`; });
+    lineas.forEach(l => { msg += `• ${l.qty}× ${l.name} — ${formatPrice(l.subtotal)}\n`; });
     msg += `\n*TOTAL: ${formatPrice(total)}*`;
     if (esMetodoDigital) {
       const storeNamePlano = sanitizarTextoPlanoWa(storeName, 100) || 'Tienda';
@@ -2153,8 +2210,15 @@ async function confirmOrder() {
       const m = bootstrap.Modal.getInstance($('#checkoutModal')); if(m) m.hide();
       const o = bootstrap.Offcanvas.getInstance($('#cartOffcanvas')); if(o) o.hide();
     }, 1000);
-  } catch (err) { console.error(err); showToast('Error procesando el pedido', 'danger'); }
-  finally { btn.disabled = false; btn.innerHTML = orig; }
+  } catch (err) {
+    console.error(err);
+    showToast(mensajeErrorCheckout(err), 'danger');
+  } finally {
+    checkoutEnCurso = false;
+    btn.innerHTML = orig;
+    // Tras éxito queda deshabilitado (el pedido ya existe) hasta abrir un nuevo checkout
+    btn.disabled = pedidoRegistrado;
+  }
 }
 
 // =============================================================================
@@ -2189,7 +2253,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if ($('#btnClearCart')) $('#btnClearCart').addEventListener('click', clearCart);
   if ($('#btnCheckout')) $('#btnCheckout').addEventListener('click', () => {
     if (!cart.length) return;
-    renderCheckoutSummary(); selectedPayment = null;
+    renderCheckoutSummary(); selectedPayment = null; prepararNuevoIntentoCheckout();
     $$('.payment-option').forEach(el => el.classList.remove('selected'));
     renderPaymentPanel(null);
     cargarMetodosPagoCheckout(false);
