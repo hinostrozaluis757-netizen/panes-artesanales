@@ -402,6 +402,13 @@ let datosPagosActual = null;
 let cart = [];
 let selectedPayment = null;
 let comprobanteFile = null;
+let comprobanteProcesado = null; // { blob, file, ext, mime, width, height, bytes, originalBytes, previewUrl }
+let comprobanteProcesandoPromesa = null;
+let comprobanteSeq = 0;
+const COMPROBANTE_MAX_WIDTH_PX = 1200;
+const COMPROBANTE_MAX_HEIGHT_PX = 1600;
+const COMPROBANTE_TARGET_MAX_BYTES = 148 * 1000; // < 150 KB
+const COMPROBANTE_MAX_INPUT_BYTES = 10 * 1024 * 1024; // 10 MB
 let catalogoProductos = [];
 let categoriaActiva = 'Todos';
 let textoBusquedaCatalogo = '';
@@ -1992,17 +1999,77 @@ function renderPaymentPanel(method) {
 }
 
 // 5. COMPROBANTE
-function handleComprobanteSelect(e) {
-  const file = e.target.files[0]; if (!file) return;
+function limpiarComprobanteProcesado() {
+  if (window.ImageCompressor && typeof window.ImageCompressor.revokePreview === 'function') {
+    window.ImageCompressor.revokePreview(comprobanteProcesado);
+  } else if (comprobanteProcesado && comprobanteProcesado.previewUrl) {
+    try { URL.revokeObjectURL(comprobanteProcesado.previewUrl); } catch (_) {}
+  }
+  comprobanteProcesado = null;
+}
+
+async function procesarComprobanteSeguro(file) {
+  if (!window.ImageCompressor || typeof window.ImageCompressor.compressToWebp !== 'function') {
+    throw new Error('No se cargó el módulo de compresión de imágenes.');
+  }
+  return window.ImageCompressor.compressToWebp(file, {
+    maxWidth: COMPROBANTE_MAX_WIDTH_PX,
+    maxHeight: COMPROBANTE_MAX_HEIGHT_PX,
+    targetMaxBytes: COMPROBANTE_TARGET_MAX_BYTES,
+    maxInputBytes: COMPROBANTE_MAX_INPUT_BYTES
+  });
+}
+
+async function handleComprobanteSelect(e) {
+  const input = e?.target || $('#comprobanteInput');
+  const file = input?.files?.[0];
+  if (!file) return;
+
+  const seq = ++comprobanteSeq;
   comprobanteFile = file;
-  const reader = new FileReader();
-  reader.onload = (ev) => { $('#comprobanteImg').src = ev.target.result; $('#comprobanteLabel').style.display = 'none'; $('#comprobantePreview').style.display = 'block'; };
-  reader.readAsDataURL(file);
+  limpiarComprobanteProcesado();
+
+  if ($('#comprobanteInfo')) {
+    $('#comprobanteInfo').textContent = 'Optimizando comprobante a WebP...';
+  }
+
+  const tarea = procesarComprobanteSeguro(file);
+  comprobanteProcesandoPromesa = tarea;
+
+  try {
+    const procesado = await tarea;
+    if (seq !== comprobanteSeq) {
+      if (window.ImageCompressor) window.ImageCompressor.revokePreview(procesado);
+      return;
+    }
+
+    comprobanteProcesado = procesado;
+    if ($('#comprobanteImg')) $('#comprobanteImg').src = procesado.previewUrl;
+    if ($('#comprobanteLabel')) $('#comprobanteLabel').style.display = 'none';
+    if ($('#comprobantePreview')) $('#comprobantePreview').style.display = 'block';
+    if ($('#comprobanteInfo')) {
+      const formatFn = window.ImageCompressor?.formatBytes || ((b) => `${(b / 1024).toFixed(1)} KB`);
+      $('#comprobanteInfo').textContent = `${formatFn(procesado.originalBytes)} → ${formatFn(procesado.bytes)} (${procesado.ext.toUpperCase()})`;
+    }
+  } catch (err) {
+    if (seq !== comprobanteSeq) return;
+    resetComprobante();
+    showToast(escHtml(err?.message || 'Formato de imagen no válido. Usa JPG, PNG o WEBP.'), 'warning');
+  } finally {
+    if (comprobanteProcesandoPromesa === tarea) {
+      comprobanteProcesandoPromesa = null;
+    }
+  }
 }
 
 function resetComprobante() {
+  comprobanteSeq++;
   comprobanteFile = null;
+  comprobanteProcesandoPromesa = null;
+  limpiarComprobanteProcesado();
   if ($('#comprobanteInput')) $('#comprobanteInput').value = '';
+  if ($('#comprobanteImg')) $('#comprobanteImg').removeAttribute('src');
+  if ($('#comprobanteInfo')) $('#comprobanteInfo').textContent = '';
   if ($('#comprobanteLabel')) $('#comprobanteLabel').style.display = 'block';
   if ($('#comprobantePreview')) $('#comprobantePreview').style.display = 'none';
 }
@@ -2130,23 +2197,41 @@ async function confirmOrder() {
   let pedidoRegistrado = false;
 
   try {
-    // Comprobante: se sube una sola vez por intento (un reintento reutiliza la misma ruta)
+    if (comprobanteProcesandoPromesa) {
+      await comprobanteProcesandoPromesa.catch(() => {});
+    }
+
+    if (esMetodoDigital && !comprobanteFile) {
+      showToast('El comprobante seleccionado no es válido. Adjunta una imagen JPG, PNG o WEBP.', 'warning');
+      return;
+    }
+
+    // Comprobante: se optimiza a WebP (< 150 KB) y se sube una sola vez por intento
     if (comprobanteFile && !intento.comprobantePath) {
-      const rawExt = (comprobanteFile.name.split('.').pop() || '').toLowerCase();
-      const allowedExts = { jpg: 'jpg', jpeg: 'jpeg', png: 'png', webp: 'webp' };
-      const mimeExts = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
-      const ext = allowedExts[rawExt] || mimeExts[comprobanteFile.type];
-      if (!ext) {
-        showToast('Formato de imagen no válido. Usa JPG, PNG o WEBP.', 'warning');
-        return;
+      let archivoComprobante = comprobanteProcesado;
+      if (!archivoComprobante || !archivoComprobante.blob) {
+        try {
+          archivoComprobante = await procesarComprobanteSeguro(comprobanteFile);
+          limpiarComprobanteProcesado();
+          comprobanteProcesado = archivoComprobante;
+        } catch (compErr) {
+          resetComprobante();
+          showToast(escHtml(compErr?.message || 'Formato de imagen no válido. Usa JPG, PNG o WEBP.'), 'warning');
+          return;
+        }
       }
-      const rutaNueva = `pedidos/${generarUuidV4()}.${ext}`;
+
+      const rutaNueva = `pedidos/${generarUuidV4()}.${archivoComprobante.ext}`;
       const { error: upErr } = await supabaseClient.storage
         .from('comprobantes')
-        .upload(rutaNueva, comprobanteFile, { upsert: false, contentType: comprobanteFile.type || `image/${ext === 'jpg' ? 'jpeg' : ext}` });
+        .upload(rutaNueva, archivoComprobante.blob, {
+          upsert: false,
+          contentType: archivoComprobante.mime,
+          cacheControl: '3600'
+        });
       if (upErr) {
         console.error('Error subiendo comprobante:', upErr);
-        showToast('No se pudo subir el comprobante (máx. 5 MB, JPG/PNG/WEBP). Tu carrito sigue intacto.', 'danger');
+        showToast('No se pudo subir el comprobante. Tu carrito sigue intacto.', 'danger');
         return;
       }
       intento.comprobantePath = rutaNueva;

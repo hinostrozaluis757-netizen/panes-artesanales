@@ -685,7 +685,7 @@
                     accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                   >
                   <div class="form-text small">
-                    Solo JPG, PNG o WebP (máx. 5 MB). Se redimensiona a máx. 1600 px de ancho y se optimiza (~0.8) antes de subir.
+                    Solo JPG, PNG o WebP (máx. 10 MB de entrada). Se optimiza automáticamente a WebP (&lt; 150 KB) antes de subir.
                   </div>
                   <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2">
                     <span class="badge bg-secondary-subtle text-dark border small" id="disenoPortadaPesoInfo">
@@ -913,8 +913,12 @@
           </div>
           <div class="mb-3">
             <label class="form-label small fw-bold">Foto (Opcional)</label>
-            <input type="file" class="form-control" id="pImagen" accept="image/*">
-            <img id="pPreview" class="mt-2 rounded shadow-sm" style="max-height: 100px; display: none;">
+            <input type="file" class="form-control" id="pImagen" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+            <div class="form-text small">Solo JPG, PNG o WebP (máx. 10 MB). Se optimiza automáticamente a WebP (&lt; 150 KB) antes de subir.</div>
+            <div class="mt-2 d-flex align-items-center gap-2 flex-wrap">
+              <img id="pPreview" class="rounded shadow-sm" style="max-height: 100px; display: none;" alt="Vista previa del producto">
+              <span class="badge bg-secondary-subtle text-dark border small d-none" id="pImagenPesoInfo"></span>
+            </div>
           </div>
         </form>
       </div>
@@ -1062,6 +1066,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode"></script>
 <script src="js/config.js"></script>
+<script src="js/image-compressor.js"></script>
 <script src="js/admin.js"></script>
 <script>
   if ('serviceWorker' in navigator) {

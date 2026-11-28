@@ -1,8 +1,9 @@
-const CACHE_NAME = 'catalogo-pwa-v6';
+const CACHE_NAME = 'catalogo-pwa-v7';
 const urlsToCache = [
   './',
   './index.html',
   './css/styles.css',
+  './js/image-compressor.js',
   './js/script.js',
   './js/config.js'
 ];

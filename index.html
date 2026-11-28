@@ -271,9 +271,9 @@
           <div id="comprobanteSection" style="display: none;">
             <h6 class="fw-bold mb-3 mt-3" style="color: var(--verde-bosque);"><span class="step-badge">4</span> Adjuntar comprobante *</h6>
             <div class="comprobante-upload">
-              <input type="file" id="comprobanteInput" accept="image/*" hidden>
-              <label for="comprobanteInput" class="comprobante-label" id="comprobanteLabel"><i class="bi bi-cloud-arrow-up fs-1 d-block mb-2"></i><div class="fw-bold">Sube la captura de tu pago</div></label>
-              <div class="comprobante-preview" id="comprobantePreview" style="display: none;"><img id="comprobanteImg" alt="Comprobante"><div class="comprobante-actions mt-2"><button type="button" class="btn-remove-comprobante" id="btnRemoveComprobante"><i class="bi bi-x-circle"></i> Quitar</button></div></div>
+              <input type="file" id="comprobanteInput" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
+              <label for="comprobanteInput" class="comprobante-label" id="comprobanteLabel"><i class="bi bi-cloud-arrow-up fs-1 d-block mb-2"></i><div class="fw-bold">Sube la captura de tu pago</div><div class="small text-muted mt-1">JPG, PNG o WebP (se optimiza automáticamente a WebP &lt; 150 KB)</div></label>
+              <div class="comprobante-preview" id="comprobantePreview" style="display: none;"><img id="comprobanteImg" alt="Comprobante"><div class="comprobante-actions mt-2"><span class="comprobante-filename" id="comprobanteInfo"></span><button type="button" class="btn-remove-comprobante" id="btnRemoveComprobante"><i class="bi bi-x-circle"></i> Quitar</button></div></div>
             </div>
           </div>
         </div>
@@ -307,6 +307,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
+  <script src="js/image-compressor.js"></script>
   <script src="js/script.js"></script>
 
   <script>
