@@ -1004,12 +1004,21 @@ async function renderOrders(orders) {
     if (error || !updData || updData.length === 0) {
       if (error) console.error(error);
       sel.value = sel.dataset.prev;
-      return toast('Error al actualizar el estado', 'danger');
+      const msg = (error?.code === 'P0001' && error?.message)
+        ? esc(error.message)
+        : 'Error al actualizar el estado';
+      return toast(msg, 'danger');
     }
     const order = allOrders.find(o => String(o.id) === String(id)); if (order) order.estado = newState;
     sel.className = `form-select form-select-sm badge-estado estado-${newState}`;
     sel.dataset.prev = newState;
-    toast(`Pedido actualizado a ${newState}`); renderDashboard(); renderCaja();
+    toast(`Pedido actualizado a ${newState}`);
+    renderDashboard();
+    renderCaja();
+    if (newState === 'cancelado') {
+      await Promise.all([loadProducts(), cargarAlertasVencimiento()])
+        .catch(err => console.warn('Error refrescando stock tras cancelación:', err));
+    }
   }));
 }
 

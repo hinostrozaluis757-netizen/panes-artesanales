@@ -534,6 +534,40 @@ h1, h2, h3, h4, .serif-font {
   background-color: var(--dorado-pan);
 }
 
+.badge-agotado {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background-color: rgba(185, 28, 28, 0.94);
+  backdrop-filter: blur(4px);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 6px 13px;
+  border-radius: 50px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+  z-index: 2;
+}
+
+.product-card-agotado {
+  opacity: 0.88;
+}
+.product-card-agotado:hover {
+  transform: none;
+  box-shadow: var(--sombra-card) !important;
+  border-color: var(--borde-calido) !important;
+}
+.product-card-agotado .product-img-wrapper img,
+.product-card-agotado .product-img-placeholder {
+  opacity: 0.65;
+  filter: grayscale(40%);
+}
+.product-card-agotado:hover .product-img-wrapper img {
+  transform: none;
+}
+
 .product-body {
   padding: 22px 24px;
   display: flex;
@@ -588,6 +622,21 @@ h1, h2, h3, h4, .serif-font {
 }
 .btn-order-item:active {
   transform: scale(0.97);
+}
+.btn-order-item:disabled,
+.btn-order-item-disabled {
+  background-color: #e2e8f0;
+  color: #64748b;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+.btn-order-item:disabled:hover,
+.btn-order-item-disabled:hover {
+  background-color: #e2e8f0;
+  color: #64748b;
+  transform: none;
+  box-shadow: none;
 }
 
 /* ============================================
@@ -800,6 +849,13 @@ footer {
 .qty-btn:hover {
   background-color: var(--verde-bosque);
   color: #fff;
+}
+.qty-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  background: #f1f5f9;
+  color: #64748b;
+  border-color: #cbd5e1;
 }
 
 .qty-value {
