@@ -53,17 +53,10 @@ h1, h2, h3, h4, .serif-font {
 }
 
 /* ============================================
-   BARRA SUPERIOR Y NAVBAR (EFECTO CRISTAL)
+   NAVBAR (EFECTO CRISTAL)
    ============================================ */
-.top-bar {
-  background-color: var(--verde-bosque);
-  color: var(--crema-fondo);
-  font-size: 0.82rem;
-  padding: 8px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
 .navbar {
+  top: 0;
   background-color: rgba(253, 251, 247, 0.94);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -1069,13 +1062,6 @@ footer {
 @media (max-width: 768px) {
   body {
     padding-bottom: 70px; /* Evita que el botón flotante de WhatsApp tape contenido */
-  }
-  .top-bar {
-    font-size: 0.75rem;
-    text-align: center;
-  }
-  .top-bar .container {
-    justify-content: center !important;
   }
   .brand-main-name {
     font-size: 1.35rem;

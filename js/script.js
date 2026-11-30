@@ -1160,7 +1160,7 @@ function aplicarCustomOverrides(negocio) {
     }
   }
 
-  // 2. Sobrescritura de Color Primario (marca, top-bar, títulos, pills y fondo oscuro derivado)
+  // 2. Sobrescritura de Color Primario (marca, títulos, pills y fondo oscuro derivado)
   const customPrimario = normalizarHexColor(negocio.color_primario);
   if (customPrimario) {
     const primarioOscuro = oscurecerHex(customPrimario, 0.22);
@@ -1271,32 +1271,11 @@ function hidratarDOM(negocio) {
   if ($('#cartaTitulo')) $('#cartaTitulo').textContent = plantilla.cartaTitulo;
   renderCategoryPills([], plantilla);
 
-  // 6. Configuración dinámica de enlaces, Top Bar, Footer y WhatsApp
+  // 6. Configuración dinámica de enlaces, Navbar, Footer y WhatsApp
   const rawPhone = negocio.whatsapp || window.WHATSAPP_NUMBER || '51926549398';
   const cleanPhone = String(rawPhone).replace(/\D/g, '');
   const formattedPhone = formatPhone(cleanPhone);
   const waBaseUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent('Hola ' + negocio.nombre + ', quisiera hacer un pedido')}`;
-
-  if (negocio.slug === 'don-roberto') {
-    if ($('#topBarLeft')) {
-      const nombreSeguro = escHtml((negocio && negocio.nombre) || 'Catálogo Digital');
-      $('#topBarLeft').innerHTML = String(negocio.direccion || '').trim()
-        ? `<i class="bi bi-geo-alt-fill text-warning me-1"></i> ${escHtml(negocio.direccion.trim())}`
-        : `<i class="bi bi-award-fill text-warning me-1"></i> <strong>${nombreSeguro}</strong> · Productos Artesanales y Pedidos Online`;
-    }
-    if ($('#topBarRight')) {
-      $('#topBarRight').innerHTML = '<span class="me-3"><i class="bi bi-star-fill text-warning me-1"></i> Calidad artesanal todos los días</span><span><i class="bi bi-envelope-fill text-warning me-1"></i> panes.donroberto@gmail.com</span>';
-    }
-  } else {
-    if ($('#topBarLeft')) {
-      $('#topBarLeft').innerHTML = String(negocio.direccion || '').trim()
-        ? `<i class="bi bi-geo-alt-fill text-warning me-1"></i> ${escHtml(negocio.direccion.trim())}`
-        : `<i class="bi ${escHtml(plantilla.icono)} text-warning me-1"></i> <strong>${escHtml(negocio.nombre)}</strong> · Catálogo Online`;
-    }
-    if ($('#topBarRight')) {
-      $('#topBarRight').innerHTML = `<span><i class="bi bi-whatsapp text-warning me-1"></i> Pedidos directos al ${escHtml(formattedPhone)}</span>`;
-    }
-  }
 
   renderUbicacion(negocio, waBaseUrl);
 
