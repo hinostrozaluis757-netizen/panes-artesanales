@@ -1112,14 +1112,54 @@ async function loadProducts() {
   actualizarSugerenciasPOS();
 }
 
-function renderAdminProducts() {
-  const filtered = currentAdminCategory === 'Todos' ? allProducts : allProducts.filter(p => p.categoria === currentAdminCategory);
-  if (!filtered.length) { $('#productsTable').innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No hay productos en esta categoría.</td></tr>'; return; }
+const ADMIN_PROD_PLACEHOLDER_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>';
+
+/**
+ * Devuelve el color primario del negocio activo para el placeholder de producto.
+ */
+function obtenerColorPlaceholderProductoAdmin() {
   const kitGiro = typeof obtenerKitDisenoGiroAdmin === 'function'
     ? obtenerKitDisenoGiroAdmin(window.negocioAdminActual?.tipo_negocio)
     : { primario: '#1B4D3E' };
-  const colorKit = normalizarHexDisenoAdmin(window.negocioAdminActual?.color_primario) || kitGiro.primario;
-  const svgPlaceholder = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>';
+  return normalizarHexDisenoAdmin(window.negocioAdminActual?.color_primario) || kitGiro.primario;
+}
+
+/**
+ * Valida que la imagen de un producto use HTTPS antes de renderizarla.
+ */
+function obtenerUrlImagenProductoAdmin(prod) {
+  const raw = String(prod?.imagen_url || '').trim();
+  return /^https:\/\//i.test(raw) ? raw : '';
+}
+
+/**
+ * Hidrata miniaturas de productos en tablas o grillas manteniendo el placeholder en caso de error.
+ */
+function hidratarMiniaturasProductosAdmin({ selector, idAttr, productos, placeholderSelector, imgClassName = '', imgStyle = '', lazy = false }) {
+  const mapaProductos = new Map((productos || []).map(x => [String(x.id), x]));
+  $$(selector).forEach(container => {
+    const prodId = container.getAttribute(idAttr);
+    const prod = mapaProductos.get(String(prodId));
+    const rawUrl = obtenerUrlImagenProductoAdmin(prod);
+    if (!rawUrl) return;
+    const ph = container.querySelector(placeholderSelector);
+    const img = document.createElement('img');
+    img.alt = String(prod?.nombre || 'Producto');
+    if (imgClassName) img.className = imgClassName;
+    if (imgStyle) img.style.cssText = imgStyle;
+    if (lazy) img.loading = 'lazy';
+    img.onload = () => { if (ph) ph.classList.add('d-none'); };
+    img.onerror = () => { img.remove(); if (ph) ph.classList.remove('d-none'); };
+    if (ph) ph.classList.add('d-none');
+    img.src = rawUrl;
+    container.appendChild(img);
+  });
+}
+
+function renderAdminProducts() {
+  const filtered = currentAdminCategory === 'Todos' ? allProducts : allProducts.filter(p => p.categoria === currentAdminCategory);
+  if (!filtered.length) { $('#productsTable').innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No hay productos en esta categoría.</td></tr>'; return; }
+  const colorKit = obtenerColorPlaceholderProductoAdmin();
 
   $('#productsTable').innerHTML = filtered.map(p => {
     const stockVal = Number(p.stock ?? 0);
@@ -1134,7 +1174,7 @@ function renderAdminProducts() {
     return `
     <tr>
       <td data-admin-prod-thumb="${esc(p.id)}">
-        <div class="admin-prod-placeholder" style="background-color: ${esc(colorKit)};">${svgPlaceholder}</div>
+        <div class="admin-prod-placeholder" style="background-color: ${esc(colorKit)};">${ADMIN_PROD_PLACEHOLDER_SVG}</div>
       </td>
       <td><strong>${esc(p.nombre)}</strong></td>
       <td>${fmt(p.precio)}</td>
@@ -1152,22 +1192,12 @@ function renderAdminProducts() {
   `;
   }).join('');
 
-  $$('#productsTable [data-admin-prod-thumb]').forEach(cell => {
-    const prodId = cell.getAttribute('data-admin-prod-thumb');
-    const prod = filtered.find(x => String(x.id) === String(prodId));
-    const rawUrl = prod && /^https:\/\//i.test(String(prod.imagen_url || '').trim())
-      ? String(prod.imagen_url).trim()
-      : '';
-    if (!rawUrl) return;
-    const ph = cell.querySelector('.admin-prod-placeholder');
-    const img = document.createElement('img');
-    img.alt = String(prod?.nombre || 'Producto');
-    img.style.cssText = 'width:50px; height:50px; border-radius:8px; object-fit:cover;';
-    img.onload = () => { if (ph) ph.classList.add('d-none'); };
-    img.onerror = () => { img.remove(); if (ph) ph.classList.remove('d-none'); };
-    if (ph) ph.classList.add('d-none');
-    img.src = rawUrl;
-    cell.appendChild(img);
+  hidratarMiniaturasProductosAdmin({
+    selector: '#productsTable [data-admin-prod-thumb]',
+    idAttr: 'data-admin-prod-thumb',
+    productos: filtered,
+    placeholderSelector: '.admin-prod-placeholder',
+    imgStyle: 'width:50px; height:50px; border-radius:8px; object-fit:cover;'
   });
 }
 
@@ -3185,7 +3215,7 @@ async function cargarProductosExpress() {
 
   const { data, error } = await supabaseClient
     .from('productos')
-    .select('id, negocio_id, nombre, precio, stock, categoria, activo')
+    .select('id, negocio_id, nombre, precio, stock, categoria, activo, imagen_url')
     .eq('negocio_id', tenantId)
     .order('nombre', { ascending: true });
 
@@ -3246,6 +3276,7 @@ function renderGridProductosExpress() {
   }
 
   const mapaCarrito = new Map(carritoExpress.map(i => [String(i.id), Number(i.cantidad || 0)]));
+  const colorKit = obtenerColorPlaceholderProductoAdmin();
 
   gridEl.innerHTML = filtrados.map(prod => {
     const idStr = String(prod.id);
@@ -3258,8 +3289,8 @@ function renderGridProductosExpress() {
       : 'badge bg-success-subtle text-success border border-success-subtle';
     const badgeTexto = sinStock ? 'Agotado' : `Stock: ${disponible}`;
     const btnClasses = sinStock
-      ? 'btn btn-light border w-100 h-100 text-start p-3 d-flex flex-column justify-content-between btn-producto-express opacity-50'
-      : 'btn btn-light border shadow-sm w-100 h-100 text-start p-3 d-flex flex-column justify-content-between btn-producto-express';
+      ? 'btn btn-light border w-100 h-100 text-start btn-producto-express opacity-50'
+      : 'btn btn-light border shadow-sm w-100 h-100 text-start btn-producto-express';
 
     return `
       <div class="col">
@@ -3267,17 +3298,32 @@ function renderGridProductosExpress() {
           type="button"
           class="${btnClasses}"
           data-id="${esc(idStr)}"
+          title="${esc(prod.nombre)}"
           ${sinStock ? 'disabled' : ''}
         >
-          <div class="fw-bold text-dark lh-sm mb-2">${esc(prod.nombre)}</div>
-          <div class="d-flex justify-content-between align-items-end flex-wrap gap-1 w-100">
-            <span class="fw-bold text-success fs-5">${fmt(prod.precio)}</span>
-            <span class="${badgeClass}">${esc(badgeTexto)}</span>
+          <div class="express-prod-thumb-wrap" data-express-prod-thumb="${esc(idStr)}">
+            <div class="express-prod-placeholder" style="background-color: ${esc(colorKit)};">${ADMIN_PROD_PLACEHOLDER_SVG}</div>
+          </div>
+          <div class="express-prod-info">
+            <div class="express-prod-nombre fw-bold text-dark">${esc(prod.nombre)}</div>
+            <div class="express-prod-meta">
+              <span class="express-prod-precio fw-bold text-success">${fmt(prod.precio)}</span>
+              <span class="${badgeClass} express-prod-stock">${esc(badgeTexto)}</span>
+            </div>
           </div>
         </button>
       </div>
     `;
   }).join('');
+
+  hidratarMiniaturasProductosAdmin({
+    selector: '#gridProductosExpress [data-express-prod-thumb]',
+    idAttr: 'data-express-prod-thumb',
+    productos: filtrados,
+    placeholderSelector: '.express-prod-placeholder',
+    imgClassName: 'express-prod-thumb',
+    lazy: true
+  });
 
   $$('#gridProductosExpress .btn-producto-express').forEach(btn => {
     btn.addEventListener('click', () => agregarProductoExpress(btn.dataset.id));

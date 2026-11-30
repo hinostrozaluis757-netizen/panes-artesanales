@@ -355,3 +355,80 @@ body {
   background-color: #1B4D3E;
   font-size: 1.15rem;
 }
+
+/* Tarjetas horizontales con miniatura en Venta Rápida (Express) */
+.express-prod-thumb-wrap {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background-color: #f1f3f5;
+}
+
+.express-prod-thumb {
+  position: relative;
+  z-index: 1;
+  width: 54px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.express-prod-placeholder {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background-color: #1B4D3E;
+  z-index: 0;
+}
+
+.express-prod-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.express-prod-nombre {
+  font-size: 0.88rem;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+
+.express-prod-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  width: 100%;
+}
+
+.express-prod-precio {
+  font-size: 0.92rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.express-prod-stock {
+  font-size: 0.68rem;
+  padding: 0.24em 0.45em;
+  white-space: nowrap;
+}
