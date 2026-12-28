@@ -349,11 +349,14 @@
               type="tel"
               class="form-control"
               id="negWhatsapp"
+              inputmode="numeric"
+              maxlength="15"
+              autocomplete="off"
               pattern="[0-9]{9,15}"
-              title="Solo dígitos (entre 9 y 15 números, ej. 51999999999)"
+              title="Solo números (entre 9 y 15 dígitos, ej. 51999999999)"
               placeholder="51999999999"
             >
-            <div class="form-text small">Código de país + número sin signos (9 a 15 dígitos, ej. 51999999999).</div>
+            <div class="form-text small">Solo números, sin espacios ni signos (9 a 15 dígitos, ej. 51999999999).</div>
           </div>
 
           <hr class="my-3">
@@ -479,7 +482,7 @@
                 </div>
                 <div class="col-md-4">
                   <label for="editNegWhatsapp" class="form-label small fw-bold">WhatsApp *</label>
-                  <input type="tel" class="form-control" id="editNegWhatsapp" pattern="[0-9]{9,15}" placeholder="51999999999" required>
+                  <input type="tel" class="form-control" id="editNegWhatsapp" inputmode="numeric" maxlength="15" autocomplete="off" pattern="[0-9]{9,15}" title="Solo números (entre 9 y 15 dígitos, ej. 51999999999)" placeholder="51999999999" required>
                 </div>
                 <div class="col-md-4">
                   <label for="editNegEmailContacto" class="form-label small fw-bold">Email público en tienda</label>
@@ -663,11 +666,11 @@
                 </div>
                 <div class="col-md-4">
                   <label for="editPagoYapeNum" class="form-label small fw-bold">Yape (9 dígitos, empieza en 9)</label>
-                  <input type="tel" class="form-control" id="editPagoYapeNum" maxlength="15" placeholder="987654321">
+                  <input type="tel" class="form-control" id="editPagoYapeNum" inputmode="numeric" maxlength="15" autocomplete="off" placeholder="987654321">
                 </div>
                 <div class="col-md-4">
                   <label for="editPagoPlinNum" class="form-label small fw-bold">Plin (9 dígitos, empieza en 9)</label>
-                  <input type="tel" class="form-control" id="editPagoPlinNum" maxlength="15" placeholder="987654321">
+                  <input type="tel" class="form-control" id="editPagoPlinNum" inputmode="numeric" maxlength="15" autocomplete="off" placeholder="987654321">
                 </div>
                 <div class="col-md-4">
                   <label for="editPagoYapeQr" class="form-label small fw-bold">URL QR Yape (https://)</label>
@@ -679,7 +682,7 @@
                 </div>
                 <div class="col-md-6">
                   <label for="editPagoBcpCci" class="form-label small fw-bold">CCI BCP (20 dígitos)</label>
-                  <input type="text" class="form-control" id="editPagoBcpCci" maxlength="20" placeholder="00219100123456701234">
+                  <input type="text" class="form-control" id="editPagoBcpCci" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="00219100123456701234">
                 </div>
                 <div class="col-md-6">
                   <label for="editPagoBbvaCta" class="form-label small fw-bold">Cuenta BBVA</label>
@@ -687,7 +690,7 @@
                 </div>
                 <div class="col-md-6">
                   <label for="editPagoBbvaCci" class="form-label small fw-bold">CCI BBVA (20 dígitos)</label>
-                  <input type="text" class="form-control" id="editPagoBbvaCci" maxlength="20" placeholder="01112300010012345678">
+                  <input type="text" class="form-control" id="editPagoBbvaCci" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="01112300010012345678">
                 </div>
               </div>
             </div>

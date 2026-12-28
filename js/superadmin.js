@@ -1147,6 +1147,56 @@ if ($('#negSlug')) {
   });
 }
 
+/** Restringe un campo a solo dígitos (0-9), bloqueando espacios/letras al escribir y limpiando al pegar. */
+function vincularSoloDigitos(selector, maxLen = 15) {
+  const el = $(selector);
+  if (!el) return;
+
+  const limpiar = () => {
+    const raw = String(el.value || '');
+    const clean = raw.replace(/\D/g, '').slice(0, maxLen);
+    if (clean === raw) return;
+
+    let nextPos = clean.length;
+    try {
+      if (typeof el.selectionStart === 'number') {
+        const digitosAntes = raw.slice(0, el.selectionStart).replace(/\D/g, '').length;
+        nextPos = Math.min(digitosAntes, clean.length);
+      }
+    } catch (_) {}
+
+    el.value = clean;
+    try {
+      if (document.activeElement === el && typeof el.setSelectionRange === 'function') {
+        el.setSelectionRange(nextPos, nextPos);
+      }
+    } catch (_) {}
+  };
+
+  el.addEventListener('beforeinput', (e) => {
+    if (
+      (e.inputType === 'insertText' || e.inputType === 'insertCompositionText') &&
+      typeof e.data === 'string' &&
+      /\D/.test(e.data) &&
+      e.data.replace(/\D/g, '') === ''
+    ) {
+      e.preventDefault();
+    }
+  });
+
+  ['input', 'change', 'blur'].forEach(evt => el.addEventListener(evt, limpiar));
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') limpiar();
+  });
+}
+
+vincularSoloDigitos('#negWhatsapp', 15);
+vincularSoloDigitos('#editNegWhatsapp', 15);
+vincularSoloDigitos('#editPagoYapeNum', 15);
+vincularSoloDigitos('#editPagoPlinNum', 15);
+vincularSoloDigitos('#editPagoBcpCci', 20);
+vincularSoloDigitos('#editPagoBbvaCci', 20);
+
 if ($('#btnGenerarPassword')) {
   $('#btnGenerarPassword').addEventListener('click', () => {
     if ($('#negPassword')) {
@@ -1515,7 +1565,7 @@ function abrirModalEditarNegocio(negocioId) {
   if ($('#editNegId')) $('#editNegId').value = n.id;
   if ($('#editNegSlugBadge')) $('#editNegSlugBadge').textContent = `?tienda=${n.slug || ''}`;
   if ($('#editNegNombre')) $('#editNegNombre').value = n.nombre || '';
-  if ($('#editNegWhatsapp')) $('#editNegWhatsapp').value = n.whatsapp || '';
+  if ($('#editNegWhatsapp')) $('#editNegWhatsapp').value = String(n.whatsapp || '').replace(/\D/g, '').slice(0, 15);
   if ($('#editNegEmailContacto')) $('#editNegEmailContacto').value = n.email_contacto || '';
   if ($('#editNegTipo')) {
     $('#editNegTipo').value = Object.prototype.hasOwnProperty.call(GIROS_NEGOCIO, n.tipo_negocio)
