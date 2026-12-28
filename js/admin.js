@@ -3937,21 +3937,20 @@ if ($('#btnCobrarExpressYape')) {
 // MÓDULO MÓVIL: GASTOS DEL DÍA E INGRESOS EN PISTA (movimientos_caja)
 // =============================================================================
 const CATEGORIAS_GASTO_DIA = [
-  'Insumos / Mercadería',
-  'Bolsas / Envases',
-  'Combustible / Pasajes',
-  'Servicios (Luz/Gas)',
-  'Personal / Ayuda',
-  'Alquiler',
-  'Otros'
+  { label: '🥖 Harina / Insumos', value: 'Harina / Insumos' },
+  { label: '🛍️ Bolsas / Envases', value: 'Bolsas / Envases' },
+  { label: '🚌 Pasajes / Gasolina', value: 'Pasajes / Gasolina' },
+  { label: '💡 Luz / Agua / Gas', value: 'Luz / Agua / Gas' },
+  { label: '🍽️ Comida / Personal', value: 'Comida / Personal' },
+  { label: '📦 Otro gasto', value: 'Otro gasto' }
 ];
 
 const CATEGORIAS_INGRESO_DIA = [
-  'Venta en pista',
-  'Venta directa',
-  'Sencillo / Aporte caja',
-  'Cobro de deuda',
-  'Otros'
+  { label: '🥖 Venta del día', value: 'Venta del día' },
+  { label: '📱 Venta por Yape', value: 'Venta por Yape' },
+  { label: '🪙 Sencillo / Caja', value: 'Sencillo / Caja' },
+  { label: '🤝 Cobro de deuda', value: 'Cobro de deuda' },
+  { label: '✨ Otro ingreso', value: 'Otro ingreso' }
 ];
 
 function obtenerFechaLimaHoyIso() {
@@ -4085,7 +4084,7 @@ function renderGastosDia() {
 
   if ($('#gastosTotalIngresos')) $('#gastosTotalIngresos').textContent = fmt(res.ingresosTotales);
   if ($('#gastosIngresosDetalle')) {
-    $('#gastosIngresosDetalle').textContent = `Tienda/POS: ${fmt(res.ventasTotal)} · Pista/Extra: ${fmt(res.ingresosExtraTotal)}`;
+    $('#gastosIngresosDetalle').textContent = `Web: ${fmt(res.ventasTotal)} · Anotado: ${fmt(res.ingresosExtraTotal)}`;
   }
   if ($('#gastosTotalEgresos')) $('#gastosTotalEgresos').textContent = fmt(res.egresosTotal);
   if ($('#gastosEgresosCount')) {
@@ -4100,26 +4099,24 @@ function renderGastosDia() {
   }
   if ($('#gastosNetoSub')) {
     $('#gastosNetoSub').textContent = res.saldoNeto >= 0
-      ? 'Saldo positivo del período'
-      : 'Los gastos superan los ingresos';
+      ? 'Todo lo que entró menos tus gastos'
+      : 'Gastaste más de lo que entró hoy';
   }
   if ($('#gastosEfectivoMano')) $('#gastosEfectivoMano').textContent = fmt(res.efectivoNeto);
   if ($('#gastosDigitalNeto')) $('#gastosDigitalNeto').textContent = fmt(res.digitalNeto);
 
-  // Actualizar botón de compartir por WhatsApp para el papá
+  // Actualizar botón de compartir por WhatsApp en lenguaje claro para mamá y papá
   const waBtn = $('#btnCompartirResumenWa');
   if (waBtn) {
     const nombreNeg = String(window.negocioAdminActual?.nombre || 'Mi Negocio').trim();
-    const labelPer = currentGastosPeriod === 'hoy' ? 'Hoy' : (currentGastosPeriod === 'semana' ? 'Esta Semana' : 'Este Mes');
+    const labelPer = currentGastosPeriod === 'hoy' ? 'de Hoy' : (currentGastosPeriod === 'semana' ? 'de la Semana' : 'del Mes');
     const fechaHoy = new Date().toLocaleDateString('es-PE');
     const msgWa =
-      `📊 *Resumen ${labelPer} - ${nombreNeg}* (${fechaHoy})\n` +
-      `💵 Entró total: ${fmt(res.ingresosTotales)}\n` +
-      `   • Tienda/POS: ${fmt(res.ventasTotal)}\n` +
-      `   • Venta en pista/extra: ${fmt(res.ingresosExtraTotal)}\n` +
-      `💸 Gastos del día: -${fmt(res.egresosTotal)}\n` +
-      `✅ *Queda libre (Neto): ${fmt(res.saldoNeto)}*\n` +
-      `🪙 Efectivo en mano aprox: ${fmt(res.efectivoNeto)} | 📱 Digital: ${fmt(res.digitalNeto)}`;
+      `📒 *Cuentas ${labelPer} - ${nombreNeg}* (${fechaHoy})\n` +
+      `💵 *Entró:* ${fmt(res.ingresosTotales)}\n` +
+      `🛒 *Gasté:* ${fmt(res.egresosTotal)}\n` +
+      `✨ *Me queda libre:* ${fmt(res.saldoNeto)}\n` +
+      `🪙 En efectivo: ${fmt(res.efectivoNeto)} | 📱 Yape/Banco: ${fmt(res.digitalNeto)}`;
     waBtn.href = `https://wa.me/?text=${encodeURIComponent(msgWa)}`;
   }
 
@@ -4161,25 +4158,29 @@ function renderGastosDia() {
   });
 
   if (!filtrados.length) {
-    listEl.innerHTML = '<div class="text-center text-muted py-4 small">No hay movimientos anotados en este filtro. Toca <strong>Anotar Gasto del Día</strong> o <strong>Venta en Pista</strong> para empezar.</div>';
+    listEl.innerHTML = '<div class="text-center text-muted py-4 small">Todavía no anotaste nada aquí. Toca arriba el botón rojo <strong>Anotar un Gasto</strong> o el verde <strong>Anotar Venta / Plata</strong>.</div>';
     return;
   }
 
   listEl.innerHTML = filtrados.map(m => {
     const esGasto = m.tipo === 'egreso';
     const iconBg = esGasto ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success';
-    const iconCls = esGasto ? 'bi-arrow-up-right' : 'bi-arrow-down-left';
+    const iconCls = esGasto ? 'bi-cart-dash' : 'bi-cash';
     const montoColor = esGasto ? 'text-danger' : 'text-success';
     const signo = esGasto ? '−' : '+';
     const fechaCorta = m.fecha_movimiento ? String(m.fecha_movimiento).split('-').reverse().slice(0, 2).join('/') : '';
+    const descLimpia = String(m.descripcion || '').trim();
+    const catLimpia = String(m.categoria || '').trim();
+    const tieneDetalleExtra = descLimpia && descLimpia.toLowerCase() !== catLimpia.toLowerCase();
+    const tituloItem = tieneDetalleExtra ? descLimpia : (catLimpia || descLimpia);
     return `
       <div class="mov-caja-item d-flex align-items-center justify-content-between gap-2">
         <div class="d-flex align-items-center gap-2 min-w-0">
           <div class="mov-caja-icon ${iconBg}"><i class="bi ${iconCls}"></i></div>
           <div class="min-w-0">
-            <div class="fw-bold text-dark text-truncate">${esc(m.descripcion)}</div>
+            <div class="fw-bold text-dark text-truncate">${esc(tituloItem)}</div>
             <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
-              <span class="badge bg-light text-dark border">${esc(m.categoria)}</span>
+              ${tieneDetalleExtra ? `<span class="badge bg-light text-dark border">${esc(catLimpia)}</span>` : ''}
               <span class="badge bg-secondary-subtle text-dark">${esc(m.metodo_pago)}</span>
               <small class="text-muted ms-1">${esc(fechaCorta)}</small>
             </div>
@@ -4187,7 +4188,7 @@ function renderGastosDia() {
         </div>
         <div class="d-flex align-items-center gap-2 flex-shrink-0">
           <span class="fw-bold fs-6 ${montoColor}">${signo}${fmt(m.monto)}</span>
-          <button type="button" class="btn btn-sm btn-outline-danger rounded-pill btn-del-mov" data-mov-id="${esc(m.id)}" title="Eliminar registro">
+          <button type="button" class="btn btn-sm btn-outline-danger rounded-pill btn-del-mov" data-mov-id="${esc(m.id)}" title="Borrar">
             <i class="bi bi-trash"></i>
           </button>
         </div>
@@ -4208,47 +4209,53 @@ function sincronizarModalMovimientoTipo(tipo) {
   }
   if ($('#modalMovTitulo')) {
     $('#modalMovTitulo').innerHTML = esGasto
-      ? '<i class="bi bi-dash-circle me-2"></i>Anotar Gasto del Día'
-      : '<i class="bi bi-plus-circle me-2"></i>Registrar Venta en Pista / Ingreso';
+      ? '<i class="bi bi-dash-circle me-2"></i>Anotar un Gasto'
+      : '<i class="bi bi-plus-circle me-2"></i>Anotar Venta / Plata';
+  }
+  if ($('#movCatPreguntaLabel')) {
+    $('#movCatPreguntaLabel').textContent = esGasto ? '2. Toca en qué gastaste:' : '2. Toca de qué fue la plata:';
+  }
+  if ($('#movMetodoPreguntaLabel')) {
+    $('#movMetodoPreguntaLabel').textContent = esGasto ? '3. ¿Cómo pagaste?' : '3. ¿Cómo te pagaron?';
   }
   if ($('#movDescLabel')) {
-    $('#movDescLabel').textContent = esGasto ? '¿En qué se gastó? *' : 'Detalle del ingreso / venta *';
+    $('#movDescLabel').textContent = 'Detalle corto (opcional)';
   }
   if ($('#movDescripcion')) {
     $('#movDescripcion').placeholder = esGasto
-      ? 'Ej. Harina, manteca, bolsas, pasajes...'
-      : 'Ej. Venta de la mañana en pista / cliente';
+      ? 'Opcional: ej. 2 sacos de harina (si lo dejas vacío igual guarda)'
+      : 'Opcional: ej. Venta de panes de la mañana';
   }
 
   const gBtn = $('#movTipoGastoBtn');
   const iBtn = $('#movTipoIngresoBtn');
-  if (gBtn) gBtn.className = esGasto ? 'btn btn-danger fw-bold active' : 'btn btn-outline-danger fw-bold';
-  if (iBtn) iBtn.className = !esGasto ? 'btn btn-success fw-bold active' : 'btn btn-outline-success fw-bold';
+  if (gBtn) gBtn.className = esGasto ? 'btn btn-danger fw-bold py-2 active' : 'btn btn-outline-danger fw-bold py-2';
+  if (iBtn) iBtn.className = !esGasto ? 'btn btn-success fw-bold py-2 active' : 'btn btn-outline-success fw-bold py-2';
 
   const saveBtn = $('#btnGuardarMovimiento');
   if (saveBtn) {
-    saveBtn.className = `btn fw-bold rounded-pill px-4 ${esGasto ? 'btn-danger' : 'btn-success'}`;
-    saveBtn.textContent = esGasto ? 'Guardar Gasto' : 'Guardar Ingreso';
+    saveBtn.className = `btn btn-lg fw-bold rounded-pill px-4 ${esGasto ? 'btn-danger' : 'btn-success'}`;
+    saveBtn.textContent = esGasto ? 'Guardar Gasto' : 'Guardar Plata';
   }
 
   const listaCats = esGasto ? CATEGORIAS_GASTO_DIA : CATEGORIAS_INGRESO_DIA;
   const chipsWrap = $('#movCategoriaChips');
   if (chipsWrap) {
-    chipsWrap.innerHTML = listaCats.map(c =>
-      `<button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0 px-2" data-cat-chip="${esc(c)}">${esc(c)}</button>`
+    chipsWrap.innerHTML = listaCats.map((c, idx) =>
+      `<div class="col-6 d-grid"><button type="button" class="btn btn-sm fw-semibold py-2 ${idx === 0 ? (esGasto ? 'btn-danger text-white' : 'btn-success text-white') : 'btn-outline-secondary'}" data-cat-chip="${esc(c.value)}">${esc(c.label)}</button></div>`
     ).join('');
     chipsWrap.querySelectorAll('[data-cat-chip]').forEach(btn => {
       btn.addEventListener('click', () => {
-        if ($('#movCategoria')) $('#movCategoria').value = btn.getAttribute('data-cat-chip') || '';
+        const val = btn.getAttribute('data-cat-chip') || '';
+        if ($('#movCategoria')) $('#movCategoria').value = val;
+        const activeCls = esGasto ? 'btn-danger text-white' : 'btn-success text-white';
         chipsWrap.querySelectorAll('[data-cat-chip]').forEach(b => {
-          b.classList.toggle('btn-dark', b === btn);
-          b.classList.toggle('text-white', b === btn);
-          b.classList.toggle('btn-outline-secondary', b !== btn);
+          b.className = `btn btn-sm fw-semibold py-2 ${b === btn ? activeCls : 'btn-outline-secondary'}`;
         });
       });
     });
   }
-  if ($('#movCategoria')) $('#movCategoria').value = listaCats[0];
+  if ($('#movCategoria')) $('#movCategoria').value = listaCats[0].value;
 }
 
 function abrirModalMovimientoCaja(tipo = 'egreso') {
@@ -4318,6 +4325,21 @@ $$('#gastosTipoFiltro button[data-tipo]').forEach(btn => {
   });
 });
 
+$$('#movQuickMontos [data-add-monto]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const inp = $('#movMonto');
+    if (!inp) return;
+    const sum = parseFloat(btn.getAttribute('data-add-monto') || '0');
+    const actual = parseFloat(inp.value || '0') || 0;
+    inp.value = (actual + sum).toFixed(2);
+  });
+});
+if ($('#btnLimpiarMontoMov')) {
+  $('#btnLimpiarMontoMov').addEventListener('click', () => {
+    if ($('#movMonto')) { $('#movMonto').value = ''; $('#movMonto').focus(); }
+  });
+}
+
 if ($('#formMovimientoCaja')) {
   $('#formMovimientoCaja').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -4326,14 +4348,13 @@ if ($('#formMovimientoCaja')) {
 
     const tipo = $('#movTipo')?.value === 'ingreso' ? 'ingreso' : 'egreso';
     const monto = Number(parseFloat($('#movMonto')?.value || '0').toFixed(2));
-    const categoria = String($('#movCategoria')?.value || '').trim();
-    const descripcion = String($('#movDescripcion')?.value || '').trim();
+    const categoria = String($('#movCategoria')?.value || '').trim() || (tipo === 'egreso' ? 'Otro gasto' : 'Venta del día');
+    const descIngresada = String($('#movDescripcion')?.value || '').trim();
+    const descripcion = descIngresada || categoria;
     const metodo_pago = String($('#movMetodoPago')?.value || 'Efectivo').trim();
     const fecha_movimiento = String($('#movFecha')?.value || '').trim() || obtenerFechaLimaHoyIso();
 
-    if (!Number.isFinite(monto) || monto <= 0) return toast('Ingresa un monto mayor a S/ 0.00', 'warning');
-    if (categoria.length < 2) return toast('Selecciona o escribe una categoría', 'warning');
-    if (!descripcion) return toast('Escribe una descripción corta', 'warning');
+    if (!Number.isFinite(monto) || monto <= 0) return toast('Pon cuánto dinero fue (mayor a S/ 0.00)', 'warning');
 
     const btn = $('#btnGuardarMovimiento');
     const origTxt = btn ? btn.textContent : 'Guardar';
