@@ -1,39 +1,10 @@
 // ARCHIVO: supabase/functions/eliminar-negocio/index.ts
-// TODO: fijar versión exacta @supabase/supabase-js@2.x.y verificada contra esm.sh antes del despliegue
-import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-const ALLOWED_ORIGINS = new Set([
-  'https://hinostrozaluis757-netizen.github.io',
-  'http://localhost:5500',
-  'http://127.0.0.1:5500',
-]);
+import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.120.0';
+import { buildCorsHeaders, jsonResponse } from '../_shared/cors.ts';
 
 const MAX_SNAPSHOT_BYTES = 20 * 1024 * 1024;
 const PAGE_SIZE = 1000;
 const SNAPSHOT_TTL_MS = 15 * 60 * 1000;
-
-function buildCorsHeaders(req: Request): Record<string, string> {
-  const origin = req.headers.get('Origin') || '';
-  const headers: Record<string, string> = {
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Vary': 'Origin',
-  };
-  if (ALLOWED_ORIGINS.has(origin)) {
-    headers['Access-Control-Allow-Origin'] = origin;
-  }
-  return headers;
-}
-
-function jsonResponse(req: Request, payload: unknown, status = 200): Response {
-  return new Response(JSON.stringify(payload), {
-    status,
-    headers: {
-      ...buildCorsHeaders(req),
-      'Content-Type': 'application/json',
-    },
-  });
-}
 
 function esUsuarioNoEncontrado(err: { status?: number; message?: string } | null): boolean {
   if (!err) return false;
@@ -95,6 +66,97 @@ async function fetchAllByEqPaginated(
   }
 
   return allRows;
+}
+
+async function listarRutasStoragePorPrefijo(
+  supabaseAdmin: SupabaseClient,
+  bucket: string,
+  prefix: string
+): Promise<string[]> {
+  const rutas: string[] = [];
+  const cleanPrefix = prefix.replace(/^\/+|\/+$/g, '');
+  let offset = 0;
+
+  while (true) {
+    const { data, error } = await supabaseAdmin.storage
+      .from(bucket)
+      .list(cleanPrefix, { limit: PAGE_SIZE, offset });
+
+    if (error) {
+      throw new Error(`Error listando bucket ${bucket}/${cleanPrefix}: ${error.message}`);
+    }
+
+    const items = data ?? [];
+    for (const item of items) {
+      if (!item?.name) continue;
+      const fullPath = cleanPrefix ? `${cleanPrefix}/${item.name}` : item.name;
+      // Si es carpeta (id null en list() de Supabase Storage), descender recursivamente
+      if (item.id === null) {
+        const subRutas = await listarRutasStoragePorPrefijo(supabaseAdmin, bucket, fullPath);
+        rutas.push(...subRutas);
+      } else {
+        rutas.push(fullPath);
+      }
+    }
+
+    if (items.length < PAGE_SIZE) {
+      break;
+    }
+    offset += PAGE_SIZE;
+  }
+
+  return rutas;
+}
+
+function extraerRutaDeUrlBucket(urlVal: unknown, bucket: string): string | null {
+  const raw = String(urlVal ?? '').trim();
+  if (!raw || raw.includes('..')) return null;
+  if (!/^https?:\/\//i.test(raw)) {
+    return raw.replace(/^\/+/, '');
+  }
+  try {
+    const parsed = new URL(raw);
+    const markers = [
+      `/storage/v1/object/public/${bucket}/`,
+      `/storage/v1/object/sign/${bucket}/`,
+      `/storage/v1/object/authenticated/${bucket}/`,
+    ];
+    for (const marker of markers) {
+      const idx = parsed.pathname.indexOf(marker);
+      if (idx !== -1) {
+        const rel = decodeURIComponent(parsed.pathname.slice(idx + marker.length)).replace(/^\/+/, '');
+        return rel && !rel.includes('..') ? rel : null;
+      }
+    }
+  } catch (_) {
+    // ignorar URL malformada
+  }
+  return null;
+}
+
+async function borrarRutasStorageEnLotes(
+  supabaseAdmin: SupabaseClient,
+  bucket: string,
+  rutas: string[]
+): Promise<{ removed: number; errors: string[] }> {
+  const unicas = [...new Set(rutas.map((r) => r.trim()).filter(Boolean))];
+  if (!unicas.length) return { removed: 0, errors: [] };
+
+  let removed = 0;
+  const errors: string[] = [];
+  const BATCH_SIZE = 100;
+
+  for (let i = 0; i < unicas.length; i += BATCH_SIZE) {
+    const batch = unicas.slice(i, i + BATCH_SIZE);
+    const { error } = await supabaseAdmin.storage.from(bucket).remove(batch);
+    if (error) {
+      errors.push(`${bucket}: ${error.message}`);
+    } else {
+      removed += batch.length;
+    }
+  }
+
+  return { removed, errors };
 }
 
 async function fetchPedidoItemsPaginated(
@@ -245,12 +307,18 @@ Deno.serve(async (req: Request): Promise<Response> => {
     try {
       const [
         { data: gobierno, error: gobError },
+        { data: pagos, error: pagosError },
         productos,
         lotes,
         pedidos,
       ] = await Promise.all([
         supabaseAdmin
           .from('negocios_gobierno')
+          .select('*')
+          .eq('negocio_id', negocio.id)
+          .maybeSingle(),
+        supabaseAdmin
+          .from('negocios_pagos')
           .select('*')
           .eq('negocio_id', negocio.id)
           .maybeSingle(),
@@ -261,6 +329,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
       if (gobError) {
         throw new Error(`Error consultando negocios_gobierno: ${gobError.message}`);
+      }
+      if (pagosError) {
+        throw new Error(`Error consultando negocios_pagos: ${pagosError.message}`);
       }
 
       const pedidoIds = pedidos
@@ -277,6 +348,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         },
         negocio,
         negocios_gobierno: gobierno ?? null,
+        negocios_pagos: pagos ?? null,
         productos,
         lotes,
         pedidos,
@@ -318,6 +390,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
               lotes: lotes.length,
               pedidos: pedidos.length,
               pedido_items: pedidoItems.length,
+              tiene_pagos: Boolean(pagos),
             },
           },
         });
@@ -415,7 +488,53 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const conteosSnapshot = snapDetalles.conteos ?? {};
   const sha256Snapshot = snapDetalles.sha256 ?? null;
 
-  // 1. Borrar primero el negocio (la cascada limpia negocios_gobierno, productos, lotes, pedidos y pedido_items)
+  // 0. Recopilar rutas de Storage antes de la cascada en PostgreSQL
+  const storageTargets = {
+    productos: new Set<string>(),
+    negociosMedia: new Set<string>(),
+    comprobantes: new Set<string>(),
+  };
+  const storageListErrors: string[] = [];
+
+  try {
+    const heroPath = extraerRutaDeUrlBucket(negocio.hero_imagen_url, 'negocios-media');
+    if (heroPath) storageTargets.negociosMedia.add(heroPath);
+    const logoPath = extraerRutaDeUrlBucket(negocio.logo_url, 'negocios-media');
+    if (logoPath) storageTargets.negociosMedia.add(logoPath);
+
+    const [productosRows, pedidosRows, listProd, listMedia, listComp] = await Promise.all([
+      fetchAllByEqPaginated(supabaseAdmin, 'productos', 'negocio_id', String(negocio.id)),
+      fetchAllByEqPaginated(supabaseAdmin, 'pedidos', 'negocio_id', String(negocio.id)),
+      listarRutasStoragePorPrefijo(supabaseAdmin, 'productos', String(negocio.id)).catch((e) => {
+        storageListErrors.push(e instanceof Error ? e.message : String(e));
+        return [];
+      }),
+      listarRutasStoragePorPrefijo(supabaseAdmin, 'negocios-media', String(negocio.id)).catch((e) => {
+        storageListErrors.push(e instanceof Error ? e.message : String(e));
+        return [];
+      }),
+      listarRutasStoragePorPrefijo(supabaseAdmin, 'comprobantes', String(negocio.id)).catch((e) => {
+        storageListErrors.push(e instanceof Error ? e.message : String(e));
+        return [];
+      }),
+    ]);
+
+    for (const p of productosRows) {
+      const path = extraerRutaDeUrlBucket(p.imagen_url, 'productos');
+      if (path) storageTargets.productos.add(path);
+    }
+    for (const ped of pedidosRows) {
+      const path = extraerRutaDeUrlBucket(ped.comprobante_url, 'comprobantes');
+      if (path) storageTargets.comprobantes.add(path);
+    }
+    listProd.forEach((p) => storageTargets.productos.add(p));
+    listMedia.forEach((p) => storageTargets.negociosMedia.add(p));
+    listComp.forEach((p) => storageTargets.comprobantes.add(p));
+  } catch (collectErr) {
+    storageListErrors.push(collectErr instanceof Error ? collectErr.message : String(collectErr));
+  }
+
+  // 1. Borrar primero el negocio (la cascada limpia negocios_gobierno, negocios_pagos, productos, lotes, pedidos y pedido_items)
   const { error: deleteNegocioError } = await supabaseAdmin
     .from('negocios')
     .delete()
@@ -430,32 +549,70 @@ Deno.serve(async (req: Request): Promise<Response> => {
     );
   }
 
-  // 2. Solo después del borrado en DB, eliminar el usuario de Auth si no administra otros negocios
+  // 1b. Limpiar archivos huérfanos del inquilino en los buckets de Storage
+  const [resProdStorage, resMediaStorage, resCompStorage] = await Promise.all([
+    borrarRutasStorageEnLotes(supabaseAdmin, 'productos', [...storageTargets.productos]),
+    borrarRutasStorageEnLotes(supabaseAdmin, 'negocios-media', [...storageTargets.negociosMedia]),
+    borrarRutasStorageEnLotes(supabaseAdmin, 'comprobantes', [...storageTargets.comprobantes]),
+  ]);
+
+  const storageErrors = [
+    ...storageListErrors,
+    ...resProdStorage.errors,
+    ...resMediaStorage.errors,
+    ...resCompStorage.errors,
+  ];
+  const storageCleanupResumen = {
+    productos_eliminados: resProdStorage.removed,
+    negocios_media_eliminados: resMediaStorage.removed,
+    comprobantes_eliminados: resCompStorage.removed,
+    errores: storageErrors,
+  };
+
+  // 2. Solo después del borrado en DB, eliminar el usuario de Auth si no es superadmin ni administra otros negocios
   const ownerIdToDelete = negocio.owner_id ? String(negocio.owner_id) : null;
   let ownerAuthDeleted = false;
-  let warning: string | null = null;
+  const warnings: string[] = [];
+
+  if (storageErrors.length > 0) {
+    warnings.push('El negocio fue eliminado, pero algunos archivos en Storage no pudieron limpiarse automáticamente.');
+  }
 
   if (ownerIdToDelete) {
-    const { count: otrosNegociosCount, error: countErr } = await supabaseAdmin
-      .from('negocios')
-      .select('id', { count: 'exact', head: true })
-      .eq('owner_id', ownerIdToDelete);
+    const [{ data: ownerSuperadmin, error: saCheckErr }, { count: otrosNegociosCount, error: countErr }] = await Promise.all([
+      supabaseAdmin
+        .from('superadmins')
+        .select('user_id')
+        .eq('user_id', ownerIdToDelete)
+        .maybeSingle(),
+      supabaseAdmin
+        .from('negocios')
+        .select('id', { count: 'exact', head: true })
+        .eq('owner_id', ownerIdToDelete),
+    ]);
 
-    if (countErr) {
+    if (saCheckErr) {
+      console.error('Error verificando superadmins para owner:', saCheckErr);
+      warnings.push('El negocio fue eliminado, pero no se pudo verificar si el dueño pertenece a superadmins para eliminar su usuario en Auth.');
+    } else if (ownerSuperadmin) {
+      warnings.push('El negocio fue eliminado; la cuenta del dueño se conserva porque pertenece a Súper Admin.');
+    } else if (countErr) {
       console.error('Error comprobando otros negocios del dueño:', countErr);
-      warning = 'El negocio fue eliminado, pero no se pudo verificar si el dueño tiene otros negocios para borrar su usuario en Auth.';
+      warnings.push('El negocio fue eliminado, pero no se pudo verificar si el dueño tiene otros negocios para borrar su usuario en Auth.');
     } else if ((otrosNegociosCount ?? 0) > 0) {
-      warning = 'El negocio fue eliminado; el usuario dueño conserva su cuenta en Auth porque administra otros negocios.';
+      warnings.push('El negocio fue eliminado; el usuario dueño conserva su cuenta en Auth porque administra otros negocios.');
     } else {
       const { error: deleteUserError } = await supabaseAdmin.auth.admin.deleteUser(ownerIdToDelete);
       if (deleteUserError && !esUsuarioNoEncontrado(deleteUserError)) {
         console.error('Error eliminando usuario en Auth tras borrar negocio:', deleteUserError);
-        warning = 'El negocio fue eliminado, pero ocurrió un problema al borrar el usuario dueño en Auth. Revísalo manualmente.';
+        warnings.push('El negocio fue eliminado, pero ocurrió un problema al borrar el usuario dueño en Auth. Revísalo manualmente.');
       } else {
         ownerAuthDeleted = true;
       }
     }
   }
+
+  const warning = warnings.length ? warnings.join(' ') : null;
 
   // 3. Registrar ELIMINAR_NEGOCIO en logs_auditoria (sin abortar el 200 si falla el log)
   const { error: auditDeleteError } = await supabaseAdmin
@@ -474,6 +631,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         warning,
         sha256_snapshot: sha256Snapshot,
         conteos: conteosSnapshot,
+        storage_cleanup: storageCleanupResumen,
       },
     });
 

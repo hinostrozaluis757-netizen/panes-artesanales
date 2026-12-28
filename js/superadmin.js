@@ -17,26 +17,24 @@ const PLANES_NEGOCIO = {
   enterprise: { label: 'Enterprise', badgeClass: 'bg-dark text-warning border border-dark' }
 };
 
-const GIROS_NEGOCIO = {
-  panaderia: { label: 'Panadería / Pastelería', badgeClass: 'bg-warning-subtle text-dark border border-warning-subtle' },
-  restaurante: { label: 'Restaurante / Comida Rápida', badgeClass: 'bg-danger-subtle text-danger border border-danger-subtle' },
-  cafeteria: { label: 'Cafetería / Juguería', badgeClass: 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' },
-  licoreria: { label: 'Licorería / Bodega de Licores', badgeClass: 'bg-dark-subtle text-dark border border-dark-subtle' },
-  botica: { label: 'Botica / Farmacia', badgeClass: 'bg-info-subtle text-info-emphasis border border-info-subtle' },
-  veterinaria: { label: 'Veterinaria / Pet Shop', badgeClass: 'bg-success-subtle text-success border border-success-subtle' },
-  peluqueria: { label: 'Peluquería / Barbería / Spa', badgeClass: 'bg-danger-subtle text-danger-emphasis border border-danger-subtle' },
-  minimarket: { label: 'Minimarket / Abarrotes', badgeClass: 'bg-success-subtle text-success-emphasis border border-success-subtle' },
-  ropa: { label: 'Ropa / Boutique / Calzado', badgeClass: 'bg-dark text-white border border-dark' },
-  libreria: { label: 'Librería / Bazar / Papelería', badgeClass: 'bg-info-subtle text-primary-emphasis border border-info-subtle' },
-  ferreteria: { label: 'Ferretería / Construcción', badgeClass: 'bg-secondary-subtle text-dark border border-secondary-subtle' },
-  taller: { label: 'Taller Mecánico / Repuestos', badgeClass: 'bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle' },
-  general: { label: 'Tienda General / Otros', badgeClass: 'bg-primary-subtle text-primary border border-primary-subtle' }
-};
+const GIROS_NEGOCIO = (window.GIROS_CONFIG && window.GIROS_CONFIG.giros)
+  ? Object.fromEntries(
+      Object.entries(window.GIROS_CONFIG.giros).map(([clave, g]) => [
+        clave,
+        { label: g.superadminLabel || clave, badgeClass: g.superadminBadgeClass || 'bg-secondary-subtle text-dark border' }
+      ])
+    )
+  : {
+      general: { label: 'Tienda General / Otros', badgeClass: 'bg-primary-subtle text-primary border border-primary-subtle' }
+    };
 
 const ACCIONES_AUDITORIA = {
   CREAR_NEGOCIO: { label: 'CREAR NEGOCIO', badgeClass: 'bg-success-subtle text-success border border-success-subtle' },
   EDITAR_NEGOCIO: { label: 'EDITAR NEGOCIO', badgeClass: 'bg-primary-subtle text-primary border border-primary-subtle' },
   EDITAR_PLAN: { label: 'EDITAR PLAN', badgeClass: 'bg-primary text-white border border-primary' },
+  EDITAR_PAGOS: { label: 'EDITAR PAGOS', badgeClass: 'bg-success-subtle text-success border border-success-subtle' },
+  CREAR_PRODUCTOS_LOTE: { label: 'ALTA PRODUCTOS IA', badgeClass: 'bg-info-subtle text-info-emphasis border border-info-subtle' },
+  MERMA_LOTE: { label: 'MERMA LOTE', badgeClass: 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' },
   ACTIVAR_NEGOCIO: { label: 'ACTIVAR NEGOCIO', badgeClass: 'bg-info-subtle text-info-emphasis border border-info-subtle' },
   SUSPENDER_NEGOCIO: { label: 'SUSPENDER NEGOCIO', badgeClass: 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' },
   SNAPSHOT_NEGOCIO: { label: 'RESPALDO SNAPSHOT', badgeClass: 'bg-dark-subtle text-dark border border-dark-subtle' },
@@ -98,6 +96,30 @@ const esUrlHttpValida = (u) => {
   try {
     const parsed = new URL(s);
     return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+const esUrlBucketNegociosMediaSuperadmin = (u, negocioId = null) => {
+  const s = String(u || '').trim();
+  if (!s) return true;
+  if (s.length > 500 || s.includes('..')) return false;
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol !== 'https:') return false;
+    const baseSupa = window.SUPABASE_URL ? new URL(window.SUPABASE_URL) : null;
+    if (!baseSupa || parsed.origin !== baseSupa.origin) return false;
+    const prefix = '/storage/v1/object/public/negocios-media/';
+    if (!parsed.pathname.startsWith(prefix)) return false;
+    const objectPath = decodeURIComponent(parsed.pathname.slice(prefix.length));
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/portada-[0-9]+\.(webp|jpg|jpeg|png)$/i.test(objectPath)) {
+      return false;
+    }
+    if (negocioId) {
+      const folder = objectPath.split('/')[0].toLowerCase();
+      if (folder !== String(negocioId).trim().toLowerCase()) return false;
+    }
+    return true;
   } catch {
     return false;
   }
@@ -206,18 +228,41 @@ function toast(msg, type = 'success') {
   const bg = {
     success: 'text-bg-success',
     danger: 'text-bg-danger',
-    warning: 'text-bg-warning'
+    warning: 'text-bg-warning',
+    info: 'text-bg-info'
   }[type] || 'text-bg-success';
 
-  container.insertAdjacentHTML(
-    'beforeend',
-    `<div id="${id}" class="toast ${bg} border-0"><div class="d-flex"><div class="toast-body">${msg}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div></div>`
-  );
-  const toastEl = document.getElementById(id);
-  if (toastEl && typeof bootstrap !== 'undefined' && bootstrap.Toast) {
+  const toastEl = document.createElement('div');
+  toastEl.id = id;
+  toastEl.className = `toast ${bg} border-0`;
+  toastEl.setAttribute('role', 'status');
+  toastEl.setAttribute('aria-live', 'polite');
+  toastEl.setAttribute('aria-atomic', 'true');
+
+  const flex = document.createElement('div');
+  flex.className = 'd-flex';
+
+  const body = document.createElement('div');
+  body.className = 'toast-body';
+  body.textContent = String(msg ?? '');
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = (type === 'warning' || type === 'info')
+    ? 'btn-close me-2 m-auto'
+    : 'btn-close btn-close-white me-2 m-auto';
+  closeBtn.setAttribute('data-bs-dismiss', 'toast');
+  closeBtn.setAttribute('aria-label', 'Cerrar');
+
+  flex.appendChild(body);
+  flex.appendChild(closeBtn);
+  toastEl.appendChild(flex);
+  container.appendChild(toastEl);
+
+  if (typeof bootstrap !== 'undefined' && bootstrap.Toast) {
     const t = new bootstrap.Toast(toastEl, { delay: 3500 });
     t.show();
-    toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+    toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove(), { once: true });
   }
 }
 
@@ -432,11 +477,18 @@ async function cargarLogsAuditoria() {
     tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Cargando registros de auditoría...</td></tr>';
   }
 
-  const { data, error } = await supabaseClient
+  const filtroAccion = String($('#filtroAccionAuditoria')?.value || '').trim();
+  let query = supabaseClient
     .from('logs_auditoria')
     .select('id, actor_id, actor_email, accion, entidad, entidad_id, detalles, created_at')
     .order('created_at', { ascending: false })
     .limit(50);
+
+  if (filtroAccion) {
+    query = query.eq('accion', filtroAccion);
+  }
+
+  const { data, error } = await query;
 
   if (error) {
     console.error('Error cargando logs_auditoria:', error);
@@ -470,7 +522,9 @@ function renderTablaAuditoria(logs) {
       || `<span class="text-muted small">${esc(log.entidad || 'negocios')} #${esc(truncarUuid(log.entidad_id))}</span>`;
     const actorDisplay = log.actor_email
       ? `<span class="small fw-semibold">${esc(log.actor_email)}</span>`
-      : `<code class="owner-id-code">${esc(truncarUuid(log.actor_id))}</code>`;
+      : (log.actor_id
+          ? `<code class="owner-id-code">${esc(truncarUuid(log.actor_id))}</code>`
+          : '<span class="badge bg-secondary-subtle text-dark border">Sistema / Automático</span>');
     const jsonPretty = esc(JSON.stringify(det, null, 2));
 
     return `
@@ -721,7 +775,7 @@ async function cargarNegocios() {
 
   const { data, error } = await supabaseClient
     .from('negocios')
-    .select('id, nombre, slug, whatsapp, logo_url, tipo_negocio, hero_imagen_url, hero_titulo_custom, color_primario, color_secundario, activo, owner_id, created_at, negocios_gobierno(plan, fecha_vencimiento_plan, motivo_suspension)')
+    .select('id, nombre, slug, whatsapp, email_contacto, logo_url, tipo_negocio, direccion, google_maps_url, hero_imagen_url, hero_titulo_custom, hero_subtitulo_custom, hero_foco, hero_overlay, color_primario, color_secundario, activo, owner_id, created_at, negocios_gobierno(plan, fecha_vencimiento_plan, motivo_suspension)')
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -896,27 +950,22 @@ async function activarNegocio(negocioId, switchEl) {
   if (switchEl) switchEl.disabled = true;
 
   try {
-    const { data, error } = await supabaseClient
-      .from('negocios')
-      .update({ activo: true })
-      .eq('id', negocioId)
-      .select('id, activo')
-      .single();
+    const { data, error } = await supabaseClient.rpc('superadmin_cambiar_estado_negocio', {
+      p_negocio_id: negocioId,
+      p_activo: true,
+      p_motivo: null
+    });
 
-    if (error || !data) {
+    if (error || !data?.ok) {
       throw error || new Error('No se pudo activar el negocio.');
     }
 
-    const neg = allNegocios.find(n => String(n.id) === String(negocioId));
-    if (neg) neg.activo = true;
-
-    actualizarKPIs();
-    renderTablaNegocios();
     toast('Negocio activado correctamente ✅', 'success');
+    await cargarNegocios();
   } catch (err) {
     console.error('Error activando negocio:', err);
     if (switchEl) switchEl.checked = false;
-    toast('Error al activar negocio: ' + esc(err?.message || 'Desconocido'), 'danger');
+    toast('Error al activar negocio: ' + (err?.message || 'Desconocido'), 'danger');
   } finally {
     if (switchEl) switchEl.disabled = false;
   }
@@ -965,20 +1014,13 @@ if ($('#formSuspenderNegocio')) {
     if (txtBtn) txtBtn.textContent = 'Suspendiendo...';
 
     try {
-      const { error: errNeg } = await supabaseClient
-        .from('negocios')
-        .update({ activo: false })
-        .eq('id', negId)
-        .select('id')
-        .single();
+      const { data: resEst, error: errEst } = await supabaseClient.rpc('superadmin_cambiar_estado_negocio', {
+        p_negocio_id: negId,
+        p_activo: false,
+        p_motivo: motivo
+      });
 
-      if (errNeg) throw errNeg;
-
-      const { error: errGob } = await supabaseClient
-        .from('negocios_gobierno')
-        .upsert({ negocio_id: negId, motivo_suspension: motivo }, { onConflict: 'negocio_id' });
-
-      if (errGob) throw errGob;
+      if (errEst || !resEst?.ok) throw errEst || new Error('No se pudo suspender el negocio.');
 
       const modalEl = $('#modalSuspenderNegocio');
       if (modalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
@@ -1019,6 +1061,9 @@ if ($('#btnAbrirAuditoria')) {
 
 if ($('#btnRecargarAuditoria')) {
   $('#btnRecargarAuditoria').addEventListener('click', cargarLogsAuditoria);
+}
+if ($('#filtroAccionAuditoria')) {
+  $('#filtroAccionAuditoria').addEventListener('change', cargarLogsAuditoria);
 }
 
 if ($('#searchTenants')) {
@@ -1295,7 +1340,7 @@ if ($('#formCrearNegocio')) {
         inst.hide();
       }
 
-      toast(`Negocio "${esc(nombre_negocio)}" creado con éxito ✅`, 'success');
+      toast(`Negocio "${nombre_negocio}" creado con éxito ✅`, 'success');
       await cargarNegocios();
 
       mostrarResumenCredenciales({
@@ -1323,13 +1368,13 @@ if ($('#formCrearNegocio')) {
 // =============================================================================
 // MODAL EDITAR IDENTIDAD, PLAN Y DATOS DEL NEGOCIO
 // =============================================================================
-function actualizarPreviewImagenEditor(inputSel, wrapSel, imgSel) {
+function actualizarPreviewImagenEditor(inputSel, wrapSel, imgSel, validadorFn = esUrlHttpValida) {
   const raw = String($(inputSel)?.value || '').trim();
   const wrap = $(wrapSel);
   const img = $(imgSel);
   if (!wrap || !img) return;
 
-  if (raw && esUrlHttpValida(raw)) {
+  if (raw && validadorFn(raw)) {
     img.src = raw;
     img.onerror = () => wrap.classList.add('d-none');
     wrap.classList.remove('d-none');
@@ -1355,6 +1400,102 @@ function sincronizarControlesColorEditor() {
   if (sCode && sInput) sCode.textContent = activar ? sInput.value.toUpperCase() : 'Plantilla';
 }
 
+function renderPreviewLogoStudioEditor() {
+  const box = $('#logoStudioPreviewBox');
+  if (!box || !window.LogoStudio) return;
+  const nombre = String($('#editNegNombre')?.value || 'Mi Tienda').trim();
+  const tipo = String($('#editNegTipo')?.value || 'general').trim().toLowerCase();
+  const estilo = String($('#editLogoEstilo')?.value || 'minimalista').trim();
+  const iniciales = String($('#editLogoIniciales')?.value || '').trim().toUpperCase();
+  const usarCustom = Boolean($('#editActivarColores')?.checked);
+  const cp = usarCustom ? String($('#editColorPrimario')?.value || '') : '';
+  const cs = usarCustom ? String($('#editColorSecundario')?.value || '') : '';
+
+  const svg = window.LogoStudio.renderSvgMarkup({
+    nombre,
+    tipo_negocio: tipo,
+    estilo,
+    iniciales,
+    color_primario: cp || undefined,
+    color_secundario: cs || undefined
+  });
+  box.innerHTML = svg;
+  const svgEl = box.querySelector('svg');
+  if (svgEl) {
+    svgEl.setAttribute('width', '100%');
+    svgEl.setAttribute('height', '100%');
+    svgEl.style.display = 'block';
+  }
+}
+
+async function generarYSubirLogoPng(opts) {
+  if (!window.LogoStudio || !supabaseClient) {
+    throw new Error('Módulo LogoStudio no disponible.');
+  }
+  const resPng = await window.LogoStudio.renderToPngBlob(opts, 512);
+  try {
+    const negId = String(opts.negocio_id || '').trim();
+    const path = `${negId}/logo-${Date.now()}.png`;
+    const { error: upErr } = await supabaseClient.storage
+      .from('negocios-media')
+      .upload(path, resPng.blob, {
+        contentType: 'image/png',
+        cacheControl: '3600',
+        upsert: false
+      });
+    if (upErr) throw upErr;
+    const { data: pub } = supabaseClient.storage.from('negocios-media').getPublicUrl(path);
+    return pub.publicUrl;
+  } finally {
+    if (resPng?.previewUrl) {
+      try { URL.revokeObjectURL(resPng.previewUrl); } catch (_) {}
+    }
+  }
+}
+
+function extraerUrlMapsDeTexto(rawVal) {
+  let raw = String(rawVal || '').trim();
+  if (!raw) return null;
+  const m = raw.match(/<iframe[^>]+src\s*=\s*["']([^"']+)["']/i);
+  if (m && m[1]) raw = m[1].trim();
+  return raw || null;
+}
+
+async function cargarPagosEnModalEditor(negId) {
+  const badge = $('#editPagosStatusBadge');
+  if (badge) badge.textContent = 'Cargando...';
+  ['#editPagoTitular', '#editPagoYapeNum', '#editPagoPlinNum', '#editPagoYapeQr', '#editPagoBcpCta', '#editPagoBcpCci', '#editPagoBbvaCta', '#editPagoBbvaCci']
+    .forEach(sel => { if ($(sel)) $(sel).value = ''; });
+
+  if (!supabaseClient || !negId) return;
+  const { data, error } = await supabaseClient
+    .from('negocios_pagos')
+    .select('*')
+    .eq('negocio_id', negId)
+    .maybeSingle();
+
+  if (String($('#editNegId')?.value || '') !== String(negId)) return;
+
+  if (error) {
+    if (badge) badge.textContent = 'Error cargando pagos';
+    return;
+  }
+
+  if (data) {
+    if ($('#editPagoTitular')) $('#editPagoTitular').value = data.pago_titular_nombre || '';
+    if ($('#editPagoYapeNum')) $('#editPagoYapeNum').value = data.pago_yape_numero || '';
+    if ($('#editPagoPlinNum')) $('#editPagoPlinNum').value = data.pago_plin_numero || '';
+    if ($('#editPagoYapeQr')) $('#editPagoYapeQr').value = data.pago_yape_qr_url || '';
+    if ($('#editPagoBcpCta')) $('#editPagoBcpCta').value = data.pago_banco_bcp_cuenta || '';
+    if ($('#editPagoBcpCci')) $('#editPagoBcpCci').value = data.pago_banco_bcp_cci || '';
+    if ($('#editPagoBbvaCta')) $('#editPagoBbvaCta').value = data.pago_banco_bbva_cuenta || '';
+    if ($('#editPagoBbvaCci')) $('#editPagoBbvaCci').value = data.pago_banco_bbva_cci || '';
+    if (badge) badge.textContent = 'Configurado';
+  } else {
+    if (badge) badge.textContent = 'Sin métodos configurados';
+  }
+}
+
 function abrirModalEditarNegocio(negocioId) {
   const n = allNegocios.find(item => String(item.id) === String(negocioId));
   if (!n) return;
@@ -1366,10 +1507,16 @@ function abrirModalEditarNegocio(negocioId) {
     $('#editarNegocioError').classList.add('d-none');
   }
 
+  const firstTabBtn = $('#editNegTabs button[data-bs-target="#tabEditIdentidad"]');
+  if (firstTabBtn && typeof bootstrap !== 'undefined' && bootstrap.Tab) {
+    bootstrap.Tab.getOrCreateInstance(firstTabBtn).show();
+  }
+
   if ($('#editNegId')) $('#editNegId').value = n.id;
   if ($('#editNegSlugBadge')) $('#editNegSlugBadge').textContent = `?tienda=${n.slug || ''}`;
   if ($('#editNegNombre')) $('#editNegNombre').value = n.nombre || '';
   if ($('#editNegWhatsapp')) $('#editNegWhatsapp').value = n.whatsapp || '';
+  if ($('#editNegEmailContacto')) $('#editNegEmailContacto').value = n.email_contacto || '';
   if ($('#editNegTipo')) {
     $('#editNegTipo').value = Object.prototype.hasOwnProperty.call(GIROS_NEGOCIO, n.tipo_negocio)
       ? n.tipo_negocio
@@ -1387,8 +1534,17 @@ function abrirModalEditarNegocio(negocioId) {
     $('#editNegMotivoSuspension').value = gob.motivo_suspension || '';
   }
   if ($('#editLogoUrl')) $('#editLogoUrl').value = n.logo_url || '';
+  if ($('#editLogoIniciales')) $('#editLogoIniciales').value = '';
+  if ($('#editHeroImagenFile')) $('#editHeroImagenFile').value = '';
   if ($('#editHeroImagenUrl')) $('#editHeroImagenUrl').value = n.hero_imagen_url || '';
   if ($('#editHeroTituloCustom')) $('#editHeroTituloCustom').value = n.hero_titulo_custom || '';
+  if ($('#editHeroSubtituloCustom')) $('#editHeroSubtituloCustom').value = n.hero_subtitulo_custom || '';
+  if ($('#editHeroFoco')) $('#editHeroFoco').value = n.hero_foco || 'center';
+  const ov = Number(n.hero_overlay ?? 40);
+  if ($('#editHeroOverlay')) $('#editHeroOverlay').value = String(Number.isFinite(ov) ? ov : 40);
+  if ($('#editHeroOverlayVal')) $('#editHeroOverlayVal').textContent = `${Number.isFinite(ov) ? ov : 40}%`;
+  if ($('#editDireccion')) $('#editDireccion').value = n.direccion || '';
+  if ($('#editGoogleMapsUrl')) $('#editGoogleMapsUrl').value = n.google_maps_url || '';
 
   const tieneColoresGuardados = esHexValido(n.color_primario) || esHexValido(n.color_secundario);
   if ($('#editActivarColores')) $('#editActivarColores').checked = tieneColoresGuardados;
@@ -1400,8 +1556,10 @@ function abrirModalEditarNegocio(negocioId) {
   }
 
   actualizarPreviewImagenEditor('#editLogoUrl', '#editLogoPreviewWrap', '#editLogoPreview');
-  actualizarPreviewImagenEditor('#editHeroImagenUrl', '#editHeroPreviewWrap', '#editHeroPreview');
+  actualizarPreviewImagenEditor('#editHeroImagenUrl', '#editHeroPreviewWrap', '#editHeroPreview', (u) => esUrlBucketNegociosMediaSuperadmin(u, n.id));
   sincronizarControlesColorEditor();
+  renderPreviewLogoStudioEditor();
+  cargarPagosEnModalEditor(n.id);
 
   const modalEl = $('#modalEditarNegocio');
   if (modalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
@@ -1419,7 +1577,10 @@ if ($('#btnLimpiarLogoUrl')) {
   });
 }
 if ($('#editHeroImagenUrl')) {
-  $('#editHeroImagenUrl').addEventListener('input', () => actualizarPreviewImagenEditor('#editHeroImagenUrl', '#editHeroPreviewWrap', '#editHeroPreview'));
+  $('#editHeroImagenUrl').addEventListener('input', () => {
+    const negId = String($('#editNegId')?.value || '').trim() || null;
+    actualizarPreviewImagenEditor('#editHeroImagenUrl', '#editHeroPreviewWrap', '#editHeroPreview', (u) => esUrlBucketNegociosMediaSuperadmin(u, negId));
+  });
 }
 if ($('#btnLimpiarHeroUrl')) {
   $('#btnLimpiarHeroUrl').addEventListener('click', () => {
@@ -1428,13 +1589,106 @@ if ($('#btnLimpiarHeroUrl')) {
   });
 }
 if ($('#editActivarColores')) {
-  $('#editActivarColores').addEventListener('change', sincronizarControlesColorEditor);
+  $('#editActivarColores').addEventListener('change', () => {
+    sincronizarControlesColorEditor();
+    renderPreviewLogoStudioEditor();
+  });
 }
 if ($('#editColorPrimario')) {
-  $('#editColorPrimario').addEventListener('input', sincronizarControlesColorEditor);
+  $('#editColorPrimario').addEventListener('input', () => {
+    sincronizarControlesColorEditor();
+    renderPreviewLogoStudioEditor();
+  });
 }
 if ($('#editColorSecundario')) {
-  $('#editColorSecundario').addEventListener('input', sincronizarControlesColorEditor);
+  $('#editColorSecundario').addEventListener('input', () => {
+    sincronizarControlesColorEditor();
+    renderPreviewLogoStudioEditor();
+  });
+}
+['#editNegNombre', '#editNegTipo', '#editLogoEstilo', '#editLogoIniciales'].forEach(sel => {
+  const el = $(sel);
+  if (el) {
+    el.addEventListener('input', renderPreviewLogoStudioEditor);
+    el.addEventListener('change', renderPreviewLogoStudioEditor);
+  }
+});
+if ($('#editHeroOverlay')) {
+  $('#editHeroOverlay').addEventListener('input', (e) => {
+    if ($('#editHeroOverlayVal')) $('#editHeroOverlayVal').textContent = `${e.target.value}%`;
+  });
+}
+
+if ($('#btnGenerarSubirLogo')) {
+  $('#btnGenerarSubirLogo').addEventListener('click', async () => {
+    const negId = String($('#editNegId')?.value || '').trim();
+    if (!negId) return;
+    const btn = $('#btnGenerarSubirLogo');
+    const orig = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Generando PNG...';
+    try {
+      const usarCustom = Boolean($('#editActivarColores')?.checked);
+      const urlLogo = await generarYSubirLogoPng({
+        negocio_id: negId,
+        nombre: String($('#editNegNombre')?.value || 'Mi Tienda').trim(),
+        tipo_negocio: String($('#editNegTipo')?.value || 'general').trim().toLowerCase(),
+        estilo: String($('#editLogoEstilo')?.value || 'minimalista').trim(),
+        iniciales: String($('#editLogoIniciales')?.value || '').trim().toUpperCase(),
+        color_primario: usarCustom ? $('#editColorPrimario')?.value : undefined,
+        color_secundario: usarCustom ? $('#editColorSecundario')?.value : undefined
+      });
+      if ($('#editLogoUrl')) $('#editLogoUrl').value = urlLogo;
+      actualizarPreviewImagenEditor('#editLogoUrl', '#editLogoPreviewWrap', '#editLogoPreview');
+      toast('Logo PNG 512×512 generado y subido. Pulsa "Guardar Todo" para publicarlo ✅', 'success');
+    } catch (err) {
+      toast('Error generando logo: ' + (err?.message || 'Desconocido'), 'danger');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = orig;
+    }
+  });
+}
+
+if ($('#btnSubirPortadaSuperadmin')) {
+  $('#btnSubirPortadaSuperadmin').addEventListener('click', async () => {
+    const negId = String($('#editNegId')?.value || '').trim();
+    const file = $('#editHeroImagenFile')?.files?.[0];
+    if (!negId) return;
+    if (!file) return toast('Selecciona primero una imagen JPG, PNG o WebP.', 'warning');
+    if (!window.ImageCompressor) return toast('No se cargó ImageCompressor.', 'danger');
+
+    const btn = $('#btnSubirPortadaSuperadmin');
+    const orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Optimizando...';
+    try {
+      const proc = await window.ImageCompressor.compressToWebp(file, {
+        maxWidth: 1600,
+        maxHeight: 1600,
+        targetMaxBytes: 153600,
+        maxInputBytes: 10 * 1024 * 1024
+      });
+      try {
+        const path = `${negId}/portada-${Date.now()}.${proc.ext}`;
+        const { error: upErr } = await supabaseClient.storage
+          .from('negocios-media')
+          .upload(path, proc.blob, { contentType: proc.mime, cacheControl: '3600', upsert: false });
+        if (upErr) throw upErr;
+        const { data: pub } = supabaseClient.storage.from('negocios-media').getPublicUrl(path);
+        if ($('#editHeroImagenUrl')) $('#editHeroImagenUrl').value = pub.publicUrl;
+        actualizarPreviewImagenEditor('#editHeroImagenUrl', '#editHeroPreviewWrap', '#editHeroPreview', (u) => esUrlBucketNegociosMediaSuperadmin(u, negId));
+        toast('Portada optimizada a WebP y subida. Pulsa "Guardar Todo" para aplicar ✅', 'success');
+      } finally {
+        window.ImageCompressor.revokePreview(proc);
+      }
+    } catch (err) {
+      toast('Error subiendo portada: ' + (err?.message || 'Desconocido'), 'danger');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = orig;
+    }
+  });
 }
 
 if ($('#formEditarNegocio')) {
@@ -1450,7 +1704,8 @@ if ($('#formEditarNegocio')) {
 
     const negId = String($('#editNegId')?.value || '').trim();
     const nombre = String($('#editNegNombre')?.value || '').trim();
-    const whatsappClean = String($('#editNegWhatsapp')?.value || '').replace(/\D/g, '') || null;
+    const whatsappClean = String($('#editNegWhatsapp')?.value || '').replace(/\D/g, '') || '';
+    const email_contacto = String($('#editNegEmailContacto')?.value || '').trim() || null;
     const rawTipo = String($('#editNegTipo')?.value || 'general').trim().toLowerCase();
     const tipo_negocio = Object.prototype.hasOwnProperty.call(GIROS_NEGOCIO, rawTipo) ? rawTipo : 'general';
     const rawPlan = String($('#editNegPlan')?.value || 'basico').trim().toLowerCase();
@@ -1460,34 +1715,40 @@ if ($('#formEditarNegocio')) {
     const logo_url = String($('#editLogoUrl')?.value || '').trim() || null;
     const hero_imagen_url = String($('#editHeroImagenUrl')?.value || '').trim() || null;
     const hero_titulo_custom = String($('#editHeroTituloCustom')?.value || '').trim() || null;
+    const hero_subtitulo_custom = String($('#editHeroSubtituloCustom')?.value || '').trim() || null;
+    const hero_foco = String($('#editHeroFoco')?.value || 'center').trim();
+    const hero_overlay = Number($('#editHeroOverlay')?.value ?? 40);
+    const direccion = String($('#editDireccion')?.value || '').trim() || null;
+    const google_maps_url = extraerUrlMapsDeTexto($('#editGoogleMapsUrl')?.value);
 
-    if (!negId || !nombre || nombre.length > 100) {
+    const failEdit = (msg) => {
       if (errEl) {
-        errEl.textContent = 'El nombre del negocio es obligatorio (máx. 100 caracteres).';
+        errEl.textContent = msg;
         errEl.classList.remove('d-none');
       }
-      return;
-    }
+    };
 
-    if (whatsappClean && !/^\d{9,15}$/.test(whatsappClean)) {
-      if (errEl) {
-        errEl.textContent = 'El WhatsApp debe tener entre 9 y 15 dígitos o dejarse vacío.';
-        errEl.classList.remove('d-none');
-      }
-      return;
-    }
-
-    if ((logo_url && !esUrlHttpValida(logo_url)) || (hero_imagen_url && !esUrlHttpValida(hero_imagen_url))) {
-      if (errEl) {
-        errEl.textContent = 'Las URLs de logo y portada deben comenzar con https:// (máx. 500 caracteres).';
-        errEl.classList.remove('d-none');
-      }
-      return;
+    if (!negId || !nombre || nombre.length > 100) return failEdit('El nombre del negocio es obligatorio (máx. 100 caracteres).');
+    if (!/^\d{9,15}$/.test(whatsappClean)) return failEdit('El WhatsApp debe tener entre 9 y 15 dígitos.');
+    if (logo_url && !esUrlHttpValida(logo_url)) return failEdit('La URL del logo debe comenzar con https:// (máx. 500 caracteres).');
+    if (hero_imagen_url && !esUrlBucketNegociosMediaSuperadmin(hero_imagen_url, negId)) {
+      return failEdit('La URL de portada debe pertenecer al bucket negocios-media de este negocio.');
     }
 
     const usarColoresCustom = Boolean($('#editActivarColores')?.checked);
     const color_primario = usarColoresCustom ? String($('#editColorPrimario')?.value || '').trim() || null : null;
     const color_secundario = usarColoresCustom ? String($('#editColorSecundario')?.value || '').trim() || null : null;
+
+    const pagosPayload = {
+      pago_titular_nombre: String($('#editPagoTitular')?.value || '').trim() || null,
+      pago_yape_numero: String($('#editPagoYapeNum')?.value || '').replace(/\D/g, '') || null,
+      pago_plin_numero: String($('#editPagoPlinNum')?.value || '').replace(/\D/g, '') || null,
+      pago_yape_qr_url: String($('#editPagoYapeQr')?.value || '').trim() || null,
+      pago_banco_bcp_cuenta: String($('#editPagoBcpCta')?.value || '').trim() || null,
+      pago_banco_bcp_cci: String($('#editPagoBcpCci')?.value || '').replace(/\D/g, '') || null,
+      pago_banco_bbva_cuenta: String($('#editPagoBbvaCta')?.value || '').trim() || null,
+      pago_banco_bbva_cci: String($('#editPagoBbvaCci')?.value || '').replace(/\D/g, '') || null
+    };
 
     edicionEnCurso = true;
     const btn = $('#btnSubmitEditarNegocio');
@@ -1498,39 +1759,36 @@ if ($('#formEditarNegocio')) {
     if (txtBtn) txtBtn.textContent = 'Guardando...';
 
     try {
-      const payloadNegocio = {
-        nombre,
-        whatsapp: whatsappClean,
-        tipo_negocio,
-        logo_url,
-        hero_imagen_url,
-        hero_titulo_custom,
-        color_primario,
-        color_secundario
-      };
+      const { data: resGuardado, error: rpcErr } = await supabaseClient.rpc('superadmin_guardar_negocio_completo', {
+        p_negocio_id: negId,
+        p_payload: {
+          datos: {
+            nombre,
+            whatsapp: whatsappClean,
+            email_contacto,
+            tipo_negocio,
+            direccion,
+            google_maps_url,
+            logo_url,
+            hero_imagen_url,
+            hero_titulo_custom,
+            hero_subtitulo_custom,
+            hero_foco,
+            hero_overlay,
+            color_primario,
+            color_secundario
+          },
+          gobierno: {
+            plan,
+            fecha_vencimiento_plan,
+            motivo_suspension
+          },
+          pagos: pagosPayload
+        }
+      });
 
-      const { data, error } = await supabaseClient
-        .from('negocios')
-        .update(payloadNegocio)
-        .eq('id', negId)
-        .select('id')
-        .single();
-
-      if (error || !data) {
-        throw error || new Error('No se pudo actualizar la identidad del negocio.');
-      }
-
-      const { error: gobError } = await supabaseClient
-        .from('negocios_gobierno')
-        .upsert({
-          negocio_id: negId,
-          plan,
-          fecha_vencimiento_plan,
-          motivo_suspension
-        }, { onConflict: 'negocio_id' });
-
-      if (gobError) {
-        throw gobError;
+      if (rpcErr || !resGuardado?.ok) {
+        throw rpcErr || new Error('No se pudieron guardar los cambios en Supabase.');
       }
 
       const modalEl = $('#modalEditarNegocio');
@@ -1539,19 +1797,16 @@ if ($('#formEditarNegocio')) {
         inst.hide();
       }
 
-      toast(`Negocio "${esc(nombre)}" actualizado correctamente ✅`, 'success');
+      toast(`Negocio "${nombre}" actualizado atómicamente ✅`, 'success');
       await cargarNegocios();
     } catch (err) {
       console.error('Error actualizando negocio:', err);
-      if (errEl) {
-        errEl.textContent = err?.message || 'Error al guardar los cambios.';
-        errEl.classList.remove('d-none');
-      }
+      failEdit(err?.message || 'Error al guardar los cambios.');
     } finally {
       edicionEnCurso = false;
       if (btn) btn.disabled = false;
       if (spinner) spinner.classList.add('d-none');
-      if (txtBtn) txtBtn.innerHTML = '<i class="bi bi-save me-1"></i> Guardar Cambios';
+      if (txtBtn) txtBtn.innerHTML = '<i class="bi bi-save me-1"></i> Guardar Todo';
     }
   });
 }
@@ -1817,9 +2072,9 @@ if ($('#formEliminarNegocio')) {
         inst.hide();
       }
 
-      toast(`Negocio "${esc(expectedSlug)}" eliminado permanentemente ✅`, 'success');
+      toast(`Negocio "${expectedSlug}" eliminado permanentemente ✅`, 'success');
       if (resJson.warning) {
-        toast(esc(resJson.warning), 'warning');
+        toast(resJson.warning, 'warning');
       }
       await cargarNegocios();
     } catch (err) {
@@ -1833,6 +2088,163 @@ if ($('#formEliminarNegocio')) {
       if (spinner) spinner.classList.add('d-none');
       if (txtBtn) txtBtn.innerHTML = '<i class="bi bi-trash3-fill me-1"></i> Eliminar Permanentemente';
       actualizarEstadoBotonesEliminar();
+    }
+  });
+}
+
+// =============================================================================
+// ASISTENTE IA DEL SÚPER ADMIN (AUTOMATIZACIÓN DE TIENDAS, LOGOS Y CATÁLOGOS)
+// =============================================================================
+let iaHistorialChat = [];
+let iaConsultaEnCurso = false;
+
+function agregarBurbujaChatIA(role, texto, acciones = []) {
+  const box = $('#iaChatMessages');
+  if (!box) return;
+  const wrap = document.createElement('div');
+  const isUser = role === 'user';
+  wrap.className = isUser
+    ? 'align-self-end bg-success text-white rounded-3 px-3 py-2 shadow-sm small'
+    : 'align-self-start bg-white border rounded-3 px-3 py-2 shadow-sm small';
+  wrap.style.maxWidth = '88%';
+
+  if (!isUser && Array.isArray(acciones) && acciones.length) {
+    const chipsHtml = acciones.map(a => `<span class="badge bg-primary-subtle text-primary border border-primary-subtle me-1 mb-1"><i class="bi bi-gear-fill me-1"></i>${esc(a)}</span>`).join('');
+    const headerDiv = document.createElement('div');
+    headerDiv.className = 'mb-1';
+    headerDiv.innerHTML = chipsHtml;
+    wrap.appendChild(headerDiv);
+  }
+
+  const bodyDiv = document.createElement('div');
+  bodyDiv.style.whiteSpace = 'pre-wrap';
+  bodyDiv.textContent = String(texto || '');
+  wrap.appendChild(bodyDiv);
+
+  box.appendChild(wrap);
+  box.scrollTop = box.scrollHeight;
+}
+
+async function ejecutarAccionClienteIA(act) {
+  if (!act || act.type !== 'GENERATE_UPLOAD_LOGO') return;
+  try {
+    const publicLogoUrl = await generarYSubirLogoPng({
+      negocio_id: act.negocio_id,
+      nombre: act.nombre,
+      tipo_negocio: act.tipo_negocio,
+      estilo: act.estilo || 'minimalista',
+      iniciales: act.iniciales || '',
+      color_primario: act.color_primario,
+      color_secundario: act.color_secundario
+    });
+
+    await supabaseClient.rpc('superadmin_guardar_negocio_completo', {
+      p_negocio_id: act.negocio_id,
+      p_payload: {
+        datos: {
+          logo_url: publicLogoUrl,
+          color_primario: act.color_primario || null,
+          color_secundario: act.color_secundario || null
+        }
+      }
+    });
+    toast(`Logo de "${act.nombre}" generado y publicado automáticamente ✅`, 'success');
+  } catch (err) {
+    toast('El asistente propuso el logo pero falló la subida automática: ' + (err?.message || ''), 'warning');
+  }
+}
+
+async function enviarMensajeAsistenteIA(mensajeRaw) {
+  const texto = String(mensajeRaw || '').trim();
+  if (!texto || iaConsultaEnCurso || !supabaseClient) return;
+
+  iaConsultaEnCurso = true;
+  if ($('#iaSecretNotice')) $('#iaSecretNotice').classList.add('d-none');
+  agregarBurbujaChatIA('user', texto);
+  if ($('#iaChatInput')) $('#iaChatInput').value = '';
+
+  const btn = $('#btnEnviarIA');
+  const sp = $('#spinnerIA');
+  const ic = $('#iconEnviarIA');
+  if (btn) btn.disabled = true;
+  if (sp) sp.classList.remove('d-none');
+  if (ic) ic.classList.add('d-none');
+
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session?.access_token) throw new Error('Sesión expirada. Vuelve a iniciar sesión.');
+
+    const baseUrl = String(window.SUPABASE_URL || '').replace(/\/+$/, '');
+    const resp = await fetchConTimeout(`${baseUrl}/functions/v1/asistente-superadmin`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${session.access_token}`,
+        'apikey': window.SUPABASE_ANON_KEY
+      },
+      body: JSON.stringify({
+        mensaje: texto,
+        historial: iaHistorialChat.slice(-10)
+      })
+    }, 60000);
+
+    const json = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      if (json?.needs_secret && $('#iaSecretNotice')) {
+        $('#iaSecretNotice').classList.remove('d-none');
+      }
+      throw new Error(json?.error || `Error ${resp.status}`);
+    }
+
+    const reply = String(json.reply || 'Operación completada.');
+    iaHistorialChat.push({ role: 'user', text: texto });
+    iaHistorialChat.push({ role: 'model', text: reply });
+
+    if (Array.isArray(json.client_actions)) {
+      for (const act of json.client_actions) {
+        await ejecutarAccionClienteIA(act);
+      }
+    }
+
+    agregarBurbujaChatIA('model', reply, json.acciones_ejecutadas || []);
+
+    if (json.refrescar_tabla) {
+      await cargarNegocios();
+    }
+  } catch (err) {
+    agregarBurbujaChatIA('model', `⚠️ ${err?.message || 'Error conectando con el asistente IA.'}`);
+  } finally {
+    iaConsultaEnCurso = false;
+    if (btn) btn.disabled = false;
+    if (sp) sp.classList.add('d-none');
+    if (ic) ic.classList.remove('d-none');
+  }
+}
+
+if ($('#btnAbrirAsistenteIA')) {
+  $('#btnAbrirAsistenteIA').addEventListener('click', () => {
+    const m = $('#modalAsistenteIA');
+    if (m && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+      bootstrap.Modal.getOrCreateInstance(m).show();
+    }
+  });
+}
+if ($('#iaChatForm')) {
+  $('#iaChatForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    enviarMensajeAsistenteIA($('#iaChatInput')?.value || '');
+  });
+}
+$$('#iaQuickChips [data-ia-prompt]').forEach(chip => {
+  chip.addEventListener('click', () => {
+    enviarMensajeAsistenteIA(chip.getAttribute('data-ia-prompt') || '');
+  });
+});
+if ($('#btnLimpiarChatIA')) {
+  $('#btnLimpiarChatIA').addEventListener('click', () => {
+    iaHistorialChat = [];
+    if ($('#iaChatMessages')) {
+      $('#iaChatMessages').innerHTML = '<div class="bg-white border rounded-3 p-3 shadow-sm small"><div class="fw-bold text-success mb-1"><i class="bi bi-robot me-1"></i>Conversación reiniciada</div>Indícame qué tienda quieres crear, diseñar o configurar.</div>';
     }
   });
 }

@@ -1,9 +1,10 @@
-const CACHE_NAME = 'catalogo-pwa-v11';
+const CACHE_NAME = 'catalogo-pwa-v13';
 const urlsToCache = [
   './',
   './index.html',
   './css/styles.css',
   './js/config.js',
+  './js/giros-config.js',
   './js/image-compressor.js',
   './js/script.js',
   './manifest.json'

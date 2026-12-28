@@ -314,6 +314,8 @@ BEGIN
       NOT VALID;
   END IF;
 
+  -- Nota: sql/12_expansion_giros_visuales.sql y sql/19_reconstruccion_faltantes.sql
+  -- reemplazan este constraint base por la validación estricta del bucket negocios-media.
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint
     WHERE conrelid = 'public.negocios'::regclass

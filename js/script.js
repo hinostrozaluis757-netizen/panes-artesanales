@@ -10,145 +10,13 @@ try {
 // Estado global del inquilino activo y plantilla de giro
 window.negocioActual = null;
 window.plantillaActual = null;
-const WHATSAPP_NUMBER = window.WHATSAPP_NUMBER || '51926549398';
 
-const PLANTILLAS_GIRO = {
-  panaderia: {
-    clave: 'panaderia',
-    badge: 'HORNO DE BARRO TRADICIONAL',
-    badgeIcon: 'bi-fire',
-    titulo: 'Tradición en cada camino',
-    subtitulo: 'Especialistas en pancitos artesanales rellenos recién salidos del horno y sánguches a la leña.',
-    subtituloMarca: '• Panes Artesanales •',
-    cartaSubtitulo: 'Horneados todos los días desde las 5:00 a.m.',
-    cartaTitulo: 'Nuestra Carta Artesanal',
-    textoNavCarta: 'Carta Completa',
-    textoHeroBtn: 'Ver Carta Completa',
-    icono: 'bi-shop',
-    usaHornoSvg: true,
-    descripcionFooter: 'Especialistas en pancitos artesanales al horno de barro y sánguches a la leña.',
-    heroImagen: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1920&q=80',
-    imagenProductoFallback: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80',
-    colores: {
-      primario: '#1B4D3E',
-      secundario: '#12352A',
-      acento: '#D9822B',
-      acentoHover: '#b86b1f',
-      fondoSuave: '#F6F0E2',
-      fondoClaro: '#FDFBF7'
-    },
-    categoriasDefault: ['Salados', 'Dulces', 'Sánguches', 'Bebidas'],
-    etiquetasCategoria: {
-      Salados: '🥖 Panes Salados',
-      Dulces: '🥨 Panes Dulces',
-      'Sánguches': '🥪 Sánguches',
-      Bebidas: '☕ Combos y Bebidas'
-    }
-  },
-  botica: {
-    clave: 'botica',
-    badge: 'Atención 24/7 • Delivery Rápido',
-    badgeIcon: 'bi-capsule-pill',
-    titulo: 'Salud y Bienestar a tu alcance',
-    subtitulo: 'Medicamentos garantizados, vitaminas y productos de cuidado personal con envío seguro a tu hogar.',
-    subtituloMarca: '• Salud y Bienestar •',
-    cartaSubtitulo: 'Productos farmacéuticos verificados y atención inmediata',
-    cartaTitulo: 'Catálogo de Salud y Cuidado',
-    textoNavCarta: 'Catálogo',
-    textoHeroBtn: 'Ver Catálogo',
-    icono: 'bi-capsule',
-    usaHornoSvg: false,
-    descripcionFooter: 'Tu botica de confianza con despacho seguro y asesoría directa por WhatsApp.',
-    heroImagen: 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=1920&q=80',
-    imagenProductoFallback: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80',
-    colores: {
-      primario: '#0F766E',
-      secundario: '#0B4F4A',
-      acento: '#0284C7',
-      acentoHover: '#0369A1',
-      fondoSuave: '#E6F4F1',
-      fondoClaro: '#F7FCFB'
-    },
-    categoriasDefault: ['Medicamentos', 'Vitaminas y Suplementos', 'Cuidado Personal', 'Bebés y Mamá'],
-    etiquetasCategoria: {
-      Medicamentos: '💊 Medicamentos',
-      'Vitaminas y Suplementos': '🧴 Vitaminas',
-      'Cuidado Personal': '🧼 Cuidado Personal',
-      'Bebés y Mamá': '👶 Bebés y Mamá'
-    }
-  },
-  restaurante: {
-    clave: 'restaurante',
-    badge: 'Cocina al Momento • Delivery Express',
-    badgeIcon: 'bi-fire',
-    titulo: 'El mejor sabor de la ciudad',
-    subtitulo: 'Platos preparados al instante con ingredientes frescos, porciones generosas y envío directo a tu mesa.',
-    subtituloMarca: '• Cocina & Sabor •',
-    cartaSubtitulo: 'Preparados al momento con ingredientes seleccionados',
-    cartaTitulo: 'Nuestra Carta del Día',
-    textoNavCarta: 'Carta Completa',
-    textoHeroBtn: 'Ver Carta Completa',
-    icono: 'bi-egg-fried',
-    usaHornoSvg: false,
-    descripcionFooter: 'Sabor casero y cocina al instante directo desde nuestra cocina a tu puerta.',
-    heroImagen: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1920&q=80',
-    imagenProductoFallback: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
-    colores: {
-      primario: '#991B1B',
-      secundario: '#6B1111',
-      acento: '#D97706',
-      acentoHover: '#B45309',
-      fondoSuave: '#FDF2E9',
-      fondoClaro: '#FFFBF7'
-    },
-    categoriasDefault: ['Entradas', 'Platos de Fondo', 'Parrillas y Brasas', 'Bebidas'],
-    etiquetasCategoria: {
-      Entradas: '🥗 Entradas',
-      'Platos de Fondo': '🍽️ Platos de Fondo',
-      'Parrillas y Brasas': '🔥 Parrillas y Brasas',
-      Bebidas: '🥤 Bebidas'
-    }
-  },
-  ferreteria: {
-    clave: 'ferreteria',
-    badge: 'Stock Garantizado • Asesoría Técnica',
-    badgeIcon: 'bi-tools',
-    titulo: 'Todo para tu obra y hogar',
-    subtitulo: 'Herramientas profesionales, materiales eléctricos, pinturas y acabados con despacho directo a tu proyecto.',
-    subtituloMarca: '• Ferretería & Obra •',
-    cartaSubtitulo: 'Calidad industrial y precios competitivos para tu proyecto',
-    cartaTitulo: 'Catálogo de Herramientas y Materiales',
-    textoNavCarta: 'Catálogo',
-    textoHeroBtn: 'Ver Catálogo',
-    icono: 'bi-tools',
-    usaHornoSvg: false,
-    descripcionFooter: 'Soluciones en herramientas, gasfitería, electricidad y materiales de construcción.',
-    heroImagen: 'https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=1920&q=80',
-    imagenProductoFallback: 'https://images.unsplash.com/photo-1581147036324-c17ac41dfa6c?auto=format&fit=crop&w=600&q=80',
-    colores: {
-      primario: '#1E293B',
-      secundario: '#0F172A',
-      acento: '#D97706',
-      acentoHover: '#B45309',
-      fondoSuave: '#F3F4F6',
-      fondoClaro: '#FAFAFA'
-    },
-    categoriasDefault: ['Herramientas', 'Pinturas y Acabados', 'Electricidad y Gasfitería', 'Construcción'],
-    etiquetasCategoria: {
-      Herramientas: '🛠️ Herramientas',
-      'Pinturas y Acabados': '🎨 Pinturas',
-      'Electricidad y Gasfitería': '⚡ Electricidad y Gasfitería',
-      Construcción: '🧱 Construcción'
-    }
-  }
-};
-
-const PLANTILLA_GENERAL_BASE = {
+const FALLBACK_PLANTILLA_GENERAL = {
   clave: 'general',
   badge: 'Tienda Online • Compra Fácil',
   badgeIcon: 'bi-bag-heart-fill',
   titulo: 'Descubre productos elegidos para ti',
-  subtitulo: 'Explora nuestro catálogo actualizado, arma tu carrito en segundos y confirma tu pedido directo por WhatsApp.',
+  subtitulo: 'Explora nuestro catálogo actualizado, arma tu carrito en segundos y confirma tu pedido.',
   subtituloMarca: '• Tienda Online •',
   cartaSubtitulo: 'Productos seleccionados con entrega rápida',
   cartaTitulo: 'Nuestro Catálogo',
@@ -156,7 +24,7 @@ const PLANTILLA_GENERAL_BASE = {
   textoHeroBtn: 'Ver Catálogo',
   icono: 'bi-shop',
   usaHornoSvg: false,
-  descripcionFooter: 'Tu tienda de confianza con pedidos simples, rápidos y seguros por WhatsApp.',
+  descripcionFooter: 'Tu tienda de confianza con pedidos simples, rápidos y seguros.',
   heroImagen: 'https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1920&q=80',
   imagenProductoFallback: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=600&q=80',
   colores: {
@@ -176,211 +44,11 @@ const PLANTILLA_GENERAL_BASE = {
   }
 };
 
-function crearPlantillaDesdeBaseGeneral(personalizacion) {
-  return {
-    ...PLANTILLA_GENERAL_BASE,
-    ...personalizacion,
-    colores: {
-      ...PLANTILLA_GENERAL_BASE.colores,
-      ...(personalizacion.colores || {})
-    }
-  };
-}
+const PLANTILLAS_GIRO = (window.GIROS_CONFIG && window.GIROS_CONFIG.giros)
+  ? window.GIROS_CONFIG.giros
+  : { general: FALLBACK_PLANTILLA_GENERAL };
 
-// Re-agregar referencia limpia sin vegetales en 'general' y cubrir los 13 rubros
-PLANTILLAS_GIRO.general = PLANTILLA_GENERAL_BASE;
-
-PLANTILLAS_GIRO.ropa = {
-  clave: 'ropa',
-  badge: 'Nueva Colección • Moda & Estilo',
-  badgeIcon: 'bi-stars',
-  titulo: 'Viste tu mejor versión',
-  subtitulo: 'Prendas exclusivas, cortes actuales y accesorios seleccionados para elevar tu estilo cada día.',
-  subtituloMarca: '• Moda & Boutique •',
-  cartaSubtitulo: 'Tendencias y prendas listas para entrega',
-  cartaTitulo: 'Catálogo de Temporada',
-  textoNavCarta: 'Colección',
-  textoHeroBtn: 'Ver Colección',
-  icono: 'bi-handbag-fill',
-  usaHornoSvg: false,
-  descripcionFooter: 'Moda, estilo y prendas de calidad con atención personalizada y envíos rápidos.',
-  heroImagen: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1920&q=80',
-  imagenProductoFallback: 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=600&q=80',
-  colores: {
-    primario: '#18181B',
-    secundario: '#09090B',
-    acento: '#D4AF37',
-    acentoHover: '#EC4899',
-    fondoSuave: '#F4F4F5',
-    fondoClaro: '#FAFAFA'
-  },
-  categoriasDefault: ['Polos', 'Pantalones', 'Vestidos', 'Casacas', 'Accesorios'],
-  etiquetasCategoria: {
-    Polos: '👕 Polos',
-    Pantalones: '👖 Pantalones',
-    Vestidos: '👗 Vestidos',
-    Casacas: '🧥 Casacas',
-    Accesorios: '👜 Accesorios'
-  }
-};
-
-PLANTILLAS_GIRO.licoreria = crearPlantillaDesdeBaseGeneral({
-  clave: 'licoreria',
-  badge: 'Delivery Nocturno • Licores Originales',
-  badgeIcon: 'bi-stars',
-  titulo: 'Brinda en cada ocasión especial',
-  subtitulo: 'Cervezas bien heladas, vinos seleccionados, destilados y combos listos para tu reunión.',
-  subtituloMarca: '• Licorería & Cavas •',
-  cartaSubtitulo: 'Bebidas y combos listos para disfrutar',
-  cartaTitulo: 'Carta de Licores y Combos',
-  icono: 'bi-cup-straw',
-  descripcionFooter: 'Licores originales, bebidas heladas y despacho rápido por WhatsApp.',
-  heroImagen: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1920&q=80',
-  colores: { primario: '#3B0764', secundario: '#1E1B4B', acento: '#F59E0B', acentoHover: '#D97706', fondoSuave: '#F5F3FF' },
-  categoriasDefault: ['Cervezas', 'Vinos', 'Whisky y Ron', 'Pisco y Espumantes', 'Piqueos y Hielo'],
-  etiquetasCategoria: {
-    Cervezas: '🍺 Cervezas',
-    Vinos: '🍷 Vinos',
-    'Whisky y Ron': '🥃 Whisky y Ron',
-    'Pisco y Espumantes': '🍾 Pisco y Espumantes',
-    'Piqueos y Hielo': '🧊 Piqueos y Hielo'
-  }
-});
-
-PLANTILLAS_GIRO.libreria = crearPlantillaDesdeBaseGeneral({
-  clave: 'libreria',
-  badge: 'Útiles • Oficina • Creatividad',
-  badgeIcon: 'bi-journal-bookmark-fill',
-  titulo: 'Todo para estudiar, trabajar y crear',
-  subtitulo: 'Útiles escolares, papelería premium, artículos de oficina y detalles especiales en un solo lugar.',
-  subtituloMarca: '• Librería & Bazar •',
-  cartaSubtitulo: 'Stock actualizado para colegio y oficina',
-  cartaTitulo: 'Catálogo Escolar y Oficina',
-  icono: 'bi-book-half',
-  descripcionFooter: 'Artículos escolares, oficina, arte y regalos con atención rápida por WhatsApp.',
-  heroImagen: 'https://images.unsplash.com/photo-1456735190827-d1262f71b8a3?auto=format&fit=crop&w=1920&q=80',
-  colores: { primario: '#0284C7', secundario: '#0369A1', acento: '#F59E0B', acentoHover: '#D97706', fondoSuave: '#E0F2FE' },
-  categoriasDefault: ['Útiles Escolares', 'Oficina', 'Arte y Manualidades', 'Regalos y Detalles'],
-  etiquetasCategoria: {
-    'Útiles Escolares': '🎒 Útiles Escolares',
-    Oficina: '📎 Oficina',
-    'Arte y Manualidades': '🎨 Arte y Manualidades',
-    'Regalos y Detalles': '🎁 Regalos y Detalles'
-  }
-});
-
-PLANTILLAS_GIRO.minimarket = crearPlantillaDesdeBaseGeneral({
-  clave: 'minimarket',
-  badge: 'Tu Bodega Moderna • Delivery Rápido',
-  badgeIcon: 'bi-lightning-charge-fill',
-  titulo: 'Tu compra diaria sin hacer colas',
-  subtitulo: 'Abarrotes, bebidas frías, lácteos, snacks y productos de limpieza directo a tu puerta.',
-  subtituloMarca: '• Minimarket •',
-  cartaSubtitulo: 'Despensa y conveniencia al mejor precio',
-  cartaTitulo: 'Catálogo Minimarket',
-  icono: 'bi-basket2-fill',
-  descripcionFooter: 'Minimarket completo con entrega ágil y pedido directo por WhatsApp.',
-  heroImagen: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1920&q=80',
-  colores: { primario: '#047857', secundario: '#064E3B', acento: '#F97316', acentoHover: '#EA580C', fondoSuave: '#ECFDF5' },
-  categoriasDefault: ['Abarrotes', 'Bebidas', 'Snacks', 'Limpieza y Hogar', 'Lácteos'],
-  etiquetasCategoria: {
-    Abarrotes: '🛒 Abarrotes',
-    Bebidas: '🥤 Bebidas',
-    Snacks: '🍿 Snacks',
-    'Limpieza y Hogar': '🧹 Limpieza y Hogar',
-    Lácteos: '🥛 Lácteos'
-  }
-});
-
-PLANTILLAS_GIRO.cafeteria = crearPlantillaDesdeBaseGeneral({
-  clave: 'cafeteria',
-  badge: 'Café de Especialidad • Postres & Jugos',
-  badgeIcon: 'bi-cup-hot-fill',
-  titulo: 'Un respiro delicioso en tu día',
-  subtitulo: 'Cafés recién pasados, jugos naturales, sánguches y postres artesanales preparados al momento.',
-  subtituloMarca: '• Cafetería & Juguería •',
-  cartaSubtitulo: 'Preparaciones frescas al instante',
-  cartaTitulo: 'Nuestra Carta',
-  textoNavCarta: 'Carta',
-  textoHeroBtn: 'Ver Carta',
-  icono: 'bi-cup-hot-fill',
-  descripcionFooter: 'Café de calidad, jugos frescos y antojos dulces con pedido directo por WhatsApp.',
-  heroImagen: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1920&q=80',
-  colores: { primario: '#4A2C2A', secundario: '#2C1810', acento: '#D97706', acentoHover: '#B45309', fondoSuave: '#FEF3C7' },
-  categoriasDefault: ['Cafés', 'Jugos y Batidos', 'Postres', 'Sánguches'],
-  etiquetasCategoria: {
-    Cafés: '☕ Cafés',
-    'Jugos y Batidos': '🥤 Jugos y Batidos',
-    Postres: '🍰 Postres',
-    Sánguches: '🥪 Sánguches'
-  }
-});
-
-PLANTILLAS_GIRO.veterinaria = crearPlantillaDesdeBaseGeneral({
-  clave: 'veterinaria',
-  badge: 'Amor y Cuidado para tu Mascota',
-  badgeIcon: 'bi-heart-fill',
-  titulo: 'Todo para el bienestar de tu engreído',
-  subtitulo: 'Alimento balanceado, farmacia veterinaria, higiene y accesorios para perros y gatos.',
-  subtituloMarca: '• Veterinaria & Pet Shop •',
-  cartaSubtitulo: 'Nutrición y cuidado para cada etapa',
-  cartaTitulo: 'Catálogo Pet Shop',
-  icono: 'bi-heart-pulse-fill',
-  descripcionFooter: 'Nutrición, salud e higiene animal con envío rápido por WhatsApp.',
-  heroImagen: 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1920&q=80',
-  colores: { primario: '#0D9488', secundario: '#115E59', acento: '#F97316', acentoHover: '#EA580C', fondoSuave: '#F0FDFA' },
-  categoriasDefault: ['Alimentos', 'Farmacia Vet', 'Higiene y Baño', 'Accesorios y Juguetes'],
-  etiquetasCategoria: {
-    Alimentos: '🦴 Alimentos',
-    'Farmacia Vet': '🩺 Farmacia Vet',
-    'Higiene y Baño': '🛁 Higiene y Baño',
-    'Accesorios y Juguetes': '🎾 Accesorios y Juguetes'
-  }
-});
-
-PLANTILLAS_GIRO.peluqueria = crearPlantillaDesdeBaseGeneral({
-  clave: 'peluqueria',
-  badge: 'Estilo • Barbería • Belleza',
-  badgeIcon: 'bi-scissors',
-  titulo: 'Resalta tu mejor estilo hoy',
-  subtitulo: 'Cortes modernos, barbería profesional, tratamientos capilares y productos de cuidado personal.',
-  subtituloMarca: '• Peluquería & Spa •',
-  cartaSubtitulo: 'Servicios y cuidado capilar profesional',
-  cartaTitulo: 'Servicios y Productos',
-  icono: 'bi-scissors',
-  descripcionFooter: 'Imagen personal, barbería y belleza con reservas y compras por WhatsApp.',
-  heroImagen: 'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1920&q=80',
-  colores: { primario: '#3F1D38', secundario: '#240E20', acento: '#EC4899', acentoHover: '#DB2777', fondoSuave: '#FDF2F8' },
-  categoriasDefault: ['Cortes y Peinados', 'Barbería', 'Tratamientos Capilares', 'Cuidado y Styling'],
-  etiquetasCategoria: {
-    'Cortes y Peinados': '✂️ Cortes y Peinados',
-    Barbería: '💈 Barbería',
-    'Tratamientos Capilares': '✨ Tratamientos',
-    'Cuidado y Styling': '🧴 Cuidado y Styling'
-  }
-});
-
-PLANTILLAS_GIRO.taller = crearPlantillaDesdeBaseGeneral({
-  clave: 'taller',
-  badge: 'Servicio Automotriz • Repuestos',
-  badgeIcon: 'bi-gear-wide-connected',
-  titulo: 'Potencia y seguridad para tu vehículo',
-  subtitulo: 'Lubricantes certificados, repuestos, baterías y mantenimiento confiable para autos y motos.',
-  subtituloMarca: '• Taller & Repuestos •',
-  cartaSubtitulo: 'Repuestos y lubricantes en stock',
-  cartaTitulo: 'Catálogo Automotriz',
-  icono: 'bi-wrench-adjustable-circle-fill',
-  descripcionFooter: 'Mantenimiento preventivo, lubricantes y repuestos con atención ágil por WhatsApp.',
-  heroImagen: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1920&q=80',
-  colores: { primario: '#1E293B', secundario: '#0F172A', acento: '#EF4444', acentoHover: '#DC2626', fondoSuave: '#F1F5F9' },
-  categoriasDefault: ['Lubricantes y Aceites', 'Repuestos', 'Baterías y Llantas', 'Accesorios Auto'],
-  etiquetasCategoria: {
-    'Lubricantes y Aceites': '🛢️ Lubricantes',
-    Repuestos: '🔩 Repuestos',
-    'Baterías y Llantas': '🔋 Baterías y Llantas',
-    'Accesorios Auto': '🚗 Accesorios Auto'
-  }
-});
+const PLANTILLA_GENERAL_BASE = PLANTILLAS_GIRO.general || FALLBACK_PLANTILLA_GENERAL;
 
 const METODOS_PAGO_LABELS = {
   yape: 'Yape',
@@ -441,17 +109,14 @@ const HERO_FOCOS_PERMITIDOS = new Set([
   'right bottom'
 ]);
 
-const GIROS_FUENTE_SANS = new Set([
-  'botica',
-  'ferreteria',
-  'libreria',
-  'minimarket',
-  'veterinaria',
-  'taller',
-  'general'
-]);
+const GIROS_FUENTE_SANS = (window.GIROS_CONFIG && window.GIROS_CONFIG.GIROS_FUENTE_SANS)
+  ? window.GIROS_CONFIG.GIROS_FUENTE_SANS
+  : new Set(['botica', 'ferreteria', 'libreria', 'minimarket', 'veterinaria', 'taller', 'general']);
 
 function obtenerFuenteGiro(claveGiro) {
+  if (window.GIROS_CONFIG && typeof window.GIROS_CONFIG.obtenerFuenteGiro === 'function') {
+    return window.GIROS_CONFIG.obtenerFuenteGiro(claveGiro);
+  }
   const clave = String(claveGiro || '').trim().toLowerCase();
   return GIROS_FUENTE_SANS.has(clave)
     ? "'Plus Jakarta Sans', sans-serif"
@@ -508,6 +173,9 @@ function esUrlImagenKitVerificada(url) {
 }
 
 function obtenerPlantillaGiro(tipoNegocio) {
+  if (window.GIROS_CONFIG && typeof window.GIROS_CONFIG.obtenerGiro === 'function') {
+    return window.GIROS_CONFIG.obtenerGiro(tipoNegocio);
+  }
   const clave = String(tipoNegocio || '').trim().toLowerCase();
   return Object.prototype.hasOwnProperty.call(PLANTILLAS_GIRO, clave)
     ? PLANTILLAS_GIRO[clave]
@@ -694,18 +362,13 @@ async function initTenant() {
   let cargaNegocioResuelta = false;
   const sentinelTimeout = { __timeout: true };
 
-  const PUBLIC_NEGOCIO_COLUMNS = 'id,nombre,slug,whatsapp,logo_url,tipo_negocio,direccion,google_maps_url,hero_imagen_url,hero_titulo_custom,hero_subtitulo_custom,hero_foco,hero_overlay,color_primario,color_secundario';
-  let consulta = supabaseClient
-    .from('negocios')
-    .select(PUBLIC_NEGOCIO_COLUMNS)
-    .eq('slug', slugActual)
-    .eq('activo', true);
+  let consulta = supabaseClient.rpc('obtener_tienda_publica', { p_slug: slugActual });
 
   if (controller && typeof consulta.abortSignal === 'function') {
     consulta = consulta.abortSignal(controller.signal);
   }
 
-  const consultaPromise = Promise.resolve(consulta.maybeSingle());
+  const consultaPromise = Promise.resolve(consulta);
   const timeoutPromise = new Promise((resolve) => {
     timeoutId = setTimeout(() => {
       if (cargaNegocioResuelta || pantallaErrorMostrada) return;
@@ -743,7 +406,7 @@ async function initTenant() {
     }
 
     // Caso 2: Respuesta correcta sin filas (tienda inexistente o inactiva por RLS)
-    if (!negocio) {
+    if (!negocio || !negocio.id) {
       console.warn('Tienda no disponible o inactiva.');
       mostrarTiendaNoDisponible(slugActual);
       return;
@@ -813,8 +476,8 @@ function mostrarTiendaNoDisponible(slug, motivo = 'no-disponible') {
     document.head.appendChild(metaRobots);
   }
 
-  // Ocultar catálogo, hero, locales y delivery para prevenir errores de referencia nula
-  ['#carta', '#locales', '#delivery'].forEach(sel => {
+  // Ocultar catálogo, hero, locales, delivery y accesos WhatsApp para prevenir errores
+  ['#carta', '#locales', '#delivery', '#navWhatsappBtn', '#floatWhatsappBtn', '.navbar .btn-whatsapp-nav', '.whatsapp-float'].forEach(sel => {
     const el = $(sel);
     if (el) el.classList.add('d-none');
   });
@@ -917,8 +580,13 @@ function obtenerCategoriasCatalogo(productos, plantilla) {
 
 function obtenerEtiquetaCategoria(categoria, plantilla) {
   if (categoria === 'Todos') return 'Todos';
-  if (plantilla?.etiquetasCategoria && plantilla.etiquetasCategoria[categoria]) {
-    return plantilla.etiquetasCategoria[categoria];
+  const labels = plantilla?.etiquetasCategoria;
+  if (labels) {
+    if (labels[categoria]) return labels[categoria];
+    const targetKey = String(categoria || '').trim().toLowerCase();
+    for (const [k, v] of Object.entries(labels)) {
+      if (k.toLowerCase() === targetKey) return v;
+    }
   }
   return categoria;
 }
@@ -939,6 +607,19 @@ function renderCategoryPills(categorias, plantilla) {
   }).join('');
 }
 
+function esHostGoogleMapsOficial(parsed) {
+  if (!parsed || parsed.protocol !== 'https:') return false;
+  if (parsed.username || parsed.password) return false;
+  if (parsed.href.length > 1000 || parsed.href.includes('..')) return false;
+  const host = parsed.hostname.toLowerCase();
+  if (/^(www\.|maps\.)?google\.(com(\.[a-z]{2})?|co\.[a-z]{2}|[a-z]{2})$/i.test(host)) {
+    return true;
+  }
+  if (host === 'maps.app.goo.gl') return true;
+  if (host === 'goo.gl' && /^\/maps(\/|$)/i.test(parsed.pathname)) return true;
+  return false;
+}
+
 function analizarUrlMapaTienda(valorBruto) {
   let raw = String(valorBruto || '').trim();
   if (!raw) return { url: '', modo: 'vacio' };
@@ -955,10 +636,12 @@ function analizarUrlMapaTienda(valorBruto) {
     return { url: '', modo: 'vacio' };
   }
 
-  if (parsed.protocol !== 'https:') return { url: '', modo: 'vacio' };
+  if (!esHostGoogleMapsOficial(parsed)) {
+    return { url: '', modo: 'vacio' };
+  }
 
   const host = parsed.hostname.toLowerCase();
-  const esHostGoogle = /(^|\.)google\.[a-z.]{2,}$/i.test(host) || host === 'goo.gl' || host === 'maps.app.goo.gl';
+  const esHostGoogle = /^(www\.|maps\.)?google\.(com(\.[a-z]{2})?|co\.[a-z]{2}|[a-z]{2})$/i.test(host);
   const esEmbed = esHostGoogle && (
     /\/maps\/embed/i.test(parsed.pathname) ||
     parsed.searchParams.get('output') === 'embed'
@@ -1263,6 +946,14 @@ function hidratarDOM(negocio) {
   // FASE 2 (Custom Overrides): Sobrescribir selectivamente solo campos personalizados no vacíos
   aplicarCustomOverrides(negocio);
 
+  const metaTheme = $('#metaThemeColor');
+  if (metaTheme) {
+    const colorTema = (negocio.color_primario && /^#[0-9a-f]{6}$/i.test(negocio.color_primario))
+      ? negocio.color_primario
+      : (plantilla.colores?.primario || '#1B4D3E');
+    metaTheme.setAttribute('content', colorTema);
+  }
+
   const heroSection = $('#inicio');
   if (heroSection) heroSection.classList.add('is-hydrated');
 
@@ -1271,29 +962,70 @@ function hidratarDOM(negocio) {
   if ($('#cartaTitulo')) $('#cartaTitulo').textContent = plantilla.cartaTitulo;
   renderCategoryPills([], plantilla);
 
-  // 6. Configuración dinámica de enlaces, Navbar, Footer y WhatsApp
-  const rawPhone = negocio.whatsapp || window.WHATSAPP_NUMBER || '51926549398';
-  const cleanPhone = String(rawPhone).replace(/\D/g, '');
-  const formattedPhone = formatPhone(cleanPhone);
-  const waBaseUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent('Hola ' + negocio.nombre + ', quisiera hacer un pedido')}`;
+  // 6. Configuración dinámica de enlaces, Navbar, Footer y WhatsApp (sin fallback global)
+  const cleanPhone = String(negocio.whatsapp || '').replace(/\D/g, '');
+  const hasWhatsapp = cleanPhone.length >= 6;
+  const formattedPhone = hasWhatsapp ? formatPhone(cleanPhone) : '';
+  const waBaseUrl = hasWhatsapp
+    ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent('Hola ' + negocio.nombre + ', quisiera hacer un pedido')}`
+    : '';
 
   renderUbicacion(negocio, waBaseUrl);
 
-  const navWaBtn = $('.navbar .btn-whatsapp-nav');
+  const navWaBtn = $('#navWhatsappBtn') || $('.navbar .btn-whatsapp-nav');
   if (navWaBtn) {
-    navWaBtn.href = waBaseUrl;
-    navWaBtn.innerHTML = `<i class="bi bi-whatsapp me-1"></i> Pedir al ${escHtml(formattedPhone)}`;
+    if (hasWhatsapp) {
+      navWaBtn.href = waBaseUrl;
+      navWaBtn.target = '_blank';
+      navWaBtn.rel = 'noopener noreferrer';
+      navWaBtn.innerHTML = `<i class="bi bi-whatsapp me-1"></i> Pedir al ${escHtml(formattedPhone)}`;
+      navWaBtn.classList.remove('d-none');
+    } else {
+      navWaBtn.removeAttribute('href');
+      navWaBtn.removeAttribute('target');
+      navWaBtn.classList.add('d-none');
+    }
   }
 
-  const floatWa = $('.whatsapp-float');
-  if (floatWa) floatWa.href = waBaseUrl;
+  const floatWa = $('#floatWhatsappBtn') || $('.whatsapp-float');
+  if (floatWa) {
+    if (hasWhatsapp) {
+      floatWa.href = waBaseUrl;
+      floatWa.target = '_blank';
+      floatWa.rel = 'noopener noreferrer';
+      floatWa.classList.remove('d-none');
+    } else {
+      floatWa.removeAttribute('href');
+      floatWa.removeAttribute('target');
+      floatWa.classList.add('d-none');
+    }
+  }
 
+  const deliveryCardTitle = $('#deliveryCardTitle');
   const deliveryWaText = $('#delivery .fs-3.fw-bold');
-  if (deliveryWaText) {
-    deliveryWaText.innerHTML = `<i class="bi bi-whatsapp text-success me-1"></i> ${escHtml(formattedPhone)}`;
+  const deliveryWaLink = $('#deliveryWhatsappBtn') || $('#delivery a.btn-whatsapp-nav');
+  if (hasWhatsapp) {
+    if (deliveryCardTitle) deliveryCardTitle.textContent = 'Pedidos Directos por WhatsApp';
+    if (deliveryWaText) {
+      deliveryWaText.innerHTML = `<i class="bi bi-whatsapp text-success me-1"></i> ${escHtml(formattedPhone)}`;
+    }
+    if (deliveryWaLink) {
+      deliveryWaLink.href = `https://wa.me/${cleanPhone}`;
+      deliveryWaLink.target = '_blank';
+      deliveryWaLink.rel = 'noopener noreferrer';
+      deliveryWaLink.classList.remove('d-none');
+    }
+  } else {
+    if (deliveryCardTitle) deliveryCardTitle.textContent = 'Pedidos Directos en Catálogo';
+    if (deliveryWaText) {
+      deliveryWaText.innerHTML = '<i class="bi bi-bag-check text-success me-1"></i> Compra Online';
+    }
+    if (deliveryWaLink) {
+      deliveryWaLink.removeAttribute('href');
+      deliveryWaLink.removeAttribute('target');
+      deliveryWaLink.classList.add('d-none');
+    }
   }
-  const deliveryWaLink = $('#delivery a.btn-whatsapp-nav');
-  if (deliveryWaLink) deliveryWaLink.href = `https://wa.me/${cleanPhone}`;
 
   const footerTitle = $('footer h4');
   if (footerTitle) footerTitle.textContent = negocio.nombre;
@@ -1318,11 +1050,13 @@ function hidratarDOM(negocio) {
 
   const footerEmailLi = $('#footerEmailLi');
   if (footerEmailLi) {
-    if (negocio.slug === 'don-roberto') {
+    const emailContacto = String(negocio.email_contacto || '').trim();
+    if (emailContacto) {
       footerEmailLi.classList.remove('d-none');
-      footerEmailLi.innerHTML = '<i class="bi bi-envelope me-2 text-warning"></i> panes.donroberto@gmail.com';
+      footerEmailLi.innerHTML = `<i class="bi bi-envelope me-2 text-warning"></i> ${escHtml(emailContacto)}`;
     } else {
       footerEmailLi.classList.add('d-none');
+      footerEmailLi.textContent = '';
     }
   }
 
@@ -1332,11 +1066,16 @@ function hidratarDOM(negocio) {
     footerUbicacionLi.innerHTML = `<i class="bi bi-geo-alt me-2 text-warning"></i> ${escHtml(textoUbicacionFooter)}`;
   }
 
-  $$('footer ul li').forEach(li => {
-    if (li.querySelector('.bi-whatsapp')) {
-      li.innerHTML = `<i class="bi bi-whatsapp me-2 text-warning"></i> ${escHtml(formattedPhone)}`;
+  const footerWaLi = $('#footerWhatsappLi');
+  if (footerWaLi) {
+    if (hasWhatsapp) {
+      footerWaLi.classList.remove('d-none');
+      footerWaLi.innerHTML = `<i class="bi bi-whatsapp me-2 text-warning"></i> ${escHtml(formattedPhone)}`;
+    } else {
+      footerWaLi.classList.add('d-none');
+      footerWaLi.textContent = '';
     }
-  });
+  }
 }
 
 // =============================================================================
@@ -1377,6 +1116,21 @@ function obtenerStockDisponiblePorId(prodId) {
   return item && item.stock !== undefined ? obtenerStockProducto(item) : Infinity;
 }
 
+const ETIQUETAS_PROMO_MAP = {
+  mas_vendido: { text: '🔥 Más vendido', cls: 'promo-mas_vendido' },
+  oferta: { text: '🏷️ Oferta', cls: 'promo-oferta' },
+  nuevo: { text: '✨ Nuevo', cls: 'promo-nuevo' },
+  recomendado: { text: '⭐ Recomendado', cls: 'promo-recomendado' },
+  edicion_limitada: { text: '⏳ Limitado', cls: 'promo-edicion_limitada' }
+};
+
+function calcularAhorroPorcentaje(precio, precioAnterior) {
+  const p = Number(precio || 0);
+  const pa = Number(precioAnterior || 0);
+  if (!Number.isFinite(p) || !Number.isFinite(pa) || p <= 0 || pa <= p) return 0;
+  return Math.round(((pa - p) / pa) * 100);
+}
+
 function crearTarjetaProductoHtml(prod, plantilla) {
   const imgUrl = safeImgUrl(prod.imagen_url, '');
   const categoriaBadge = prod.categoria
@@ -1385,28 +1139,58 @@ function crearTarjetaProductoHtml(prod, plantilla) {
   const placeholderHtml = crearPlaceholderProductoHtml(prod, plantilla);
   const stockReal = obtenerStockProducto(prod);
   const agotado = stockReal <= 0;
-  const agotadoBadge = agotado
-    ? '<span class="badge-agotado">Agotado</span>'
+  const etiquetaCfg = ETIQUETAS_PROMO_MAP[String(prod.etiqueta_destacada || '').trim().toLowerCase()] || null;
+  const pctDesc = calcularAhorroPorcentaje(prod.precio, prod.precio_anterior);
+
+  let badgeDerecha = '';
+  if (agotado) {
+    badgeDerecha = '<span class="badge-agotado">Agotado</span>';
+  } else if (etiquetaCfg) {
+    badgeDerecha = `<span class="badge-promo-destacada ${etiquetaCfg.cls}">${escHtml(etiquetaCfg.text)}</span>`;
+  } else if (pctDesc >= 5) {
+    badgeDerecha = `<span class="badge-promo-destacada promo-oferta">-${pctDesc}% OFF</span>`;
+  }
+
+  const presentacionHtml = prod.presentacion
+    ? `<span class="product-presentacion">${escHtml(prod.presentacion)}</span>`
     : '';
+
+  const esEscaso = !agotado && stockReal <= 5;
+  const scarcityHtml = esEscaso
+    ? `<div class="mb-1"><span class="product-scarcity"><i class="bi bi-fire"></i> ¡Últimas ${stockReal} u.!</span></div>`
+    : '';
+
+  const precioBloqueHtml = pctDesc > 0
+    ? `<div class="product-price-group">
+        <div class="product-price-old-row">
+          <span class="product-price-old">${formatPrice(prod.precio_anterior)}</span>
+          <span class="product-discount-pill">-${pctDesc}%</span>
+        </div>
+        <span class="product-price">${formatPrice(prod.precio)}</span>
+      </div>`
+    : `<div class="product-price-group"><span class="product-price">${formatPrice(prod.precio)}</span></div>`;
+
   const botonAccion = agotado
     ? '<button type="button" class="btn-order-item btn-order-item-disabled" disabled aria-disabled="true"><i class="bi bi-x-circle"></i> Agotado</button>'
     : `<button type="button" class="btn-order-item btn-add-cart" data-id="${escHtml(prod.id)}" data-name="${escHtml(prod.nombre)}" data-price="${escHtml(prod.precio)}" data-img="${escHtml(imgUrl)}" data-stock="${escHtml(stockReal)}"><i class="bi bi-cart-plus"></i> Agregar</button>`;
 
   return `
     <div class="col-sm-6 col-lg-3">
-      <div class="product-card${agotado ? ' product-card-agotado' : ''}">
-        <div class="product-img-wrapper" data-prod-img-wrap="${escHtml(prod.id)}">
+      <div class="product-card${agotado ? ' product-card-agotado' : ''}" data-quickview-id="${escHtml(prod.id)}">
+        <div class="product-img-wrapper product-card-clickable" data-prod-img-wrap="${escHtml(prod.id)}">
           ${categoriaBadge}
-          ${agotadoBadge}
+          ${badgeDerecha}
           ${placeholderHtml}
         </div>
         <div class="product-body">
           <div>
-            <h4 class="product-title">${escHtml(prod.nombre)}</h4>
-            <p class="text-muted small">${escHtml(prod.descripcion || '')}</p>
+            ${presentacionHtml}
+            <h4 class="product-title product-card-clickable">${escHtml(prod.nombre)}</h4>
+            <p class="text-muted small product-desc-clamp">${escHtml(prod.descripcion || 'Producto disponible en catálogo.')}</p>
+            ${scarcityHtml}
           </div>
           <div class="product-footer">
-            <span class="product-price">${formatPrice(prod.precio)}</span>
+            ${precioBloqueHtml}
             ${botonAccion}
           </div>
         </div>
@@ -1509,7 +1293,8 @@ function renderCatalogo() {
   hidratarImagenesProductos(container);
 
   $$('.btn-add-cart', container).forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
       if (btn.disabled) return;
       const prodObj = catalogoProductos.find(p => String(p.id) === String(btn.dataset.id));
       if (prodObj) {
@@ -1531,6 +1316,118 @@ function renderCatalogo() {
       }
     });
   });
+
+  $$('[data-quickview-id] .product-card-clickable', container).forEach(el => {
+    el.addEventListener('click', () => {
+      const card = el.closest('[data-quickview-id]');
+      if (card) abrirVistaRapidaProducto(card.getAttribute('data-quickview-id'));
+    });
+  });
+}
+
+let qvProductoActual = null;
+let qvCantidadActual = 1;
+
+function abrirVistaRapidaProducto(prodId) {
+  const prod = catalogoProductos.find(p => String(p.id) === String(prodId));
+  if (!prod) return;
+  const modalEl = $('#productDetailModal');
+  if (!modalEl) return;
+
+  qvProductoActual = prod;
+  qvCantidadActual = 1;
+
+  const plantilla = window.plantillaActual || PLANTILLAS_GIRO.general;
+  const stockReal = obtenerStockProducto(prod);
+  const agotado = stockReal <= 0;
+  const imgUrl = safeImgUrl(prod.imagen_url, '');
+
+  const imgBox = $('#qvImgBox');
+  if (imgBox) {
+    imgBox.innerHTML = crearPlaceholderProductoHtml(prod, plantilla);
+    if (imgUrl) {
+      const img = document.createElement('img');
+      img.alt = String(prod.nombre || 'Producto');
+      img.onload = () => {
+        const ph = imgBox.querySelector('.product-img-placeholder');
+        if (ph) ph.classList.add('d-none');
+      };
+      img.onerror = () => img.remove();
+      img.src = imgUrl;
+      imgBox.appendChild(img);
+    }
+  }
+
+  if ($('#qvCategoria')) $('#qvCategoria').textContent = prod.categoria || 'General';
+
+  const badgeEl = $('#qvEtiqueta');
+  const etCfg = ETIQUETAS_PROMO_MAP[String(prod.etiqueta_destacada || '').trim().toLowerCase()];
+  if (badgeEl) {
+    if (etCfg) {
+      badgeEl.className = `badge rounded-pill text-white ${etCfg.cls.replace('promo-', 'bg-')}`;
+      badgeEl.style.backgroundColor = 'var(--dorado-pan)';
+      badgeEl.textContent = etCfg.text;
+      badgeEl.classList.remove('d-none');
+    } else {
+      badgeEl.classList.add('d-none');
+    }
+  }
+
+  const presEl = $('#qvPresentacion');
+  if (presEl) {
+    if (prod.presentacion) {
+      presEl.textContent = prod.presentacion;
+      presEl.classList.remove('d-none');
+    } else {
+      presEl.classList.add('d-none');
+    }
+  }
+
+  if ($('#qvNombre')) $('#qvNombre').textContent = prod.nombre || '';
+  if ($('#qvPrecio')) $('#qvPrecio').textContent = formatPrice(prod.precio);
+
+  const pctDesc = calcularAhorroPorcentaje(prod.precio, prod.precio_anterior);
+  const oldEl = $('#qvPrecioAnterior');
+  const descEl = $('#qvDescuento');
+  if (oldEl && descEl) {
+    if (pctDesc > 0) {
+      oldEl.textContent = formatPrice(prod.precio_anterior);
+      descEl.textContent = `-${pctDesc}% OFF`;
+      oldEl.classList.remove('d-none');
+      descEl.classList.remove('d-none');
+    } else {
+      oldEl.classList.add('d-none');
+      descEl.classList.add('d-none');
+    }
+  }
+
+  if ($('#qvDescripcion')) {
+    $('#qvDescripcion').textContent = prod.descripcion || 'Disponible para entrega a domicilio o recojo en tienda.';
+  }
+
+  const stockBadge = $('#qvStockBadge');
+  if (stockBadge) {
+    if (agotado) {
+      stockBadge.innerHTML = '<span class="badge text-bg-danger"><i class="bi bi-x-circle me-1"></i>Temporalmente agotado</span>';
+    } else if (stockReal <= 5) {
+      stockBadge.innerHTML = `<span class="product-scarcity"><i class="bi bi-fire"></i> ¡Quedan solo ${stockReal} unidades disponibles!</span>`;
+    } else {
+      stockBadge.innerHTML = `<span class="badge text-bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>Disponible (${stockReal} u.)</span>`;
+    }
+  }
+
+  if ($('#qvQtyVal')) $('#qvQtyVal').textContent = String(qvCantidadActual);
+  if ($('#qvQtyWrap')) $('#qvQtyWrap').classList.toggle('d-none', agotado);
+
+  const btnAdd = $('#qvBtnAddCart');
+  if (btnAdd) {
+    btnAdd.disabled = agotado;
+    btnAdd.innerHTML = agotado
+      ? '<i class="bi bi-x-circle me-1"></i> Producto agotado'
+      : '<i class="bi bi-cart-plus me-1"></i> Agregar al carrito';
+  }
+
+  bootstrap.Modal.getOrCreateInstance(modalEl).show();
 }
 
 function sincronizarCarritoConCatalogo(notificar = true) {
@@ -1620,11 +1517,25 @@ function sincronizarCarritoConCatalogo(notificar = true) {
 async function loadProducts(options = {}) {
   const { silent = false, syncCart = true, notifyCartChanges = true } = options;
   if (!supabaseClient || !window.negocioActual) return false;
-  const { data: productos, error } = await supabaseClient
-    .from('productos')
-    .select('*')
-    .eq('activo', true)
-    .eq('negocio_id', window.negocioActual.id);
+
+  let productos = null;
+  let error = null;
+
+  const rpcRes = await supabaseClient.rpc('obtener_catalogo_publico', {
+    p_negocio_id: window.negocioActual.id
+  });
+
+  if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+    productos = rpcRes.data;
+  } else {
+    const tblRes = await supabaseClient
+      .from('productos')
+      .select('*')
+      .eq('activo', true)
+      .eq('negocio_id', window.negocioActual.id);
+    productos = tblRes.data;
+    error = tblRes.error;
+  }
 
   if (error) {
     console.error("Error al cargar productos del negocio:", error);
@@ -1686,7 +1597,8 @@ function showToast(message, type = 'success') {
 }
 
 // 3. LÓGICA DEL CARRITO
-function addToCart(product) {
+function addToCart(product, cantidadExtra = 1) {
+  const cant = Math.max(1, Math.floor(Number(cantidadExtra) || 1));
   const prodObj = catalogoProductos.find(p => String(p.id) === String(product.id));
   const stockDisponible = prodObj ? obtenerStockProducto(prodObj) : obtenerStockProducto(product);
   const nombreProducto = String((prodObj ? prodObj.nombre : product.name) ?? '');
@@ -1697,7 +1609,7 @@ function addToCart(product) {
   }
 
   const existing = cart.find((i) => String(i.id) === String(product.id));
-  const nuevaCantidad = (existing ? Number(existing.qty || 0) : 0) + 1;
+  const nuevaCantidad = (existing ? Number(existing.qty || 0) : 0) + cant;
   if (nuevaCantidad > stockDisponible) {
     if (existing && Number(existing.qty) > stockDisponible) {
       existing.qty = stockDisponible;
@@ -1722,10 +1634,11 @@ function addToCart(product) {
       name: prodObj ? prodObj.nombre : product.name,
       price: Number(prodObj ? prodObj.precio : product.price),
       stock: stockDisponible,
-      qty: 1
+      qty: cant
     });
   }
-  saveCart(); renderCart(); updateCartCount(); showToast(`${nombreProducto} agregado`);
+  saveCart(); renderCart(); updateCartCount();
+  showToast(cant > 1 ? `${cant}× ${nombreProducto} agregado` : `${nombreProducto} agregado`);
 }
 
 function updateQty(id, delta) {
@@ -2342,6 +2255,10 @@ function prepararNuevoIntentoCheckout() {
   checkoutPedidoConfirmado = false;
   const btn = $('#btnConfirmOrder');
   if (btn && !checkoutEnCurso) btn.disabled = false;
+  if ($('#checkoutFormView')) $('#checkoutFormView').classList.remove('d-none');
+  if ($('#checkoutFooterForm')) $('#checkoutFooterForm').classList.remove('d-none');
+  if ($('#checkoutSuccessView')) $('#checkoutSuccessView').classList.add('d-none');
+  if ($('#checkoutFooterSuccess')) $('#checkoutFooterSuccess').classList.add('d-none');
 }
 
 function mensajeErrorCheckout(error) {
@@ -2462,7 +2379,7 @@ async function confirmOrder() {
         }
       }
 
-      const rutaNueva = `pedidos/${generarUuidV4()}.${archivoComprobante.ext}`;
+      const rutaNueva = `${window.negocioActual.id}/pedidos/${generarUuidV4()}.${archivoComprobante.ext}`;
       const { error: upErr } = await supabaseClient.storage
         .from('comprobantes')
         .upload(rutaNueva, archivoComprobante.blob, {
@@ -2513,33 +2430,59 @@ async function confirmOrder() {
       : cart.map(i => ({ qty: i.qty, name: i.name, subtotal: i.price * i.qty }));
     checkoutIntento = null;
 
-    // CHECKOUT WHATSAPP DINÁMICO
+    // Vaciar carrito inmediatamente tras confirmación en BD
+    cart = []; saveCart(); renderCart(); updateCartCount(); resetComprobante();
+    const o = bootstrap.Offcanvas.getInstance($('#cartOffcanvas')); if (o) o.hide();
+
+    // Construir mensaje WhatsApp dinámico (sin secuestrar la ventana actual con window.location.href)
     const storeName = window.negocioActual.nombre || 'Tienda';
-    const storeWa = (window.negocioActual.whatsapp || window.WHATSAPP_NUMBER || '').replace(/\D/g, '');
-    let msg = `🛒 *NUEVO PEDIDO #${numeroPedido} - ${storeName}*\n👤 ${nombre}\n📱 ${telefono}\n📍 ${tipo}\n`;
-    if (tipo === 'Delivery') msg += `🏠 ${direccion}\n`;
-    lineas.forEach(l => { msg += `• ${l.qty}× ${l.name} — ${formatPrice(l.subtotal)}\n`; });
-    msg += `\n*TOTAL: ${formatPrice(total)}*`;
-    if (esMetodoDigital) {
-      const storeNamePlano = sanitizarTextoPlanoWa(storeName, 100) || 'Tienda';
-      const titularPlano = sanitizarTextoPlanoWa(datosPagosActual && datosPagosActual.titular, 100);
-      const lineaTitular = titularPlano ? ` a nombre de ${titularPlano} (${storeNamePlano})` : ` (${storeNamePlano})`;
-      msg += `\nMétodo de pago: ${pagoLabel}${lineaTitular} — pendiente de verificación`;
-      if (comprobantePath) {
-        msg += `\n📎 Comprobante adjunto`;
+    const storeWa = String(window.negocioActual.whatsapp || '').replace(/\D/g, '');
+    let waUrl = '';
+    if (storeWa.length >= 6) {
+      let msg = `🛒 *NUEVO PEDIDO #${numeroPedido} - ${storeName}*\n👤 ${nombre}\n📱 ${telefono}\n📍 ${tipo}\n`;
+      if (tipo === 'Delivery') msg += `🏠 ${direccion}\n`;
+      lineas.forEach(l => { msg += `• ${l.qty}× ${l.name} — ${formatPrice(l.subtotal)}\n`; });
+      msg += `\n*TOTAL: ${formatPrice(total)}*`;
+      if (esMetodoDigital) {
+        const storeNamePlano = sanitizarTextoPlanoWa(storeName, 100) || 'Tienda';
+        const titularPlano = sanitizarTextoPlanoWa(datosPagosActual && datosPagosActual.titular, 100);
+        const lineaTitular = titularPlano ? ` a nombre de ${titularPlano} (${storeNamePlano})` : ` (${storeNamePlano})`;
+        msg += `\nMétodo de pago: ${pagoLabel}${lineaTitular} — pendiente de verificación`;
+        if (comprobantePath) {
+          msg += `\n📎 Comprobante adjunto`;
+        }
+      } else {
+        msg += `\nPago: ${pagoLabel}`;
       }
-    } else {
-      msg += `\nPago: ${pagoLabel}`;
+      waUrl = `https://wa.me/${storeWa}?text=${encodeURIComponent(msg)}`;
+      try {
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      } catch (_) {}
     }
-    const waUrl = `https://wa.me/${storeWa}?text=${encodeURIComponent(msg)}`;
-    const waWin = window.open(waUrl, '_blank');
-    if (!waWin) { cart = []; saveCart(); window.location.href = waUrl; return; }
-    showToast(`Pedido enviado ✅`);
-    setTimeout(() => {
-      cart = []; saveCart(); renderCart(); updateCartCount(); resetComprobante();
-      const m = bootstrap.Modal.getInstance($('#checkoutModal')); if(m) m.hide();
-      const o = bootstrap.Offcanvas.getInstance($('#cartOffcanvas')); if(o) o.hide();
-    }, 1000);
+
+    if ($('#checkoutFormView')) $('#checkoutFormView').classList.add('d-none');
+    if ($('#checkoutFooterForm')) $('#checkoutFooterForm').classList.add('d-none');
+    if ($('#checkoutSuccessView')) $('#checkoutSuccessView').classList.remove('d-none');
+    if ($('#checkoutFooterSuccess')) $('#checkoutFooterSuccess').classList.remove('d-none');
+    if ($('#checkoutSuccessMeta')) {
+      $('#checkoutSuccessMeta').textContent = `Pedido #${numeroPedido} · ${tipo} · ${pagoLabel}`;
+    }
+    if ($('#checkoutSuccessResumen')) {
+      $('#checkoutSuccessResumen').innerHTML =
+        lineas.map(l => `<div class="d-flex justify-content-between small mb-1"><span>${l.qty}× ${escHtml(l.name)}</span><strong>${formatPrice(l.subtotal)}</strong></div>`).join('') +
+        `<div class="border-top pt-2 mt-2 d-flex justify-content-between fw-bold" style="color: var(--verde-bosque);"><span>Total</span><span>${formatPrice(total)}</span></div>`;
+    }
+    const btnWaSuccess = $('#btnCheckoutSuccessWa');
+    if (btnWaSuccess) {
+      if (waUrl) {
+        btnWaSuccess.href = waUrl;
+        btnWaSuccess.classList.remove('d-none');
+      } else {
+        btnWaSuccess.removeAttribute('href');
+        btnWaSuccess.classList.add('d-none');
+      }
+    }
+    showToast(`Pedido #${numeroPedido} registrado correctamente ✅`);
   } catch (err) {
     console.error(err);
     showToast(mensajeErrorCheckout(err), 'danger');
@@ -2606,11 +2549,47 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     renderCheckoutSummary(); selectedPayment = null; prepararNuevoIntentoCheckout();
+    if ($('#cTipoEntrega') && $('#direccionGroup')) {
+      $('#direccionGroup').style.display = $('#cTipoEntrega').value === 'Delivery' ? 'block' : 'none';
+    }
     $$('.payment-option').forEach(el => el.classList.remove('selected'));
     renderPaymentPanel(null);
     cargarMetodosPagoCheckout(false);
     const offcanvas = bootstrap.Offcanvas.getInstance($('#cartOffcanvas')); if (offcanvas) offcanvas.hide();
     new bootstrap.Modal($('#checkoutModal')).show();
+  });
+
+  if ($('#qvQtyMinus')) $('#qvQtyMinus').addEventListener('click', () => {
+    qvCantidadActual = Math.max(1, qvCantidadActual - 1);
+    if ($('#qvQtyVal')) $('#qvQtyVal').textContent = String(qvCantidadActual);
+  });
+  if ($('#qvQtyPlus')) $('#qvQtyPlus').addEventListener('click', () => {
+    const maxS = qvProductoActual ? Math.max(1, obtenerStockProducto(qvProductoActual)) : 99;
+    qvCantidadActual = Math.min(maxS, qvCantidadActual + 1);
+    if ($('#qvQtyVal')) $('#qvQtyVal').textContent = String(qvCantidadActual);
+  });
+  if ($('#qvBtnAddCart')) $('#qvBtnAddCart').addEventListener('click', () => {
+    if (!qvProductoActual || obtenerStockProducto(qvProductoActual) <= 0) return;
+    addToCart({
+      id: String(qvProductoActual.id),
+      name: qvProductoActual.nombre,
+      price: Number(qvProductoActual.precio),
+      img: safeImgUrl(qvProductoActual.imagen_url, ''),
+      stock: obtenerStockProducto(qvProductoActual)
+    }, qvCantidadActual);
+    const qvModal = bootstrap.Modal.getInstance($('#productDetailModal'));
+    if (qvModal) qvModal.hide();
+  });
+  if ($('#btnCheckoutSuccessTrack')) $('#btnCheckoutSuccessTrack').addEventListener('click', () => {
+    const chkM = bootstrap.Modal.getInstance($('#checkoutModal'));
+    if (chkM) chkM.hide();
+    const trkM = $('#trackOrderModal');
+    if (trkM) {
+      const tel = $('#cTelefono') ? $('#cTelefono').value.trim() : '';
+      if (tel && $('#trackPhoneInput')) $('#trackPhoneInput').value = tel;
+      bootstrap.Modal.getOrCreateInstance(trkM).show();
+      setTimeout(() => { if ($('#btnTrackOrder')) $('#btnTrackOrder').click(); }, 180);
+    }
   });
   $$('.payment-option').forEach(opt => opt.addEventListener('click', () => {
     const pay = opt.dataset.pay;
@@ -2635,7 +2614,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function normalizePhone(raw) {
     return String(raw || '')
       .trim()
-      .replace(/[\s\-]/g, '')
+      .replace(/[\s\-()]/g, '')
       .replace(/^\+?51(?=\d{9}$)/, '');
   }
 
@@ -2781,11 +2760,13 @@ document.addEventListener('DOMContentLoaded', () => {
     lastSearchedPhone = telefonoNormalizado;
     localStorage.setItem(TRACK_PHONE_KEY, telefonoNormalizado);
 
-    if (!supabaseClient) {
+    if (!supabaseClient || !window.negocioActual?.id) {
       container.textContent = '';
       const errEl = document.createElement('div');
       errEl.className = 'alert alert-danger small mb-0';
-      errEl.textContent = 'No hay conexión con el sistema en este momento.';
+      errEl.textContent = !supabaseClient
+        ? 'No hay conexión con el sistema en este momento.'
+        : 'No hay una tienda activa seleccionada.';
       container.appendChild(errEl);
       return;
     }
@@ -2795,7 +2776,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const { data, error } = await supabaseClient.rpc('obtener_mis_pedidos', {
-      telefono_input: telefonoNormalizado
+      telefono_input: telefonoNormalizado,
+      p_negocio_id: String(window.negocioActual.id)
     });
 
     if (error) {
@@ -2832,7 +2814,8 @@ document.addEventListener('DOMContentLoaded', () => {
   async function cancelarMiPedido(id, btnEl) {
     if (!confirm('¿Deseas cancelar este pedido?')) return;
     const telefonoNormalizado = lastSearchedPhone || normalizePhone($('#trackPhoneInput') ? $('#trackPhoneInput').value : '');
-    if (!id || !telefonoNormalizado || !supabaseClient) return;
+    const negocioId = window.negocioActual?.id ? String(window.negocioActual.id) : '';
+    if (!id || !telefonoNormalizado || !negocioId || !supabaseClient) return;
 
     const origText = btnEl ? btnEl.textContent : '';
     if (btnEl) {
@@ -2843,7 +2826,8 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const { data: canceladoOk, error } = await supabaseClient.rpc('cancelar_pedido', {
         p_id: String(id),
-        p_telefono: telefonoNormalizado
+        p_telefono: telefonoNormalizado,
+        p_negocio_id: negocioId
       });
 
       if (error) {
@@ -2902,3 +2886,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 })();
+
+if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .catch(err => console.warn('Error al registrar Service Worker:', err));
+  });
+}

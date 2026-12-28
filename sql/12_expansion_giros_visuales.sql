@@ -73,37 +73,29 @@ COMMENT ON COLUMN public.negocios.hero_overlay IS
   'Intensidad de la capa oscura sobre la portada (0 a 80 %, por defecto 40).';
 
 -- =============================================================================
--- 2. DIAGNÓSTICO PREVIO Y RESTRICCIONES CHECK SOBRE LAS COLUMNAS DE DISEÑO
+-- 2. LIMPIEZA PREVIA Y RESTRICCIONES CHECK SOBRE LAS COLUMNAS DE DISEÑO
 -- =============================================================================
--- Consulta diagnóstica previa a ADD CONSTRAINT: lista cualquier fila existente
--- que incumpliría alguna de las restricciones de diseño.
-SELECT
-  id,
-  slug,
-  color_primario,
-  color_secundario,
-  hero_titulo_custom,
-  hero_subtitulo_custom,
-  hero_imagen_url,
-  hero_foco,
-  hero_overlay
-FROM public.negocios
-WHERE (color_primario IS NOT NULL AND color_primario !~ '^#[0-9a-fA-F]{6}$')
-   OR (color_secundario IS NOT NULL AND color_secundario !~ '^#[0-9a-fA-F]{6}$')
-   OR (hero_titulo_custom IS NOT NULL AND length(hero_titulo_custom) > 140)
-   OR (hero_subtitulo_custom IS NOT NULL AND length(hero_subtitulo_custom) > 160)
-   OR (
-     hero_imagen_url IS NOT NULL
-     AND hero_imagen_url !~ '^https://cqoqabnuzjxozxmcvjnl\.supabase\.co/storage/v1/object/public/negocios-media/[0-9a-fA-F-]{36}/portada-[0-9]+\.(webp|jpg|jpeg|png)$'
-   )
-   OR (
-     hero_foco IS NULL
-     OR hero_foco NOT IN (
-       'center', 'top', 'bottom', 'left', 'right',
-       'left top', 'right top', 'left bottom', 'right bottom'
-     )
-   )
-   OR (hero_overlay IS NULL OR hero_overlay < 0 OR hero_overlay > 80);
+-- Consulta diagnóstica previa opcional (solo lectura, comentada):
+-- SELECT
+--   id, slug, color_primario, color_secundario, hero_titulo_custom,
+--   hero_subtitulo_custom, hero_imagen_url, hero_foco, hero_overlay
+-- FROM public.negocios
+-- WHERE (color_primario IS NOT NULL AND color_primario !~ '^#[0-9a-fA-F]{6}$')
+--    OR (color_secundario IS NOT NULL AND color_secundario !~ '^#[0-9a-fA-F]{6}$')
+--    OR (hero_titulo_custom IS NOT NULL AND length(hero_titulo_custom) > 140)
+--    OR (hero_subtitulo_custom IS NOT NULL AND length(hero_subtitulo_custom) > 160)
+--    OR (
+--      hero_imagen_url IS NOT NULL
+--      AND hero_imagen_url !~ '^https://cqoqabnuzjxozxmcvjnl\.supabase\.co/storage/v1/object/public/negocios-media/[0-9a-fA-F-]{36}/portada-[0-9]+\.(webp|jpg|jpeg|png)$'
+--    )
+--    OR (hero_foco IS NULL OR hero_foco NOT IN ('center','top','bottom','left','right','left top','right top','left bottom','right bottom'))
+--    OR (hero_overlay IS NULL OR hero_overlay < 0 OR hero_overlay > 80);
+
+-- Limpiar URLs legadas externas fuera de negocios-media para reemplazar el CHECK de sql/10 sin fallos
+UPDATE public.negocios
+SET hero_imagen_url = NULL
+WHERE hero_imagen_url IS NOT NULL
+  AND hero_imagen_url !~ '^https://cqoqabnuzjxozxmcvjnl\.supabase\.co/storage/v1/object/public/negocios-media/[0-9a-fA-F-]{36}/portada-[0-9]+\.(webp|jpg|jpeg|png)$';
 
 DO $$
 BEGIN
@@ -137,18 +129,16 @@ BEGIN
       CHECK (hero_titulo_custom IS NULL OR length(hero_titulo_custom) <= 140);
   END IF;
 
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_constraint
-    WHERE conrelid = 'public.negocios'::regclass
-      AND conname = 'negocios_hero_imagen_url_chk'
-  ) THEN
-    ALTER TABLE public.negocios
-      ADD CONSTRAINT negocios_hero_imagen_url_chk
-      CHECK (
-        hero_imagen_url IS NULL
-        OR hero_imagen_url ~ '^https://cqoqabnuzjxozxmcvjnl\.supabase\.co/storage/v1/object/public/negocios-media/[0-9a-fA-F-]{36}/portada-[0-9]+\.(webp|jpg|jpeg|png)$'
-      );
-  END IF;
+  -- Reemplaza explícitamente el constraint permisivo de sql/10 con la regla estricta de negocios-media
+  ALTER TABLE public.negocios
+    DROP CONSTRAINT IF EXISTS negocios_hero_imagen_url_chk;
+
+  ALTER TABLE public.negocios
+    ADD CONSTRAINT negocios_hero_imagen_url_chk
+    CHECK (
+      hero_imagen_url IS NULL
+      OR hero_imagen_url ~ '^https://cqoqabnuzjxozxmcvjnl\.supabase\.co/storage/v1/object/public/negocios-media/[0-9a-fA-F-]{36}/portada-[0-9]+\.(webp|jpg|jpeg|png)$'
+    );
 
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint

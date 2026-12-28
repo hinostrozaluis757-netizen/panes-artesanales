@@ -4,11 +4,12 @@
   <!-- ARCHIVO: index.html -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src https://www.google.com https://maps.google.com https://www.google.com.pe https://www.google.es https://www.google.com.mx https://www.google.com.ar https://www.google.com.co https://www.google.cl; object-src 'none'; base-uri 'self'; form-action 'self';">
   <meta name="description" content="Catálogo digital con pedidos directos por WhatsApp.">
   <title>Catálogo Online</title>
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" integrity="sha384-4LISF5TTJX/fLmGSxO53rV4miRxdg84mZsxmO8Rx5jGtp/LbrixFETvWa5a6sESd" crossorigin="anonymous">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -75,8 +76,8 @@
           <li class="nav-item"><a class="nav-link" href="#delivery">Delivery</a></li>
         </ul>
 
-        <!-- Botón de WhatsApp -->
-        <a href="#delivery" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp-nav mt-3 mt-lg-0">
+        <!-- Botón de WhatsApp (solo visible si el negocio configuró número) -->
+        <a id="navWhatsappBtn" rel="noopener noreferrer" class="btn btn-whatsapp-nav mt-3 mt-lg-0 d-none">
           <i class="bi bi-whatsapp me-1"></i> Pedir por WhatsApp
         </a>
       </div>
@@ -164,13 +165,13 @@
             <h2 class="display-6 fw-bold mb-3">Delivery y Atención Rápida</h2>
             <p class="mb-4 opacity-90">Coordina tu entrega o recojo en tienda directamente por WhatsApp de forma rápida y segura.</p>
           </div>
-          <div class="col-lg-5 text-center">
+          <div class="col-lg-5 text-center" id="deliveryWhatsappCard">
             <div class="p-4 rounded-4 bg-white text-dark shadow">
-              <h5 class="fw-bold mb-1">Pedidos Directos por WhatsApp</h5>
+              <h5 class="fw-bold mb-1" id="deliveryCardTitle">Pedidos Directos por WhatsApp</h5>
               <div class="fs-3 fw-bold mb-3" style="color: var(--verde-bosque);">
                 <i class="bi bi-whatsapp text-success me-1"></i> WhatsApp Oficial
               </div>
-              <a href="#locales" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp-nav w-100 py-2">Escribir por WhatsApp</a>
+              <a id="deliveryWhatsappBtn" rel="noopener noreferrer" class="btn btn-whatsapp-nav w-100 py-2 d-none">Escribir por WhatsApp</a>
             </div>
           </div>
         </div>
@@ -210,7 +211,7 @@
     </div>
   </footer>
 
-  <a href="#delivery" target="_blank" rel="noopener noreferrer" class="whatsapp-float" title="Pedir por WhatsApp"><i class="bi bi-whatsapp"></i></a>
+  <a id="floatWhatsappBtn" rel="noopener noreferrer" class="whatsapp-float d-none" title="Pedir por WhatsApp"><i class="bi bi-whatsapp"></i></a>
 
   <!-- OFFCANVAS: CARRITO -->
   <div class="offcanvas offcanvas-end" tabindex="-1" id="cartOffcanvas">
@@ -240,34 +241,96 @@
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
-          <h6 class="fw-bold mb-3" style="color: var(--verde-bosque);"><span class="step-badge">1</span> Datos de contacto</h6>
-          <div class="row g-3 mb-4">
-            <div class="col-md-6"><label class="form-label small fw-bold">Nombre completo *</label><input type="text" class="form-control" id="cNombre" placeholder="Ej: Juan Pérez"></div>
-            <div class="col-md-6"><label class="form-label small fw-bold">Teléfono / WhatsApp *</label><input type="tel" class="form-control" id="cTelefono" placeholder="Ej: 987 654 321"></div>
-            <div class="col-12"><label class="form-label small fw-bold">Tipo de entrega *</label><select class="form-select" id="cTipoEntrega"><option value="Delivery">🛵 Delivery a domicilio</option><option value="Recojo en local">🏪 Recojo en local</option></select></div>
-            <div class="col-12" id="direccionGroup"><label class="form-label small fw-bold">Dirección *</label><input type="text" class="form-control" id="cDireccion" placeholder="Ej: Av. Los Álamos 123"></div>
+          <div id="checkoutFormView">
+            <h6 class="fw-bold mb-3" style="color: var(--verde-bosque);"><span class="step-badge">1</span> Datos de contacto</h6>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6"><label class="form-label small fw-bold">Nombre completo *</label><input type="text" class="form-control" id="cNombre" placeholder="Ej: Juan Pérez"></div>
+              <div class="col-md-6"><label class="form-label small fw-bold">Teléfono / WhatsApp *</label><input type="tel" class="form-control" id="cTelefono" placeholder="Ej: 987 654 321"></div>
+              <div class="col-12"><label class="form-label small fw-bold">Tipo de entrega *</label><select class="form-select" id="cTipoEntrega"><option value="Delivery">🛵 Delivery a domicilio</option><option value="Recojo en local">🏪 Recojo en local</option></select></div>
+              <div class="col-12" id="direccionGroup"><label class="form-label small fw-bold">Dirección *</label><input type="text" class="form-control" id="cDireccion" placeholder="Ej: Av. Los Álamos 123"></div>
+            </div>
+            <h6 class="fw-bold mb-3" style="color: var(--verde-bosque);"><span class="step-badge">2</span> Resumen del pedido</h6>
+            <div id="checkoutSummary" class="p-3 rounded-3 mb-4" style="background-color: var(--crema-fondo);"></div>
+            <h6 class="fw-bold mb-3" style="color: var(--verde-bosque);"><span class="step-badge">3</span> Método de pago</h6>
+            <div class="row g-2 mb-3">
+              <div class="col-md-6"><div class="payment-option" data-pay="yape"><div class="d-flex align-items-center gap-2"><i class="bi bi-phone-fill fs-4" style="color: #7B1FA2;"></i> <div><div class="fw-bold small">Yape</div></div></div></div></div>
+              <div class="col-md-6"><div class="payment-option" data-pay="plin"><div class="d-flex align-items-center gap-2"><i class="bi bi-phone fs-4" style="color: #00AEEF;"></i> <div><div class="fw-bold small">Plin</div></div></div></div></div>
+              <div class="col-md-6"><div class="payment-option" data-pay="bcp"><div class="d-flex align-items-center gap-2"><i class="bi bi-bank2 fs-4" style="color: #FF6B00;"></i> <div><div class="fw-bold small">Transferencia BCP</div></div></div></div></div>
+              <div class="col-md-6"><div class="payment-option" data-pay="bbva"><div class="d-flex align-items-center gap-2"><i class="bi bi-bank fs-4" style="color: #004481;"></i> <div><div class="fw-bold small">BBVA Continental</div></div></div></div></div>
+              <div class="col-md-12"><div class="payment-option" data-pay="contraentrega"><div class="d-flex align-items-center gap-2"><i class="bi bi-cash-coin fs-4" style="color: #2E7D32;"></i> <div><div class="fw-bold small">Contra entrega</div></div></div></div></div>
+            </div>
+            <div id="paymentPanel" class="p-3 rounded-3" style="background-color: var(--crema-fondo); display: none;"></div>
+            <div id="comprobanteSection" style="display: none;">
+              <h6 class="fw-bold mb-3 mt-3" style="color: var(--verde-bosque);"><span class="step-badge">4</span> Adjuntar comprobante *</h6>
+              <div class="comprobante-upload">
+                <input type="file" id="comprobanteInput" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
+                <label for="comprobanteInput" class="comprobante-label" id="comprobanteLabel"><i class="bi bi-cloud-arrow-up fs-1 d-block mb-2"></i><div class="fw-bold">Sube la captura de tu pago</div><div class="small text-muted mt-1">JPG, PNG o WebP (se optimiza automáticamente a WebP &lt; 150 KB)</div></label>
+                <div class="comprobante-preview" id="comprobantePreview" style="display: none;"><img id="comprobanteImg" alt="Comprobante"><div class="comprobante-actions mt-2"><span class="comprobante-filename" id="comprobanteInfo"></span><button type="button" class="btn-remove-comprobante" id="btnRemoveComprobante"><i class="bi bi-x-circle"></i> Quitar</button></div></div>
+              </div>
+            </div>
           </div>
-          <h6 class="fw-bold mb-3" style="color: var(--verde-bosque);"><span class="step-badge">2</span> Resumen del pedido</h6>
-          <div id="checkoutSummary" class="p-3 rounded-3 mb-4" style="background-color: var(--crema-fondo);"></div>
-          <h6 class="fw-bold mb-3" style="color: var(--verde-bosque);"><span class="step-badge">3</span> Método de pago</h6>
-          <div class="row g-2 mb-3">
-            <div class="col-md-6"><div class="payment-option" data-pay="yape"><div class="d-flex align-items-center gap-2"><i class="bi bi-phone-fill fs-4" style="color: #7B1FA2;"></i> <div><div class="fw-bold small">Yape</div></div></div></div></div>
-            <div class="col-md-6"><div class="payment-option" data-pay="plin"><div class="d-flex align-items-center gap-2"><i class="bi bi-phone fs-4" style="color: #00AEEF;"></i> <div><div class="fw-bold small">Plin</div></div></div></div></div>
-            <div class="col-md-6"><div class="payment-option" data-pay="bcp"><div class="d-flex align-items-center gap-2"><i class="bi bi-bank2 fs-4" style="color: #FF6B00;"></i> <div><div class="fw-bold small">Transferencia BCP</div></div></div></div></div>
-            <div class="col-md-6"><div class="payment-option" data-pay="bbva"><div class="d-flex align-items-center gap-2"><i class="bi bi-bank fs-4" style="color: #004481;"></i> <div><div class="fw-bold small">BBVA Continental</div></div></div></div></div>
-            <div class="col-md-12"><div class="payment-option" data-pay="contraentrega"><div class="d-flex align-items-center gap-2"><i class="bi bi-cash-coin fs-4" style="color: #2E7D32;"></i> <div><div class="fw-bold small">Contra entrega</div></div></div></div></div>
-          </div>
-          <div id="paymentPanel" class="p-3 rounded-3" style="background-color: var(--crema-fondo); display: none;"></div>
-          <div id="comprobanteSection" style="display: none;">
-            <h6 class="fw-bold mb-3 mt-3" style="color: var(--verde-bosque);"><span class="step-badge">4</span> Adjuntar comprobante *</h6>
-            <div class="comprobante-upload">
-              <input type="file" id="comprobanteInput" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
-              <label for="comprobanteInput" class="comprobante-label" id="comprobanteLabel"><i class="bi bi-cloud-arrow-up fs-1 d-block mb-2"></i><div class="fw-bold">Sube la captura de tu pago</div><div class="small text-muted mt-1">JPG, PNG o WebP (se optimiza automáticamente a WebP &lt; 150 KB)</div></label>
-              <div class="comprobante-preview" id="comprobantePreview" style="display: none;"><img id="comprobanteImg" alt="Comprobante"><div class="comprobante-actions mt-2"><span class="comprobante-filename" id="comprobanteInfo"></span><button type="button" class="btn-remove-comprobante" id="btnRemoveComprobante"><i class="bi bi-x-circle"></i> Quitar</button></div></div>
+          <div id="checkoutSuccessView" class="d-none text-center py-3">
+            <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 68px; height: 68px; background: rgba(25, 135, 84, 0.14); color: #198754;">
+              <i class="bi bi-check-circle-fill fs-1"></i>
+            </div>
+            <h4 class="fw-bold mb-1" style="color: var(--verde-bosque);">¡Pedido registrado con éxito!</h4>
+            <p class="text-muted small mb-3" id="checkoutSuccessMeta">Tu pedido quedó guardado en la tienda.</p>
+            <div id="checkoutSuccessResumen" class="text-start p-3 rounded-3 border mb-3" style="background-color: var(--crema-fondo);"></div>
+            <div class="d-grid gap-2">
+              <a href="#" target="_blank" rel="noopener noreferrer" id="btnCheckoutSuccessWa" class="btn btn-whatsapp-nav btn-lg fw-bold d-none">
+                <i class="bi bi-whatsapp me-2"></i>Enviar detalle por WhatsApp
+              </a>
+              <button type="button" id="btnCheckoutSuccessTrack" class="btn btn-outline-secondary">
+                <i class="bi bi-receipt me-1"></i>Ver estado en "Mi Pedido"
+              </button>
             </div>
           </div>
         </div>
-        <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button type="button" class="btn btn-whatsapp-nav" id="btnConfirmOrder"><i class="bi bi-whatsapp me-1"></i> Confirmar pedido</button></div>
+        <div class="modal-footer" id="checkoutFooterForm"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button type="button" class="btn btn-whatsapp-nav" id="btnConfirmOrder"><i class="bi bi-whatsapp me-1"></i> Confirmar pedido</button></div>
+        <div class="modal-footer d-none" id="checkoutFooterSuccess"><button type="button" class="btn btn-primary fw-bold px-4" data-bs-dismiss="modal">Seguir comprando</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VISTA RÁPIDA DE PRODUCTO -->
+  <div class="modal fade" id="productDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-body p-0">
+          <button type="button" class="btn-close position-absolute top-0 end-0 m-3 z-3 bg-white rounded-circle p-2 shadow-sm" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          <div class="row g-0">
+            <div class="col-md-6 qv-img-box" id="qvImgBox"></div>
+            <div class="col-md-6 p-4 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                  <span class="badge rounded-pill text-bg-light border" id="qvCategoria">Categoría</span>
+                  <span class="badge rounded-pill d-none" id="qvEtiqueta"></span>
+                  <span class="badge rounded-pill text-bg-light border d-none" id="qvPresentacion"></span>
+                </div>
+                <h3 class="fw-bold mb-2" style="font-family: 'Playfair Display', serif; color: var(--verde-bosque);" id="qvNombre">Producto</h3>
+                <div class="d-flex align-items-baseline flex-wrap gap-2 mb-3">
+                  <span class="fs-2 fw-bold" style="color: var(--dorado-pan);" id="qvPrecio">S/ 0.00</span>
+                  <span class="product-price-old d-none" id="qvPrecioAnterior"></span>
+                  <span class="product-discount-pill d-none" id="qvDescuento"></span>
+                </div>
+                <p class="text-muted small mb-3" style="line-height: 1.65;" id="qvDescripcion"></p>
+                <div id="qvStockBadge" class="mb-3"></div>
+              </div>
+              <div class="border-top pt-3 mt-2">
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                  <div class="qv-qty-stepper" id="qvQtyWrap">
+                    <button type="button" class="qv-qty-btn" id="qvQtyMinus" aria-label="Reducir cantidad">−</button>
+                    <span class="qv-qty-val" id="qvQtyVal">1</span>
+                    <button type="button" class="qv-qty-btn" id="qvQtyPlus" aria-label="Aumentar cantidad">+</button>
+                  </div>
+                  <button type="button" class="btn btn-whatsapp-nav flex-grow-1 py-2 fw-bold" id="qvBtnAddCart">
+                    <i class="bi bi-cart-plus me-1"></i> Agregar al carrito
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -294,18 +357,11 @@
 
   <div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3" id="toastContainer" style="z-index: 2000;"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script>
   <script src="js/config.js"></script>
+  <script src="js/giros-config.js"></script>
   <script src="js/image-compressor.js"></script>
   <script src="js/script.js"></script>
-
-  <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js')
-      .then(reg => console.log('Service Worker registrado con éxito', reg))
-      .catch(err => console.log('Error al registrar Service Worker', err));
-  }
-  </script>
 </body>
 </html>

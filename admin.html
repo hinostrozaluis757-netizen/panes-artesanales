@@ -7,10 +7,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self' blob: mediastream:; worker-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://world.openfoodfacts.org; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self';">
   <title>Admin - Panel de Administración</title>
   
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" integrity="sha384-4LISF5TTJX/fLmGSxO53rV4miRxdg84mZsxmO8Rx5jGtp/LbrixFETvWa5a6sESd" crossorigin="anonymous">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/admin.css">
   <style>
@@ -61,17 +62,16 @@
         <i class="bi bi-shop"></i> Admin
       </span>
       <div class="d-flex flex-wrap gap-2 gap-md-3 align-items-center">
+        <select class="form-select form-select-sm d-none" id="adminNegocioSelector" style="width: auto; max-width: 210px;" aria-label="Cambiar de tienda"></select>
         <ul class="nav nav-pills flex-wrap" id="adminTabs">
           <li class="nav-item"><button class="nav-link active" data-target="tabPedidos"><i class="bi bi-graph-up-arrow me-1"></i> Ventas</button></li>
           <li class="nav-item"><button class="nav-link" data-target="tabProductos"><i class="bi bi-box-seam me-1"></i> Productos</button></li>
           <li class="nav-item"><button class="nav-link" data-target="tabCaja"><i class="bi bi-cash-stack me-1"></i> Cierre de Caja</button></li>
           <li class="nav-item"><button class="nav-link" data-target="tabPOS"><i class="bi bi-qr-code-scan me-1"></i> POS Físico</button></li>
           <li class="nav-item"><button class="nav-link" data-target="tabVentaExpress"><i class="bi bi-lightning-charge-fill me-1"></i> Venta Rápida</button></li>
-          <li class="nav-item"><button class="nav-link" data-target="tabUbicacion"><i class="bi bi-geo-alt me-1"></i> Mi Ubicación</button></li>
-          <li class="nav-item"><button class="nav-link" data-target="tabMetodosPago"><i class="bi bi-wallet2 me-1"></i> Métodos de Pago</button></li>
-          <li class="nav-item"><button class="nav-link" data-target="tabDiseno"><i class="bi bi-palette me-1"></i> Diseño de mi tienda</button></li>
         </ul>
         <a href="index.html" target="_blank" class="btn btn-sm btn-outline-success rounded-pill px-3 d-none d-sm-inline-flex align-items-center" id="btnVerTienda"><i class="bi bi-box-arrow-up-right me-1"></i> Ver tienda</a>
+        <span class="badge bg-secondary-subtle text-dark border rounded-pill px-3 py-2 d-none d-sm-inline-block" id="planBadgeNavbar">Plan Básico</span>
         <span class="small text-muted d-none d-md-inline badge bg-light text-dark px-3 py-2" id="userEmail"></span>
         <button class="btn btn-sm btn-outline-danger rounded-pill px-3" id="logoutBtn"><i class="bi bi-box-arrow-right me-1"></i> Salir</button>
       </div>
@@ -139,9 +139,12 @@
 
     <!-- PESTAÑA 2: PRODUCTOS -->
     <div id="tabProductos" class="d-none">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="fw-bold mb-0" id="productosSectionTitle">Gestión de Productos</h4>
-        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#productModal" onclick="clearForm()"><i class="bi bi-plus-circle me-1"></i> Nuevo Producto</button>
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div class="d-flex align-items-center flex-wrap gap-2">
+          <h4 class="fw-bold mb-0" id="productosSectionTitle">Gestión de Productos</h4>
+          <span class="badge bg-light text-dark border rounded-pill px-3 py-2" id="productosPlanUso">0 / 30 productos</span>
+        </div>
+        <button type="button" class="btn btn-success" id="btnNuevoProductoAdmin"><i class="bi bi-plus-circle me-1"></i> Nuevo Producto</button>
       </div>
       <div class="d-flex flex-wrap gap-2 mb-4" id="adminCategoryFilter">
         <button class="btn btn-outline-secondary active" data-filter="Todos">Todos</button>
@@ -170,7 +173,7 @@
             <button class="btn filter-btn" data-period="semana">Esta Semana</button>
             <button class="btn filter-btn" data-period="mes">Este Mes</button>
           </div>
-          <button class="btn btn-dark rounded-pill fw-bold px-3 shadow-sm" onclick="imprimirCierreCaja()">
+          <button type="button" class="btn btn-dark rounded-pill fw-bold px-3 shadow-sm" id="btnImprimirCaja">
             <i class="bi bi-printer me-1"></i> Imprimir / PDF
           </button>
         </div>
@@ -178,12 +181,13 @@
 
       <!-- NUEVA TARJETA: TOTAL DIGITAL -->
       <div class="col-12 mt-2">
-        <div class="alert alert-success d-flex justify-content-between align-items-center shadow-sm" style="border-radius: 15px; border-left: 5px solid #198754;">
+        <div class="alert alert-success d-flex justify-content-between align-items-center flex-wrap gap-2 shadow-sm" style="border-radius: 15px; border-left: 5px solid #198754;">
           <div class="d-flex align-items-center gap-3">
             <i class="bi bi-bank2 fs-3"></i>
             <div>
-              <strong class="d-block">Total Digital (Yape + Tarjeta)</strong>
-              <small class="text-muted">Dinero que entró a tus cuentas (sin contar efectivo)</small>
+              <strong class="d-block">Total Digital (Yape / Plin / Banco)</strong>
+              <small class="text-muted">Dinero confirmado que entró a tus cuentas (excluye pedidos pendientes y cancelados)</small>
+              <div class="small text-warning-emphasis fw-semibold mt-1 d-none" id="cajaPendientesAviso"></div>
             </div>
           </div>
           <h3 class="mb-0 fw-bold" id="cajaTotalDigital">S/ 0.00</h3>
@@ -390,7 +394,6 @@
                     step="0.10"
                     min="0"
                     inputmode="decimal"
-                    onfocus="this.select()"
                     id="totalExpressInput"
                     class="form-control border-0 bg-transparent text-end display-5 fw-bold text-success p-0 total-express-input"
                     style="max-width: 240px; box-shadow: none;"
@@ -416,515 +419,171 @@
       </div>
     </div>
 
-    <!-- PESTAÑA 5: MI UBICACIÓN -->
-    <div id="tabUbicacion" class="d-none">
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-        <h4 class="fw-bold mb-0"><i class="bi bi-geo-alt-fill text-danger me-2"></i>Mi Ubicación y Mapa</h4>
-        <span class="badge bg-light text-dark border rounded-pill px-3 py-2">
-          <i class="bi bi-globe me-1 text-primary"></i> Visible en tu tienda pública
-        </span>
-      </div>
-
-      <div class="row g-4">
-        <div class="col-lg-6">
-          <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-              <h6 class="fw-bold mb-3">Configurar Dirección y Google Maps</h6>
-              <form id="formMiUbicacion">
-                <div class="mb-3">
-                  <label for="ubicacionDireccion" class="form-label small fw-bold">Dirección Física</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    id="ubicacionDireccion"
-                    maxlength="240"
-                    placeholder="Ej. Av. Larco 345, Miraflores, Lima"
-                  >
-                </div>
-
-                <div class="mb-3">
-                  <label for="ubicacionMapsUrl" class="form-label small fw-bold">Enlace o Código Insertar de Google Maps</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    id="ubicacionMapsUrl"
-                    maxlength="1200"
-                    placeholder="https://maps.app.goo.gl/... o https://www.google.com/maps/embed?..."
-                  >
-                  <div class="form-text small">
-                    Usa Google Maps &gt; Compartir &gt; Copiar enlace (botón) o "Insertar un mapa" (pega la URL o el código &lt;iframe&gt; completo).
-                  </div>
-                </div>
-
-                <div class="d-flex align-items-center flex-wrap gap-2">
-                  <button type="submit" class="btn btn-success fw-bold px-4" id="btnGuardarUbicacion">
-                    <i class="bi bi-check2-circle me-1"></i> Guardar Ubicación
-                  </button>
-                  <button type="button" class="btn btn-outline-secondary btn-sm" id="btnLimpiarUbicacion">
-                    Solo delivery online
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-lg-6">
-          <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-              <div class="d-flex justify-content-between align-items-center mb-3">
-                <h6 class="fw-bold mb-0"><i class="bi bi-eye me-1 text-primary"></i> Vista Previa en Tienda</h6>
-                <span class="badge bg-secondary-subtle text-dark" id="ubicacionPreviewBadge">Sin configurar</span>
-              </div>
-              <div id="ubicacionPreview"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- PESTAÑA 6: MÉTODOS DE PAGO -->
-    <div id="tabMetodosPago" class="d-none">
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <h4 class="fw-bold mb-0"><i class="bi bi-wallet2 text-success me-2"></i>Métodos de Pago de tu Tienda</h4>
-        <span class="badge bg-light text-dark border rounded-pill px-3 py-2" id="pagosConfigBadge">
-          Sin cargar
-        </span>
-      </div>
-
-      <div class="alert alert-warning border-0 shadow-sm small mb-3" role="alert">
-        <i class="bi bi-exclamation-triangle-fill me-2"></i>
-        <strong>Atención:</strong> Estos datos se muestran públicamente a tus clientes al pagar. Revísalos bien: un error enviaría el dinero a otra persona.
-      </div>
-
-      <div id="pagosEstadoAlerta" class="alert d-none small mb-3" role="alert"></div>
-
-      <div class="row g-4">
-        <div class="col-lg-8">
-          <div class="card border-0 shadow-sm">
-            <div class="card-body">
-              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                <h6 class="fw-bold mb-0">Configurar Billeteras y Cuentas Bancarias</h6>
-                <span class="small text-muted">Deja en blanco lo que no uses</span>
-              </div>
-
-              <form id="formMetodosPago" autocomplete="off" novalidate>
-                <div class="mb-3">
-                  <label for="pagoTitularNombre" class="form-label small fw-bold">Nombre del Titular de las cuentas / billeteras</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    id="pagoTitularNombre"
-                    maxlength="100"
-                    autocomplete="off"
-                    placeholder="Ej. María Gómez o Mi Negocio SAC"
-                  >
-                  <div class="form-text small">Obligatorio si habilitas al menos un método digital (2 a 100 caracteres).</div>
-                </div>
-
-                <hr class="my-3">
-
-                <div class="row g-3 mb-3">
-                  <div class="col-md-5">
-                    <label for="pagoYapeNumero" class="form-label small fw-bold">Yape (Celular)</label>
-                    <input
-                      type="tel"
-                      class="form-control"
-                      id="pagoYapeNumero"
-                      inputmode="numeric"
-                      maxlength="15"
-                      autocomplete="off"
-                      placeholder="987654321"
-                    >
-                    <div class="form-text small">9 dígitos empezando en 9.</div>
-                  </div>
-                  <div class="col-md-7">
-                    <label for="pagoYapeQrUrl" class="form-label small fw-bold">URL de imagen QR Yape (Opcional)</label>
-                    <input
-                      type="url"
-                      class="form-control"
-                      id="pagoYapeQrUrl"
-                      maxlength="500"
-                      autocomplete="off"
-                      placeholder="https://..."
-                    >
-                    <div class="form-text small">Solo enlaces https:// (máx. 500 caracteres).</div>
-                  </div>
-                </div>
-
-                <div class="mb-3">
-                  <label for="pagoPlinNumero" class="form-label small fw-bold">Plin (Celular)</label>
-                  <input
-                    type="tel"
-                    class="form-control"
-                    id="pagoPlinNumero"
-                    inputmode="numeric"
-                    maxlength="15"
-                    autocomplete="off"
-                    placeholder="987654321"
-                  >
-                  <div class="form-text small">9 dígitos empezando en 9.</div>
-                </div>
-
-                <hr class="my-3">
-
-                <div class="row g-3 mb-3">
-                  <div class="col-md-6">
-                    <label for="pagoBcpCuenta" class="form-label small fw-bold">Cuenta BCP</label>
-                    <input
-                      type="text"
-                      class="form-control"
-                      id="pagoBcpCuenta"
-                      inputmode="numeric"
-                      maxlength="20"
-                      autocomplete="off"
-                      placeholder="Ej. 191-1234567-0-12"
-                    >
-                    <div class="form-text small">Dígitos y guiones (8 a 20 caracteres).</div>
-                  </div>
-                  <div class="col-md-6">
-                    <label for="pagoBcpCci" class="form-label small fw-bold">CCI BCP</label>
-                    <input
-                      type="text"
-                      class="form-control"
-                      id="pagoBcpCci"
-                      inputmode="numeric"
-                      maxlength="20"
-                      autocomplete="off"
-                      placeholder="20 dígitos sin guiones"
-                    >
-                    <div class="form-text small">Exactamente 20 dígitos.</div>
-                  </div>
-                </div>
-
-                <div class="row g-3 mb-4">
-                  <div class="col-md-6">
-                    <label for="pagoBbvaCuenta" class="form-label small fw-bold">Cuenta BBVA</label>
-                    <input
-                      type="text"
-                      class="form-control"
-                      id="pagoBbvaCuenta"
-                      inputmode="numeric"
-                      maxlength="20"
-                      autocomplete="off"
-                      placeholder="Ej. 0011-0123-0100123456"
-                    >
-                    <div class="form-text small">Dígitos y guiones (8 a 20 caracteres).</div>
-                  </div>
-                  <div class="col-md-6">
-                    <label for="pagoBbvaCci" class="form-label small fw-bold">CCI BBVA</label>
-                    <input
-                      type="text"
-                      class="form-control"
-                      id="pagoBbvaCci"
-                      inputmode="numeric"
-                      maxlength="20"
-                      autocomplete="off"
-                      placeholder="20 dígitos sin guiones"
-                    >
-                    <div class="form-text small">Exactamente 20 dígitos.</div>
-                  </div>
-                </div>
-
-                <div class="d-flex align-items-center flex-wrap gap-2">
-                  <button type="submit" class="btn btn-success fw-bold px-4" id="btnGuardarMetodosPago">
-                    <i class="bi bi-check2-circle me-1"></i> Guardar Métodos de Pago
-                  </button>
-                  <button type="button" class="btn btn-outline-secondary btn-sm" id="btnLimpiarMetodosPago">
-                    Limpiar formulario
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-lg-4">
-          <div class="card border-0 shadow-sm h-100">
-            <div class="card-body d-flex flex-column">
-              <h6 class="fw-bold mb-2"><i class="bi bi-qr-code me-1 text-primary"></i> Vista Previa del QR Yape</h6>
-              <p class="small text-muted mb-3">Si pegas un enlace https:// de tu imagen QR de Yape, verifica aquí que cargue correctamente.</p>
-              <div id="pagoYapeQrPreviewWrap" class="text-center border rounded-3 p-3 bg-light d-none mb-2">
-                <img id="pagoYapeQrPreview" alt="Vista previa de QR Yape" class="img-fluid rounded" style="max-height: 220px;">
-              </div>
-              <p id="pagoYapeQrPreviewStatus" class="small text-muted mb-0">Sin URL de QR ingresada.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- PESTAÑA 7: DISEÑO DE MI TIENDA -->
-    <div id="tabDiseno" class="d-none">
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <div>
-          <h4 class="fw-bold mb-0"><i class="bi bi-palette-fill text-success me-2"></i>Diseño de mi tienda</h4>
-          <p class="text-muted small mb-0">Personaliza la portada, el punto de enfoque, los textos y los colores de tu catálogo público.</p>
-        </div>
-        <span class="badge bg-light text-dark border rounded-pill px-3 py-2" id="disenoEstadoFuenteBadge">
-          Usando diseño del giro
-        </span>
-      </div>
-
-      <div id="disenoEstadoAlerta" class="alert d-none small mb-3" role="alert"></div>
-
-      <div class="row g-4">
-        <!-- COLUMNA IZQUIERDA: FORMULARIO DE DISEÑO -->
-        <div class="col-lg-5">
-          <div class="card border-0 shadow-sm">
-            <div class="card-body">
-              <form id="formDisenoTienda" autocomplete="off" novalidate>
-                <!-- 1. FOTO DE PORTADA -->
-                <h6 class="fw-bold mb-2"><i class="bi bi-image me-1 text-success"></i> 1. Foto de portada</h6>
-                <div class="mb-3">
-                  <label for="disenoPortadaInput" class="form-label small fw-bold">Subir o reemplazar imagen</label>
-                  <input
-                    type="file"
-                    class="form-control"
-                    id="disenoPortadaInput"
-                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                  >
-                  <div class="form-text small">
-                    Solo JPG, PNG o WebP (máx. 10 MB de entrada). Se optimiza automáticamente a WebP (&lt; 150 KB) antes de subir.
-                  </div>
-                  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2">
-                    <span class="badge bg-secondary-subtle text-dark border small" id="disenoPortadaPesoInfo">
-                      Sin archivo nuevo seleccionado
-                    </span>
-                    <button type="button" class="btn btn-sm btn-outline-danger d-none" id="btnQuitarPortadaDiseno">
-                      <i class="bi bi-trash me-1"></i> Quitar foto propia
-                    </button>
-                  </div>
-                </div>
-
-                <hr class="my-3">
-
-                <!-- 2. PUNTO DE ENFOQUE Y OSCURIDAD DEL FILTRO -->
-                <h6 class="fw-bold mb-2"><i class="bi bi-crop me-1 text-success"></i> 2. Encuadre y lectura</h6>
-                <div class="row g-3 mb-3">
-                  <div class="col-sm-6">
-                    <label class="form-label small fw-bold d-block mb-1">
-                      Punto de enfoque: <span class="text-success" id="disenoFocoLabel">Centro</span>
-                    </label>
-                    <input type="hidden" id="disenoHeroFoco" value="center">
-                    <div class="diseno-foco-grid" id="disenoFocoGrid" role="radiogroup" aria-label="Selector de punto de enfoque de 9 posiciones">
-                      <button type="button" class="diseno-foco-btn" data-foco="left top" title="Arriba izquierda"><span class="foco-dot"></span></button>
-                      <button type="button" class="diseno-foco-btn" data-foco="top" title="Arriba centro"><span class="foco-dot"></span></button>
-                      <button type="button" class="diseno-foco-btn" data-foco="right top" title="Arriba derecha"><span class="foco-dot"></span></button>
-                      <button type="button" class="diseno-foco-btn" data-foco="left" title="Centro izquierda"><span class="foco-dot"></span></button>
-                      <button type="button" class="diseno-foco-btn active" data-foco="center" title="Centro"><span class="foco-dot"></span></button>
-                      <button type="button" class="diseno-foco-btn" data-foco="right" title="Centro derecha"><span class="foco-dot"></span></button>
-                      <button type="button" class="diseno-foco-btn" data-foco="left bottom" title="Abajo izquierda"><span class="foco-dot"></span></button>
-                      <button type="button" class="diseno-foco-btn" data-foco="bottom" title="Abajo centro"><span class="foco-dot"></span></button>
-                      <button type="button" class="diseno-foco-btn" data-foco="right bottom" title="Abajo derecha"><span class="foco-dot"></span></button>
-                    </div>
-                    <div class="form-text small">Elige una de las 9 posiciones o arrastra sobre la vista previa.</div>
-                  </div>
-                  <div class="col-sm-6">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                      <label for="disenoHeroOverlay" class="form-label small fw-bold mb-0">Oscuridad del filtro</label>
-                      <span class="badge bg-dark rounded-pill" id="disenoHeroOverlayVal">40%</span>
-                    </div>
-                    <input
-                      type="range"
-                      class="form-range mt-2"
-                      id="disenoHeroOverlay"
-                      min="0"
-                      max="80"
-                      step="5"
-                      value="40"
-                    >
-                    <div class="d-flex justify-content-between small text-muted">
-                      <span>0%</span>
-                      <span>40% (Recomendado)</span>
-                      <span>80%</span>
-                    </div>
-                    <div class="form-text small mt-1">Asegura que el título siempre se lea sobre cualquier foto.</div>
-                  </div>
-                </div>
-
-                <hr class="my-3">
-
-                <!-- 3. TÍTULO Y SUBTÍTULO DE PORTADA -->
-                <h6 class="fw-bold mb-2"><i class="bi bi-fonts me-1 text-success"></i> 3. Textos de la portada</h6>
-                <div class="mb-3">
-                  <div class="d-flex justify-content-between align-items-center">
-                    <label for="disenoHeroTitulo" class="form-label small fw-bold mb-1">Título principal</label>
-                    <small class="text-muted" id="disenoHeroTituloCount">0 / 140</small>
-                  </div>
-                  <input
-                    type="text"
-                    class="form-control"
-                    id="disenoHeroTitulo"
-                    maxlength="140"
-                    placeholder="Se usará el título del giro si lo dejas vacío"
-                  >
-                </div>
-
-                <div class="mb-3">
-                  <div class="d-flex justify-content-between align-items-center">
-                    <label for="disenoHeroSubtitulo" class="form-label small fw-bold mb-1">Subtítulo corto</label>
-                    <small class="text-muted" id="disenoHeroSubtituloCount">0 / 160</small>
-                  </div>
-                  <textarea
-                    class="form-control"
-                    id="disenoHeroSubtitulo"
-                    rows="2"
-                    maxlength="160"
-                    placeholder="Se usará el subtítulo del giro si lo dejas vacío"
-                  ></textarea>
-                </div>
-
-                <hr class="my-3">
-
-                <!-- 4. COLORES Y CONTRASTE -->
-                <h6 class="fw-bold mb-2"><i class="bi bi-droplet-half me-1 text-success"></i> 4. Colores de marca</h6>
-                <div class="row g-3 mb-3">
-                  <div class="col-6">
-                    <label for="disenoColorPrimarioHex" class="form-label small fw-bold">Color principal</label>
-                    <div class="input-group input-group-sm">
-                      <input type="color" class="form-control form-control-color" id="disenoColorPrimarioPicker" value="#1B4D3E" title="Elegir color principal">
-                      <input type="text" class="form-control font-monospace" id="disenoColorPrimarioHex" maxlength="7" placeholder="#1B4D3E">
-                    </div>
-                  </div>
-                  <div class="col-6">
-                    <label for="disenoColorSecundarioHex" class="form-label small fw-bold">Color secundario (Botón)</label>
-                    <div class="input-group input-group-sm">
-                      <input type="color" class="form-control form-control-color" id="disenoColorSecundarioPicker" value="#D9822B" title="Elegir color secundario">
-                      <input type="text" class="form-control font-monospace" id="disenoColorSecundarioHex" maxlength="7" placeholder="#D9822B">
-                    </div>
-                  </div>
-                </div>
-
-                <div id="disenoContrasteAviso" class="alert alert-warning d-none small py-2 mb-3" role="status"></div>
-
-                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top">
-                  <button type="submit" class="btn btn-success fw-bold px-4" id="btnGuardarDisenoTienda">
-                    <i class="bi bi-check2-circle me-1"></i> Guardar cambios
-                  </button>
-                  <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" id="btnRestaurarDisenoGiro">
-                    <i class="bi bi-arrow-counterclockwise me-1"></i> Restaurar diseño del giro
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-
-        <!-- COLUMNA DERECHA: VISTA PREVIA EN VIVO (ESCRITORIO Y CELULAR) -->
-        <div class="col-lg-7">
-          <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                <h6 class="fw-bold mb-0"><i class="bi bi-eye me-1 text-primary"></i> Vista Previa en Vivo</h6>
-                <div class="btn-group btn-group-sm" role="group" id="disenoPreviewModoGroup">
-                  <button type="button" class="btn btn-outline-dark active" data-modo="ambos">Ambos</button>
-                  <button type="button" class="btn btn-outline-dark" data-modo="escritorio"><i class="bi bi-laptop me-1"></i>Escritorio (1280 px)</button>
-                  <button type="button" class="btn btn-outline-dark" data-modo="celular"><i class="bi bi-phone me-1"></i>Celular (360 px)</button>
-                </div>
-              </div>
-
-              <!-- VISTA PREVIA ESCRITORIO (1280 px proporción 16:7) -->
-              <div id="disenoPreviewDesktopWrap" class="mb-4">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                  <span class="small fw-bold text-muted"><i class="bi bi-laptop me-1"></i>Escritorio (1280 px · 16:7)</span>
-                  <span class="badge bg-light text-muted border small" id="disenoPreviewContrasteTag">Texto automático</span>
-                </div>
-                <div class="diseno-hero-preview diseno-hero-preview-desktop" id="disenoPreviewDesktopBox" title="Haz clic o arrastra para ajustar el punto de enfoque">
-                  <img id="disenoPreviewDesktopImg" class="diseno-hero-preview-img d-none" alt="Vista previa escritorio">
-                  <div id="disenoPreviewDesktopOverlay" class="diseno-hero-preview-overlay"></div>
-                  <div class="diseno-hero-preview-content">
-                    <span class="diseno-hero-preview-badge" id="disenoPreviewDesktopBadge">CATÁLOGO ONLINE</span>
-                    <h3 class="diseno-hero-preview-title" id="disenoPreviewDesktopTitulo">Título de portada</h3>
-                    <p class="diseno-hero-preview-sub" id="disenoPreviewDesktopSubtitulo">Subtítulo corto de tu tienda</p>
-                    <span class="diseno-hero-preview-btn" id="disenoPreviewDesktopBtn">Ver Catálogo</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- VISTA PREVIA CELULAR (360 px proporción 4:3) -->
-              <div id="disenoPreviewMobileWrap">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                  <span class="small fw-bold text-muted"><i class="bi bi-phone me-1"></i>Celular (360 px · 4:3)</span>
-                  <span class="small text-muted">Recorte móvil</span>
-                </div>
-                <div class="diseno-hero-preview diseno-hero-preview-mobile mx-auto" id="disenoPreviewMobileBox" title="Haz clic o arrastra para ajustar el punto de enfoque">
-                  <img id="disenoPreviewMobileImg" class="diseno-hero-preview-img d-none" alt="Vista previa celular">
-                  <div id="disenoPreviewMobileOverlay" class="diseno-hero-preview-overlay"></div>
-                  <div class="diseno-hero-preview-content">
-                    <span class="diseno-hero-preview-badge" id="disenoPreviewMobileBadge">CATÁLOGO ONLINE</span>
-                    <h4 class="diseno-hero-preview-title" id="disenoPreviewMobileTitulo">Título de portada</h4>
-                    <p class="diseno-hero-preview-sub" id="disenoPreviewMobileSubtitulo">Subtítulo corto de tu tienda</p>
-                    <span class="diseno-hero-preview-btn" id="disenoPreviewMobileBtn">Ver Catálogo</span>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="alert alert-light border small text-muted d-flex align-items-center gap-2 mt-4 mb-0">
+      <i class="bi bi-shield-lock text-success fs-5"></i>
+      <span>La identidad visual, diseño de portada, ubicación en Google Maps y cuentas de cobro digitales (Yape/Plin/Bancos) son administrados centralmente por soporte de la plataforma.</span>
     </div>
 
   </div>
 </div>
 
-<!-- MODAL: PRODUCTO -->
+<!-- MODAL: PRODUCTO STUDIO (CON VISTA PREVIA EN VIVO PARA EL CLIENTE) -->
 <div class="modal fade" id="productModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg overflow-hidden">
       <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title" id="modalTitle">Nuevo Producto</h5>
+        <div>
+          <h5 class="modal-title mb-0" id="modalTitle">Nuevo Producto</h5>
+          <small class="text-light opacity-75">Optimiza nombre, descripción y etiqueta para vender más en tu tienda pública</small>
+        </div>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body p-0">
         <form id="productForm">
           <input type="hidden" id="pId">
           <input type="hidden" id="pImagenUrlExterna">
-          <div class="mb-3"><label class="form-label small fw-bold">Nombre</label><input type="text" class="form-control" id="pNombre" required></div>
-          <div class="mb-3"><label class="form-label small fw-bold">Descripción</label><input type="text" class="form-control" id="pDesc"></div>
-          <div class="row">
-            <div class="col-6 mb-3"><label class="form-label small fw-bold">Precio (S/)</label><input type="number" step="0.1" min="0" class="form-control" id="pPrecio" required></div>
-            <div class="col-6 mb-3"><label class="form-label small fw-bold">Categoría</label><select class="form-select" id="pCat" required></select></div>
-          </div>
-          <div class="mb-3 p-2 rounded-3 bg-light border">
-            <label for="pNuevaCategoriaInput" class="form-label small fw-bold mb-1">Crear o elegir categoría sugerida</label>
-            <div class="input-group input-group-sm mb-2">
-              <input type="text" class="form-control" id="pNuevaCategoriaInput" maxlength="60" placeholder="Escribe una nueva categoría...">
-              <button type="button" class="btn btn-outline-success fw-semibold" id="btnAgregarCategoriaAdmin">
-                <i class="bi bi-plus-lg me-1"></i>Usar categoría
-              </button>
+          <div class="row g-0">
+            <div class="col-lg-7 p-4">
+              <div class="row g-3">
+                <div class="col-12">
+                  <label class="form-label small fw-bold">Nombre atractivo del producto *</label>
+                  <input type="text" class="form-control" id="pNombre" maxlength="120" placeholder="Ej. Pan Campesino de Masa Madre" required>
+                  <div class="form-text small">Usa un nombre claro y específico: qué es + atributo estrella.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">Presentación / Tamaño (Opcional)</label>
+                  <input type="text" class="form-control" id="pPresentacion" maxlength="60" placeholder="Ej. Bolsa x 6 unid. · 500 g">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">Etiqueta comercial (Máx. 1 en tarjeta)</label>
+                  <select class="form-select" id="pEtiquetaDestacada">
+                    <option value="">Sin etiqueta especial</option>
+                    <option value="mas_vendido">🔥 Más vendido</option>
+                    <option value="oferta">🏷️ Oferta</option>
+                    <option value="nuevo">✨ Nuevo</option>
+                    <option value="recomendado">⭐ Recomendado</option>
+                    <option value="edicion_limitada">⏳ Edición limitada</option>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label small fw-bold mb-0">Descripción orientada al cliente</label>
+                    <small class="text-muted" id="pDescCount">0 / 240</small>
+                  </div>
+                  <textarea class="form-control" id="pDesc" rows="3" maxlength="350" placeholder="Describe beneficio principal, textura/uso y para quién es ideal..."></textarea>
+                  <div class="mt-2">
+                    <span class="small text-muted d-block mb-1">Plantillas rápidas según tu rubro (toca para rellenar):</span>
+                    <div class="d-flex flex-wrap gap-1" id="pDescTemplates"></div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold">Precio de venta (S/) *</label>
+                  <input type="number" step="0.1" min="0" class="form-control" id="pPrecio" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold">Precio anterior (Tachado)</label>
+                  <input type="number" step="0.1" min="0" class="form-control" id="pPrecioAnterior" placeholder="Opcional ej. 18.00">
+                  <div class="form-text small" id="pAhorroHint">Muestra % de descuento si es mayor</div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold">Categoría *</label>
+                  <select class="form-select" id="pCat" required></select>
+                </div>
+                <div class="col-12">
+                  <div class="p-2 rounded-3 bg-light border">
+                    <label for="pNuevaCategoriaInput" class="form-label small fw-bold mb-1">Crear o elegir categoría sugerida</label>
+                    <div class="input-group input-group-sm mb-2">
+                      <input type="text" class="form-control" id="pNuevaCategoriaInput" maxlength="60" placeholder="Escribe una nueva categoría...">
+                      <button type="button" class="btn btn-outline-success fw-semibold" id="btnAgregarCategoriaAdmin">
+                        <i class="bi bi-plus-lg me-1"></i>Usar categoría
+                      </button>
+                    </div>
+                    <div class="small text-muted mb-1">Sugerencias para tu giro (toca para usar):</div>
+                    <div class="d-flex flex-wrap gap-1" id="pCatSugerenciasGiro"></div>
+                  </div>
+                </div>
+                <div class="col-12 d-none" id="pStockGroup">
+                  <label for="pStock" class="form-label small fw-bold">Stock disponible (Plan Básico)</label>
+                  <input type="number" step="1" min="0" class="form-control" id="pStock" value="0">
+                  <div class="form-text small">En el Plan Básico administras el stock manualmente por producto.</div>
+                </div>
+                <div class="col-12">
+                  <div class="alert alert-light border small py-2 mb-0 text-muted" id="pStockInfo">
+                    <i class="bi bi-info-circle me-1"></i>El producto se creará con stock 0. Luego podrás ingresar lotes desde el botón <strong>Lotes / Ingreso</strong>.
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">Código QR / Barras (Opcional)</label>
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="pCodigoQR" placeholder="Ej. PROD-4821">
+                    <button type="button" class="btn btn-outline-secondary" id="btnGenerarQR" title="Autogenerar código único">
+                      <i class="bi bi-magic me-1"></i> Generar
+                    </button>
+                  </div>
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                  <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" id="pActivoSwitch" checked>
+                    <label class="form-check-label small fw-bold" for="pActivoSwitch">Visible en tienda pública</label>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label small fw-bold">Foto del producto (Recomendada)</label>
+                  <input type="file" class="form-control" id="pImagen" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                  <div class="form-text small">Usa fondo limpio y buena luz. Se optimiza automáticamente a WebP (&lt; 150 KB).</div>
+                  <div class="mt-2 d-flex align-items-center gap-2 flex-wrap">
+                    <img id="pPreview" class="rounded shadow-sm" style="max-height: 76px; display: none;" alt="Vista previa del producto">
+                    <span class="badge bg-secondary-subtle text-dark border small d-none" id="pImagenPesoInfo"></span>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="small text-muted mb-1">Sugerencias para tu giro (toca para usar):</div>
-            <div class="d-flex flex-wrap gap-1" id="pCatSugerenciasGiro"></div>
-          </div>
-          <div class="alert alert-light border small py-2 mb-3 text-muted" id="pStockInfo">
-            <i class="bi bi-info-circle me-1"></i>El producto se creará con stock 0. Luego podrás ingresar lotes desde el botón <strong>Lotes / Ingreso</strong>.
-          </div>
-          <div class="mb-3">
-            <label class="form-label small fw-bold">Código QR / Barras (Opcional)</label>
-            <div class="input-group">
-              <input type="text" class="form-control" id="pCodigoQR" placeholder="Ej. PROD-4821">
-              <button type="button" class="btn btn-outline-secondary" id="btnGenerarQR" title="Autogenerar código único">
-                <i class="bi bi-magic me-1"></i> Generar
-              </button>
-            </div>
-            <div class="form-text small">Permite escanear el producto desde la pestaña POS Físico.</div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label small fw-bold">Foto (Opcional)</label>
-            <input type="file" class="form-control" id="pImagen" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
-            <div class="form-text small">Solo JPG, PNG o WebP (máx. 10 MB). Se optimiza automáticamente a WebP (&lt; 150 KB) antes de subir.</div>
-            <div class="mt-2 d-flex align-items-center gap-2 flex-wrap">
-              <img id="pPreview" class="rounded shadow-sm" style="max-height: 100px; display: none;" alt="Vista previa del producto">
-              <span class="badge bg-secondary-subtle text-dark border small d-none" id="pImagenPesoInfo"></span>
+
+            <!-- COLUMNA DERECHA: VISTA PREVIA COMO LA VE EL CLIENTE -->
+            <div class="col-lg-5 bg-light border-start p-4 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <span class="small fw-bold text-uppercase text-muted"><i class="bi bi-eye me-1 text-primary"></i>Vista previa en tienda</span>
+                  <span class="badge rounded-pill text-bg-secondary" id="pCalidadBadge">0% completo</span>
+                </div>
+                <div class="admin-prod-preview-card mx-auto" id="adminProdLivePreview">
+                  <div class="admin-prod-preview-img-wrap" id="adminPreviewImgWrap">
+                    <span class="admin-preview-badge-cat" id="adminPreviewCat">Categoría</span>
+                    <span class="admin-preview-badge-promo d-none" id="adminPreviewPromo"></span>
+                    <div class="admin-preview-placeholder" id="adminPreviewPlaceholder">
+                      <i class="bi bi-bag-heart fs-1"></i>
+                      <span class="small fw-bold mt-1">SIN FOTO</span>
+                    </div>
+                    <img id="adminPreviewImgTag" class="d-none" alt="Vista previa tarjeta">
+                  </div>
+                  <div class="p-3 bg-white">
+                    <span class="admin-preview-presentacion d-none" id="adminPreviewPres"></span>
+                    <h5 class="fw-bold mb-1 text-truncate" id="adminPreviewNombre" style="font-family: 'Playfair Display', serif; color: #1B4D3E;">Nombre del producto</h5>
+                    <p class="text-muted small mb-2 admin-preview-desc" id="adminPreviewDesc">Tu descripción aparecerá aquí para convencer al cliente.</p>
+                    <div class="d-flex justify-content-between align-items-end border-top pt-2 mt-2">
+                      <div>
+                        <div class="small text-decoration-line-through text-muted d-none" id="adminPreviewPrecioAnt"></div>
+                        <div class="fw-bold fs-5" id="adminPreviewPrecio" style="color: #D9822B;">S/ 0.00</div>
+                      </div>
+                      <span class="btn btn-sm rounded-pill px-3 text-white fw-bold" style="background-color: #1B4D3E; pointer-events: none;">
+                        <i class="bi bi-cart-plus me-1"></i>Agregar
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-3 p-3 bg-white rounded-3 border small">
+                  <div class="fw-bold text-dark mb-1"><i class="bi bi-stars text-warning me-1"></i>Checklist para vender más</div>
+                  <ul class="list-unstyled mb-0 small text-muted" id="pCalidadChecklist"></ul>
+                </div>
+              </div>
             </div>
           </div>
         </form>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-        <button type="button" class="btn btn-primary" id="btnSaveProduct">Guardar</button>
+        <button type="button" class="btn btn-primary fw-bold px-4" id="btnSaveProduct">Guardar producto</button>
       </div>
     </div>
   </div>
@@ -1061,19 +720,13 @@
 
 <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer" style="z-index: 2000;"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" integrity="sha384-e6nUZLBkQ86NJ6TVVKAeSaK8jWa3NhkYWZFomE39AvDbQWeie9PlQqM3pmYW5d1g" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js" integrity="sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+" crossorigin="anonymous"></script>
 <script src="js/config.js"></script>
+<script src="js/giros-config.js"></script>
 <script src="js/image-compressor.js"></script>
 <script src="js/admin.js"></script>
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations()
-      .then((regs) => Promise.all(regs.map((r) => r.unregister())))
-      .catch(() => {});
-  }
-</script>
 </body>
 </html>

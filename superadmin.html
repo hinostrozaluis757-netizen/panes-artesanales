@@ -6,12 +6,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
   <title>Súper Admin · Plataforma SaaS</title>
 
-  <!-- TODO: fijar versiones exactas de CDN y agregar integrity="sha384-..." crossorigin="anonymous" tras verificar los hashes SRI con conexión a internet -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" integrity="sha384-4LISF5TTJX/fLmGSxO53rV4miRxdg84mZsxmO8Rx5jGtp/LbrixFETvWa5a6sESd" crossorigin="anonymous">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/admin.css">
   <style>
@@ -170,6 +169,9 @@
       </span>
       <div class="d-flex flex-wrap gap-2 align-items-center">
         <span class="small text-muted d-none d-md-inline badge bg-light text-dark px-3 py-2" id="userEmail"></span>
+        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold shadow-sm" id="btnAbrirAsistenteIA" title="Asistente IA para crear y configurar tiendas automáticamente">
+          <i class="bi bi-stars me-1"></i> Asistente IA
+        </button>
         <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3" id="btnAbrirAuditoria" title="Ver historial inmutable de auditoría">
           <i class="bi bi-journal-check me-1"></i> Auditoría
         </button>
@@ -446,11 +448,11 @@
 
 <!-- MODAL: EDITAR IDENTIDAD, PLAN Y DATOS DEL NEGOCIO -->
 <div class="modal fade" id="modalEditarNegocio" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content border-0 shadow">
       <div class="modal-header text-white" style="background: linear-gradient(135deg, #12352A, #1B4D3E);">
         <div>
-          <h5 class="modal-title fw-bold mb-0"><i class="bi bi-palette2 me-2"></i>Editar Identidad, Plan y Datos del Negocio</h5>
+          <h5 class="modal-title fw-bold mb-0"><i class="bi bi-sliders me-2"></i>Centro de Control del Negocio (Solo Súper Admin / IA)</h5>
           <small class="opacity-75" id="editNegSlugBadge"></small>
         </div>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
@@ -459,145 +461,255 @@
         <div class="modal-body p-4">
           <input type="hidden" id="editNegId">
 
-          <div class="row g-3 mb-3">
-            <div class="col-md-6">
-              <label for="editNegNombre" class="form-label small fw-bold">Nombre del negocio *</label>
-              <input type="text" class="form-control" id="editNegNombre" maxlength="100" required>
-            </div>
-            <div class="col-md-6">
-              <label for="editNegWhatsapp" class="form-label small fw-bold">WhatsApp</label>
-              <input
-                type="tel"
-                class="form-control"
-                id="editNegWhatsapp"
-                pattern="[0-9]{9,15}"
-                title="Solo dígitos (entre 9 y 15 números, ej. 51999999999)"
-                placeholder="51999999999"
-              >
-            </div>
-            <div class="col-12">
-              <label for="editNegTipo" class="form-label small fw-bold">Giro / Plantilla del negocio *</label>
-              <select class="form-select" id="editNegTipo" required>
-                <optgroup label="Alimentos y Bebidas">
-                  <option value="panaderia">Panadería / Pastelería</option>
-                  <option value="restaurante">Restaurante / Comida Rápida</option>
-                  <option value="cafeteria">Cafetería / Juguería / Heladería</option>
-                  <option value="licoreria">Licorería / Bodega de Licores</option>
-                </optgroup>
-                <optgroup label="Salud y Cuidado">
-                  <option value="botica">Botica / Farmacia</option>
-                  <option value="veterinaria">Veterinaria / Pet Shop</option>
-                  <option value="peluqueria">Peluquería / Barbería / Spa</option>
-                </optgroup>
-                <optgroup label="Comercio y Retail">
-                  <option value="minimarket">Minimarket / Bodega / Abarrotes</option>
-                  <option value="ropa">Ropa / Boutique / Calzado</option>
-                  <option value="libreria">Librería / Bazar / Papelería</option>
-                  <option value="general">Tienda General / Otros</option>
-                </optgroup>
-                <optgroup label="Servicios Técnicos">
-                  <option value="ferreteria">Ferretería / Construcción</option>
-                  <option value="taller">Taller Mecánico / Repuestos</option>
-                </optgroup>
-              </select>
-            </div>
-          </div>
+          <ul class="nav nav-pills mb-3 gap-1" id="editNegTabs" role="tablist">
+            <li class="nav-item" role="presentation"><button class="nav-link active btn-sm" data-bs-toggle="pill" data-bs-target="#tabEditIdentidad" type="button" role="tab"><i class="bi bi-shop me-1"></i>Identidad &amp; Logo</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link btn-sm" data-bs-toggle="pill" data-bs-target="#tabEditDiseno" type="button" role="tab"><i class="bi bi-palette me-1"></i>Portada &amp; Diseño</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link btn-sm" data-bs-toggle="pill" data-bs-target="#tabEditUbicacion" type="button" role="tab"><i class="bi bi-geo-alt me-1"></i>Ubicación &amp; Mapa</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link btn-sm" data-bs-toggle="pill" data-bs-target="#tabEditPagos" type="button" role="tab"><i class="bi bi-wallet2 me-1"></i>Métodos de Pago</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link btn-sm" data-bs-toggle="pill" data-bs-target="#tabEditPlan" type="button" role="tab"><i class="bi bi-award me-1"></i>Plan &amp; Gobernanza</button></li>
+          </ul>
 
-          <hr class="my-3">
-          <h6 class="fw-bold small text-uppercase text-muted mb-3"><i class="bi bi-award me-1"></i>Gobernanza Comercial</h6>
-
-          <div class="row g-3 mb-3">
-            <div class="col-md-4">
-              <label for="editNegPlan" class="form-label small fw-bold">Plan *</label>
-              <select class="form-select" id="editNegPlan" required>
-                <option value="basico">Básico</option>
-                <option value="pro">Pro</option>
-                <option value="enterprise">Enterprise</option>
-              </select>
-            </div>
-            <div class="col-md-4">
-              <label for="editNegFechaVencimiento" class="form-label small fw-bold">Fecha de vencimiento</label>
-              <input type="date" class="form-control" id="editNegFechaVencimiento">
-            </div>
-            <div class="col-md-4">
-              <label for="editNegMotivoSuspension" class="form-label small fw-bold">Motivo de suspensión (Opcional)</label>
-              <input type="text" class="form-control" id="editNegMotivoSuspension" maxlength="300" placeholder="Ej. Pago vencido o solicitud">
-            </div>
-          </div>
-
-          <hr class="my-3">
-          <h6 class="fw-bold small text-uppercase text-muted mb-3"><i class="bi bi-brush me-1"></i>Personalización Visual (Custom Overrides)</h6>
-
-          <div class="row g-3 mb-3">
-            <div class="col-md-6">
-              <label for="editLogoUrl" class="form-label small fw-bold">URL del Logo</label>
-              <div class="input-group">
-                <input
-                  type="url"
-                  class="form-control"
-                  id="editLogoUrl"
-                  pattern="https://.*"
-                  maxlength="500"
-                  title="Debe comenzar con https:// (máximo 500 caracteres)"
-                  placeholder="https://.../logo.png"
-                >
-                <button type="button" class="btn btn-outline-secondary" id="btnLimpiarLogoUrl" title="Limpiar URL del logo">
-                  <i class="bi bi-x-lg"></i>
-                </button>
-              </div>
-              <div class="mt-2 d-flex align-items-center gap-2 d-none" id="editLogoPreviewWrap">
-                <img id="editLogoPreview" src="" alt="Vista previa del logo" class="rounded border bg-white" style="width: 48px; height: 48px; object-fit: contain;">
-                <span class="small text-muted">Vista previa del logo</span>
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <label for="editHeroImagenUrl" class="form-label small fw-bold">URL de Imagen de Portada (Hero)</label>
-              <div class="input-group">
-                <input
-                  type="url"
-                  class="form-control"
-                  id="editHeroImagenUrl"
-                  pattern="https://.*"
-                  maxlength="500"
-                  title="Debe comenzar con https:// (máximo 500 caracteres)"
-                  placeholder="https://.../portada.jpg"
-                >
-                <button type="button" class="btn btn-outline-secondary" id="btnLimpiarHeroUrl" title="Limpiar imagen de portada">
-                  <i class="bi bi-x-lg"></i>
-                </button>
-              </div>
-              <div class="mt-2 d-none" id="editHeroPreviewWrap">
-                <img id="editHeroPreview" src="" alt="Vista previa de portada" class="rounded border w-100" style="height: 68px; object-fit: cover;">
-              </div>
-            </div>
-
-            <div class="col-12">
-              <label for="editHeroTituloCustom" class="form-label small fw-bold">Título Personalizado de Portada</label>
-              <input type="text" class="form-control" id="editHeroTituloCustom" maxlength="140" placeholder="Dejar vacío para usar el título de la plantilla">
-            </div>
-          </div>
-
-          <div class="border rounded-3 p-3 bg-light">
-            <div class="form-check form-switch mb-3">
-              <input class="form-check-input" type="checkbox" role="switch" id="editActivarColores">
-              <label class="form-check-label fw-bold small" for="editActivarColores">Activar colores personalizados</label>
-              <div class="form-text small">Si está desactivado, la tienda usará automáticamente los colores de su plantilla de giro.</div>
-            </div>
-
-            <div class="row g-3" id="editColoresPickers">
-              <div class="col-sm-6">
-                <label for="editColorPrimario" class="form-label small fw-semibold mb-1">Color Primario (Marca)</label>
-                <div class="d-flex align-items-center gap-2">
-                  <input type="color" class="form-control form-control-color" id="editColorPrimario" value="#1B4D3E" title="Elegir color primario">
-                  <code class="small text-muted" id="editColorPrimarioCode">#1B4D3E</code>
+          <div class="tab-content">
+            <!-- TAB 1: IDENTIDAD & LOGO STUDIO -->
+            <div class="tab-pane fade show active" id="tabEditIdentidad" role="tabpanel">
+              <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                  <label for="editNegNombre" class="form-label small fw-bold">Nombre comercial *</label>
+                  <input type="text" class="form-control" id="editNegNombre" maxlength="100" required>
+                </div>
+                <div class="col-md-4">
+                  <label for="editNegWhatsapp" class="form-label small fw-bold">WhatsApp *</label>
+                  <input type="tel" class="form-control" id="editNegWhatsapp" pattern="[0-9]{9,15}" placeholder="51999999999" required>
+                </div>
+                <div class="col-md-4">
+                  <label for="editNegEmailContacto" class="form-label small fw-bold">Email público en tienda</label>
+                  <input type="email" class="form-control" id="editNegEmailContacto" maxlength="120" placeholder="contacto@mitienda.com">
+                </div>
+                <div class="col-md-6">
+                  <label for="editNegTipo" class="form-label small fw-bold">Giro / Plantilla del negocio *</label>
+                  <select class="form-select" id="editNegTipo" required>
+                    <optgroup label="Alimentos y Bebidas">
+                      <option value="panaderia">Panadería / Pastelería</option>
+                      <option value="restaurante">Restaurante / Comida Rápida</option>
+                      <option value="cafeteria">Cafetería / Juguería / Heladería</option>
+                      <option value="licoreria">Licorería / Bodega de Licores</option>
+                    </optgroup>
+                    <optgroup label="Salud y Cuidado">
+                      <option value="botica">Botica / Farmacia</option>
+                      <option value="veterinaria">Veterinaria / Pet Shop</option>
+                      <option value="peluqueria">Peluquería / Barbería / Spa</option>
+                    </optgroup>
+                    <optgroup label="Comercio y Retail">
+                      <option value="minimarket">Minimarket / Bodega / Abarrotes</option>
+                      <option value="ropa">Ropa / Boutique / Calzado</option>
+                      <option value="libreria">Librería / Bazar / Papelería</option>
+                      <option value="general">Tienda General / Otros</option>
+                    </optgroup>
+                    <optgroup label="Servicios Técnicos">
+                      <option value="ferreteria">Ferretería / Construcción</option>
+                      <option value="taller">Taller Mecánico / Repuestos</option>
+                    </optgroup>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label for="editLogoUrl" class="form-label small fw-bold">URL del Logo guardado</label>
+                  <div class="input-group">
+                    <input type="url" class="form-control" id="editLogoUrl" pattern="https://.*" maxlength="500" placeholder="https://.../logo.png">
+                    <button type="button" class="btn btn-outline-secondary" id="btnLimpiarLogoUrl" title="Limpiar URL del logo"><i class="bi bi-x-lg"></i></button>
+                  </div>
                 </div>
               </div>
-              <div class="col-sm-6">
-                <label for="editColorSecundario" class="form-label small fw-semibold mb-1">Color Secundario (Botones y Badges)</label>
-                <div class="d-flex align-items-center gap-2">
-                  <input type="color" class="form-control form-control-color" id="editColorSecundario" value="#D9822B" title="Elegir color secundario">
-                  <code class="small text-muted" id="editColorSecundarioCode">#D9822B</code>
+
+              <!-- LOGO STUDIO -->
+              <div class="border rounded-3 p-3 bg-light">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                  <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-vector-pen text-success me-1"></i>Estudio Generador de Logos (SVG → PNG 512×512)</h6>
+                    <small class="text-muted">Crea un isotipo profesional acorde al rubro y colores sin salir del panel.</small>
+                  </div>
+                  <div class="d-none d-flex align-items-center gap-2" id="editLogoPreviewWrap">
+                    <span class="small text-muted">Activo:</span>
+                    <img id="editLogoPreview" src="" alt="Logo actual" class="rounded border bg-white" style="width: 44px; height: 44px; object-fit: contain;">
+                  </div>
+                </div>
+                <div class="row g-3 align-items-center">
+                  <div class="col-md-4">
+                    <label for="editLogoEstilo" class="form-label small fw-bold">Estilo visual</label>
+                    <select class="form-select form-select-sm" id="editLogoEstilo">
+                      <option value="minimalista">Insignia Minimalista</option>
+                      <option value="circular">Sello Circular</option>
+                      <option value="monograma">Monograma Tipográfico</option>
+                      <option value="emblema">Emblema Artesanal</option>
+                      <option value="duotono">Marco Duotono</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <label for="editLogoIniciales" class="form-label small fw-bold">Iniciales (Opcional)</label>
+                    <input type="text" class="form-control form-control-sm text-uppercase" id="editLogoIniciales" maxlength="3" placeholder="Ej. DR">
+                  </div>
+                  <div class="col-md-2 text-center">
+                    <div id="logoStudioPreviewBox" class="mx-auto border rounded-3 bg-white p-1 shadow-sm" style="width: 78px; height: 78px;"></div>
+                  </div>
+                  <div class="col-md-3 d-grid">
+                    <button type="button" class="btn btn-sm btn-success fw-bold" id="btnGenerarSubirLogo">
+                      <i class="bi bi-stars me-1"></i>Generar y Subir Logo
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: PORTADA & DISEÑO -->
+            <div class="tab-pane fade" id="tabEditDiseno" role="tabpanel">
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label for="editHeroImagenFile" class="form-label small fw-bold">Subir nueva imagen de portada (WebP automático)</label>
+                  <div class="input-group input-group-sm">
+                    <input type="file" class="form-control" id="editHeroImagenFile" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                    <button type="button" class="btn btn-outline-success fw-semibold" id="btnSubirPortadaSuperadmin">Subir</button>
+                  </div>
+                  <div class="form-text small">Se optimiza &lt; 150 KB y se guarda en <code>negocios-media</code>.</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="editHeroImagenUrl" class="form-label small fw-bold">URL de Portada en Storage</label>
+                  <div class="input-group input-group-sm">
+                    <input type="url" class="form-control" id="editHeroImagenUrl" pattern="https://.*" maxlength="500" placeholder="https://.../negocios-media/<id>/portada-...webp">
+                    <button type="button" class="btn btn-outline-secondary" id="btnLimpiarHeroUrl" title="Limpiar portada"><i class="bi bi-x-lg"></i></button>
+                  </div>
+                  <div class="mt-2 d-none" id="editHeroPreviewWrap">
+                    <img id="editHeroPreview" src="" alt="Vista previa de portada" class="rounded border w-100" style="height: 82px; object-fit: cover;">
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label for="editHeroTituloCustom" class="form-label small fw-bold">Título principal de portada</label>
+                  <input type="text" class="form-control" id="editHeroTituloCustom" maxlength="140" placeholder="Dejar vacío para usar título del giro">
+                </div>
+                <div class="col-md-6">
+                  <label for="editHeroSubtituloCustom" class="form-label small fw-bold">Subtítulo corto de portada</label>
+                  <input type="text" class="form-control" id="editHeroSubtituloCustom" maxlength="160" placeholder="Dejar vacío para usar subtítulo del giro">
+                </div>
+                <div class="col-md-6">
+                  <label for="editHeroFoco" class="form-label small fw-bold">Punto de enfoque</label>
+                  <select class="form-select" id="editHeroFoco">
+                    <option value="center">Centro</option>
+                    <option value="top">Arriba centro</option>
+                    <option value="bottom">Abajo centro</option>
+                    <option value="left">Izquierda</option>
+                    <option value="right">Derecha</option>
+                    <option value="left top">Arriba izquierda</option>
+                    <option value="right top">Arriba derecha</option>
+                    <option value="left bottom">Abajo izquierda</option>
+                    <option value="right bottom">Abajo derecha</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label for="editHeroOverlay" class="form-label small fw-bold mb-0">Oscuridad del filtro sobre portada</label>
+                    <span class="badge bg-dark" id="editHeroOverlayVal">40%</span>
+                  </div>
+                  <input type="range" class="form-range" id="editHeroOverlay" min="0" max="80" step="5" value="40">
+                </div>
+              </div>
+
+              <div class="border rounded-3 p-3 bg-light">
+                <div class="form-check form-switch mb-3">
+                  <input class="form-check-input" type="checkbox" role="switch" id="editActivarColores">
+                  <label class="form-check-label fw-bold small" for="editActivarColores">Activar colores personalizados (Planes Pro / Enterprise)</label>
+                </div>
+                <div class="row g-3" id="editColoresPickers">
+                  <div class="col-sm-6">
+                    <label for="editColorPrimario" class="form-label small fw-semibold mb-1">Color Primario</label>
+                    <div class="d-flex align-items-center gap-2">
+                      <input type="color" class="form-control form-control-color" id="editColorPrimario" value="#1B4D3E">
+                      <code class="small text-muted" id="editColorPrimarioCode">#1B4D3E</code>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="editColorSecundario" class="form-label small fw-semibold mb-1">Color Secundario (Botones)</label>
+                    <div class="d-flex align-items-center gap-2">
+                      <input type="color" class="form-control form-control-color" id="editColorSecundario" value="#D9822B">
+                      <code class="small text-muted" id="editColorSecundarioCode">#D9822B</code>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: UBICACIÓN & MAPS -->
+            <div class="tab-pane fade" id="tabEditUbicacion" role="tabpanel">
+              <div class="row g-3">
+                <div class="col-12">
+                  <label for="editDireccion" class="form-label small fw-bold">Dirección física del local</label>
+                  <input type="text" class="form-control" id="editDireccion" maxlength="240" placeholder="Ej. Av. Larco 345, Miraflores (vacío si solo atiende online)">
+                </div>
+                <div class="col-12">
+                  <label for="editGoogleMapsUrl" class="form-label small fw-bold">Enlace HTTPS o &lt;iframe&gt; de Google Maps</label>
+                  <input type="text" class="form-control" id="editGoogleMapsUrl" maxlength="1000" placeholder="https://maps.app.goo.gl/... o https://www.google.com/maps/embed?...">
+                  <div class="form-text small">Solo dominios oficiales de Google Maps por HTTPS. Si pegas un código iframe se extrae la URL automáticamente.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 4: MÉTODOS DE PAGO -->
+            <div class="tab-pane fade" id="tabEditPagos" role="tabpanel">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="small text-muted">Cuentas y billeteras visibles en el checkout del cliente (solo editables desde aquí o IA).</span>
+                <span class="badge bg-light text-dark border" id="editPagosStatusBadge">Cargando...</span>
+              </div>
+              <div class="row g-3">
+                <div class="col-12">
+                  <label for="editPagoTitular" class="form-label small fw-bold">Nombre del Titular (2-100 caracteres)</label>
+                  <input type="text" class="form-control" id="editPagoTitular" maxlength="100" placeholder="Ej. Don Roberto SAC">
+                </div>
+                <div class="col-md-4">
+                  <label for="editPagoYapeNum" class="form-label small fw-bold">Yape (9 dígitos, empieza en 9)</label>
+                  <input type="tel" class="form-control" id="editPagoYapeNum" maxlength="15" placeholder="987654321">
+                </div>
+                <div class="col-md-4">
+                  <label for="editPagoPlinNum" class="form-label small fw-bold">Plin (9 dígitos, empieza en 9)</label>
+                  <input type="tel" class="form-control" id="editPagoPlinNum" maxlength="15" placeholder="987654321">
+                </div>
+                <div class="col-md-4">
+                  <label for="editPagoYapeQr" class="form-label small fw-bold">URL QR Yape (https://)</label>
+                  <input type="url" class="form-control" id="editPagoYapeQr" maxlength="500" placeholder="https://...">
+                </div>
+                <div class="col-md-6">
+                  <label for="editPagoBcpCta" class="form-label small fw-bold">Cuenta BCP</label>
+                  <input type="text" class="form-control" id="editPagoBcpCta" maxlength="20" placeholder="191-1234567-0-12">
+                </div>
+                <div class="col-md-6">
+                  <label for="editPagoBcpCci" class="form-label small fw-bold">CCI BCP (20 dígitos)</label>
+                  <input type="text" class="form-control" id="editPagoBcpCci" maxlength="20" placeholder="00219100123456701234">
+                </div>
+                <div class="col-md-6">
+                  <label for="editPagoBbvaCta" class="form-label small fw-bold">Cuenta BBVA</label>
+                  <input type="text" class="form-control" id="editPagoBbvaCta" maxlength="20" placeholder="0011-0123-0100123456">
+                </div>
+                <div class="col-md-6">
+                  <label for="editPagoBbvaCci" class="form-label small fw-bold">CCI BBVA (20 dígitos)</label>
+                  <input type="text" class="form-control" id="editPagoBbvaCci" maxlength="20" placeholder="01112300010012345678">
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 5: PLAN & GOBERNANZA -->
+            <div class="tab-pane fade" id="tabEditPlan" role="tabpanel">
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label for="editNegPlan" class="form-label small fw-bold">Plan Comercial *</label>
+                  <select class="form-select" id="editNegPlan" required>
+                    <option value="basico">Básico (30 prod.)</option>
+                    <option value="pro">Pro (300 prod. + POS + FEFO + Colores)</option>
+                    <option value="enterprise">Enterprise (Ilimitado)</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label for="editNegFechaVencimiento" class="form-label small fw-bold">Fecha de vencimiento</label>
+                  <input type="date" class="form-control" id="editNegFechaVencimiento">
+                </div>
+                <div class="col-md-4">
+                  <label for="editNegMotivoSuspension" class="form-label small fw-bold">Motivo de suspensión (Opcional)</label>
+                  <input type="text" class="form-control" id="editNegMotivoSuspension" maxlength="250" placeholder="Ej. Pago vencido">
                 </div>
               </div>
             </div>
@@ -609,7 +721,7 @@
           <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancelar</button>
           <button type="submit" class="btn btn-verde-bosque fw-bold px-4" id="btnSubmitEditarNegocio">
             <span class="spinner-border spinner-border-sm me-2 d-none" id="spinnerEditarNegocio" role="status" aria-hidden="true"></span>
-            <span id="txtBtnEditarNegocio"><i class="bi bi-save me-1"></i> Guardar Cambios</span>
+            <span id="txtBtnEditarNegocio"><i class="bi bi-save me-1"></i> Guardar Todo</span>
           </button>
         </div>
       </form>
@@ -665,6 +777,18 @@
           <small class="opacity-75">Últimos 50 eventos registrados en <code>logs_auditoria</code> (ISO 9001 / ISO 19011)</small>
         </div>
         <div class="d-flex align-items-center gap-2 ms-auto">
+          <select class="form-select form-select-sm bg-white text-dark" id="filtroAccionAuditoria" style="width: auto;">
+            <option value="">Todas las acciones</option>
+            <option value="CREAR_NEGOCIO">CREAR_NEGOCIO</option>
+            <option value="EDITAR_NEGOCIO">EDITAR_NEGOCIO</option>
+            <option value="EDITAR_PLAN">EDITAR_PLAN</option>
+            <option value="EDITAR_PAGOS">EDITAR_PAGOS</option>
+            <option value="CREAR_PRODUCTOS_LOTE">CREAR_PRODUCTOS_LOTE</option>
+            <option value="ACTIVAR_NEGOCIO">ACTIVAR_NEGOCIO</option>
+            <option value="SUSPENDER_NEGOCIO">SUSPENDER_NEGOCIO</option>
+            <option value="MERMA_LOTE">MERMA_LOTE</option>
+            <option value="ELIMINAR_NEGOCIO">ELIMINAR_NEGOCIO</option>
+          </select>
           <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" id="btnRecargarAuditoria">
             <i class="bi bi-arrow-clockwise me-1"></i> Actualizar
           </button>
@@ -790,12 +914,62 @@
   </div>
 </div>
 
+<!-- MODAL: ASISTENTE IA SÚPER ADMIN -->
+<div class="modal fade" id="modalAsistenteIA" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg overflow-hidden">
+      <div class="modal-header text-white" style="background: linear-gradient(135deg, #0f172a, #1B4D3E);">
+        <div>
+          <h5 class="modal-title fw-bold mb-0"><i class="bi bi-stars text-warning me-2"></i>Asistente IA de Plataforma</h5>
+          <small class="opacity-75">Automatiza tiendas, logos vectoriales, diseño hero, pagos digitales y catálogos completos</small>
+        </div>
+        <div class="d-flex align-items-center gap-2 ms-auto">
+          <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" id="btnLimpiarChatIA" title="Reiniciar conversación"><i class="bi bi-trash me-1"></i>Nuevo chat</button>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+      </div>
+      <div class="modal-body p-3 bg-light" style="min-height: 360px;">
+        <div id="iaSecretNotice" class="alert alert-warning d-none small mb-3">
+          <i class="bi bi-key-fill me-1"></i>
+          <strong>Falta configurar <code>GEMINI_API_KEY</code> en Supabase Secrets.</strong> Agrega tu API Key de Google AI Studio en <em>Project Settings → Edge Functions → Secrets</em> como <code>GEMINI_API_KEY</code> para activar el asistente.
+        </div>
+        <div class="d-flex flex-wrap gap-1 mb-3" id="iaQuickChips">
+          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" data-ia-prompt="Lista todas las tiendas activas con su plan y vencimiento">📋 Ver tiendas y planes</button>
+          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" data-ia-prompt="Diseña y sube un nuevo logo vectorial atractivo con paleta pro para don-roberto">🎨 Generar logo para tienda</button>
+          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" data-ia-prompt="Crea 4 productos atractivos y bien descritos para don-roberto según su rubro">🛍️ Poblar catálogo</button>
+          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" data-ia-prompt="Muéstrame los últimos 10 eventos de auditoría">🔍 Revisar auditoría</button>
+        </div>
+        <div id="iaChatMessages" class="d-flex flex-column gap-2" style="max-height: 400px; overflow-y: auto;">
+          <div class="bg-white border rounded-3 p-3 shadow-sm small">
+            <div class="fw-bold text-success mb-1"><i class="bi bi-robot me-1"></i>Asistente IA listo</div>
+            Pídeme acciones reales en lenguaje natural, por ejemplo:<br>
+            • <em>"Crea una cafetería llamada Aroma Andino, slug aroma-andino, plan pro, WhatsApp 51999888777, dueño..."</em><br>
+            • <em>"Diseña un logo estilo circular para el-javicho y actualiza su título hero"</em><br>
+            • <em>"Configura Yape 987654321 a nombre de Don Roberto SAC en don-roberto"</em>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer bg-white d-block">
+        <form id="iaChatForm" class="d-flex gap-2">
+          <input type="text" class="form-control" id="iaChatInput" maxlength="2500" placeholder="Escribe qué tienda, diseño, logo, pago o catálogo quieres crear/editar..." required>
+          <button type="submit" class="btn btn-primary fw-bold px-4" id="btnEnviarIA">
+            <span class="spinner-border spinner-border-sm me-1 d-none" id="spinnerIA"></span>
+            <i class="bi bi-send-fill" id="iconEnviarIA"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer" style="z-index: 2000;"></div>
 
-<!-- TODO: fijar versiones exactas de CDN y agregar integrity="sha384-..." crossorigin="anonymous" tras verificar los hashes SRI con conexión a internet -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script>
 <script src="js/config.js"></script>
+<script src="js/giros-config.js"></script>
+<script src="js/image-compressor.js"></script>
+<script src="js/logo-studio.js"></script>
 <script src="js/superadmin.js"></script>
 </body>
 </html>

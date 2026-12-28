@@ -13,128 +13,76 @@ let authResolutionSeq = 0;
 let isSigningOut = false;
 let cuentaSuspendidaAdmin = false;
 
-const GIRO_CATEGORIAS_ADMIN = {
-  panaderia: {
-    tituloProductos: 'Gestión de Carta',
-    categorias: [
-      { value: 'Salados', label: 'Panes Salados' },
-      { value: 'Dulces', label: 'Panes Dulces' },
-      { value: 'Sánguches', label: 'Sánguches' },
-      { value: 'Bebidas', label: 'Bebidas / Combos' }
-    ]
+const PLAN_CAPABILITIES_ADMIN = {
+  basico: {
+    label: 'Plan Básico',
+    maxProductos: 30,
+    posFisico: false,
+    lotesFefo: false,
+    coloresCustom: false,
+    badgeClass: 'bg-secondary-subtle text-dark border'
   },
-  botica: {
-    tituloProductos: 'Gestión de Inventario y Farmacia',
-    categorias: [
-      { value: 'Medicamentos', label: 'Medicamentos' },
-      { value: 'Cuidado Personal', label: 'Cuidado Personal' },
-      { value: 'Vitaminas', label: 'Vitaminas' },
-      { value: 'Bebés y Mamá', label: 'Bebés y Mamá' }
-    ]
+  pro: {
+    label: 'Plan Pro',
+    maxProductos: 300,
+    posFisico: true,
+    lotesFefo: true,
+    coloresCustom: true,
+    badgeClass: 'bg-primary-subtle text-primary border border-primary-subtle'
   },
-  restaurante: {
-    tituloProductos: 'Gestión de Carta',
-    categorias: [
-      { value: 'Entradas', label: 'Entradas' },
-      { value: 'Fondos', label: 'Fondos' },
-      { value: 'Postres', label: 'Postres' },
-      { value: 'Bebidas', label: 'Bebidas' }
-    ]
-  },
-  cafeteria: {
-    tituloProductos: 'Gestión de Carta Cafetería',
-    categorias: [
-      { value: 'Cafés', label: 'Cafés' },
-      { value: 'Jugos y Batidos', label: 'Jugos y Batidos' },
-      { value: 'Postres', label: 'Postres' },
-      { value: 'Sánguches', label: 'Sánguches' }
-    ]
-  },
-  licoreria: {
-    tituloProductos: 'Gestión de Cavas y Licores',
-    categorias: [
-      { value: 'Cervezas', label: 'Cervezas' },
-      { value: 'Vinos', label: 'Vinos' },
-      { value: 'Whisky y Ron', label: 'Whisky y Ron' },
-      { value: 'Pisco y Espumantes', label: 'Pisco y Espumantes' },
-      { value: 'Piqueos y Hielo', label: 'Piqueos y Hielo' }
-    ]
-  },
-  veterinaria: {
-    tituloProductos: 'Gestión de Pet Shop y Vet',
-    categorias: [
-      { value: 'Alimentos', label: 'Alimentos' },
-      { value: 'Farmacia Vet', label: 'Farmacia Vet' },
-      { value: 'Higiene y Baño', label: 'Higiene y Baño' },
-      { value: 'Accesorios y Juguetes', label: 'Accesorios y Juguetes' }
-    ]
-  },
-  peluqueria: {
-    tituloProductos: 'Gestión de Servicios y Productos',
-    categorias: [
-      { value: 'Cortes y Peinados', label: 'Cortes y Peinados' },
-      { value: 'Barbería', label: 'Barbería' },
-      { value: 'Tratamientos Capilares', label: 'Tratamientos Capilares' },
-      { value: 'Cuidado y Styling', label: 'Cuidado y Styling' }
-    ]
-  },
-  minimarket: {
-    tituloProductos: 'Gestión de Inventario Minimarket',
-    categorias: [
-      { value: 'Abarrotes', label: 'Abarrotes' },
-      { value: 'Bebidas', label: 'Bebidas' },
-      { value: 'Snacks', label: 'Snacks' },
-      { value: 'Limpieza y Hogar', label: 'Limpieza y Hogar' },
-      { value: 'Lácteos', label: 'Lácteos' }
-    ]
-  },
-  ropa: {
-    tituloProductos: 'Gestión de Colección y Prendas',
-    categorias: [
-      { value: 'Polos', label: 'Polos' },
-      { value: 'Pantalones', label: 'Pantalones' },
-      { value: 'Vestidos', label: 'Vestidos' },
-      { value: 'Casacas', label: 'Casacas' },
-      { value: 'Accesorios', label: 'Accesorios' }
-    ]
-  },
-  libreria: {
-    tituloProductos: 'Gestión de Librería y Bazar',
-    categorias: [
-      { value: 'Útiles Escolares', label: 'Útiles Escolares' },
-      { value: 'Oficina', label: 'Oficina' },
-      { value: 'Arte y Manualidades', label: 'Arte y Manualidades' },
-      { value: 'Regalos y Detalles', label: 'Regalos y Detalles' }
-    ]
-  },
-  ferreteria: {
-    tituloProductos: 'Gestión de Catálogo e Inventario',
-    categorias: [
-      { value: 'Herramientas', label: 'Herramientas' },
-      { value: 'Pinturas', label: 'Pinturas' },
-      { value: 'Gasfitería', label: 'Gasfitería' },
-      { value: 'Electricidad', label: 'Electricidad' }
-    ]
-  },
-  taller: {
-    tituloProductos: 'Gestión de Repuestos y Servicios',
-    categorias: [
-      { value: 'Lubricantes y Aceites', label: 'Lubricantes y Aceites' },
-      { value: 'Repuestos', label: 'Repuestos' },
-      { value: 'Baterías y Llantas', label: 'Baterías y Llantas' },
-      { value: 'Accesorios Auto', label: 'Accesorios Auto' }
-    ]
-  },
+  enterprise: {
+    label: 'Plan Enterprise',
+    maxProductos: Infinity,
+    posFisico: true,
+    lotesFefo: true,
+    coloresCustom: true,
+    badgeClass: 'bg-warning-subtle text-dark border border-warning-subtle'
+  }
+};
+
+function normalizarPlanAdmin(planRaw) {
+  const clean = String(planRaw || '').trim().toLowerCase();
+  return PLAN_CAPABILITIES_ADMIN[clean] ? clean : 'basico';
+}
+
+function obtenerCapacidadesPlanActivo() {
+  const plan = normalizarPlanAdmin(window.negocioAdminActual?.plan);
+  return { plan, ...PLAN_CAPABILITIES_ADMIN[plan] };
+}
+
+const SIGNED_URL_CACHE_TTL_MS = 45 * 60 * 1000;
+const SIGNED_URL_CACHE_MAX_ENTRIES = 1000;
+const signedUrlCache = new Map();
+let ordersRenderSeq = 0;
+let cajaRenderSeq = 0;
+let searchOrdersDebounceTimer = null;
+
+if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations()
+    .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+    .catch(() => {});
+}
+
+const GIRO_CATEGORIAS_ADMIN_FALLBACK = {
   general: {
     tituloProductos: 'Gestión de Productos',
     categorias: [
-      { value: 'Destacados', label: 'Destacados' },
-      { value: 'Novedades', label: 'Novedades' },
-      { value: 'Ofertas', label: 'Ofertas' },
-      { value: 'Varios', label: 'Varios' }
+      { value: 'Destacados', label: '⭐ Destacados' },
+      { value: 'Novedades', label: '🆕 Novedades' },
+      { value: 'Ofertas', label: '🔥 Ofertas' },
+      { value: 'Varios', label: '🛍️ Varios' }
     ]
   }
 };
+
+const GIRO_CATEGORIAS_ADMIN = (window.GIROS_CONFIG && window.GIROS_CONFIG.giros)
+  ? Object.fromEntries(
+      Object.keys(window.GIROS_CONFIG.giros).map(clave => [
+        clave,
+        window.GIROS_CONFIG.obtenerCategoriasAdmin(clave)
+      ])
+    )
+  : GIRO_CATEGORIAS_ADMIN_FALLBACK;
 
 let allOrders = [], currentPeriod = 'hoy', chartInstance = null;
 let allProducts = [], editingProduct = null;
@@ -219,6 +167,10 @@ function sincronizarCategoriasAdmin(extraCategoria = null) {
   // en los filtros de la tabla solo aparecen las categorías reales de los productos del negocio.
   const mapaReales = new Map();
   const mapaLabelsGiro = new Map();
+  Object.entries(cfg.etiquetas || {}).forEach(([k, v]) => {
+    const cleanKey = String(k || '').trim();
+    if (cleanKey) mapaLabelsGiro.set(cleanKey.toLowerCase(), { value: cleanKey, label: v || cleanKey });
+  });
   (cfg.categorias || []).forEach(c => {
     const val = String(c.value || '').trim();
     if (val) mapaLabelsGiro.set(val.toLowerCase(), { value: val, label: c.label || val });
@@ -336,6 +288,13 @@ function resetearEstadoAdmin() {
   allOrders = [];
   allProducts = [];
   editingProduct = null;
+  ordersRenderSeq++;
+  cajaRenderSeq++;
+  signedUrlCache.clear();
+  if (searchOrdersDebounceTimer) {
+    clearTimeout(searchOrdersDebounceTimer);
+    searchOrdersDebounceTimer = null;
+  }
   currentAdminCategory = 'Todos';
   currentPeriod = 'hoy';
   currentCajaPeriod = 'hoy';
@@ -391,6 +350,21 @@ function resetearEstadoAdmin() {
     btnTienda.classList.add('disabled');
     btnTienda.setAttribute('aria-disabled', 'true');
   }
+  const planBadge = $('#planBadgeNavbar');
+  if (planBadge) {
+    planBadge.className = 'badge bg-secondary-subtle text-dark border rounded-pill px-3 py-2 d-none d-sm-inline-block';
+    planBadge.textContent = 'Plan Básico';
+  }
+  const prodPlanEl = $('#productosPlanUso');
+  if (prodPlanEl) {
+    prodPlanEl.className = 'badge bg-light text-dark border rounded-pill px-3 py-2';
+    prodPlanEl.textContent = '0 / 30 productos';
+  }
+  $$('#adminTabs .nav-link[data-target="tabPOS"], #adminTabs .nav-link[data-target="tabVentaExpress"]').forEach(btn => {
+    const li = btn.closest('li');
+    if (li) li.classList.remove('d-none');
+  });
+  if ($('#panelAlertasVencimiento')) $('#panelAlertasVencimiento').classList.remove('d-none');
 
   const setText = (sel, val) => { const el = $(sel); if (el) el.textContent = val; };
   setText('#kpiIngresos', 'S/ 0.00');
@@ -433,32 +407,22 @@ function resetearEstadoAdmin() {
   }
   if ($('#pCat')) $('#pCat').innerHTML = '';
 
-  if ($('#ubicacionDireccion')) $('#ubicacionDireccion').value = '';
-  if ($('#ubicacionMapsUrl')) $('#ubicacionMapsUrl').value = '';
-  if ($('#ubicacionPreview')) $('#ubicacionPreview').innerHTML = '';
-  if ($('#ubicacionPreviewBadge')) {
-    $('#ubicacionPreviewBadge').className = 'badge bg-secondary-subtle text-dark';
-    $('#ubicacionPreviewBadge').textContent = 'Sin configurar';
-  }
-
-  limpiarUiMetodosPagoAdmin();
-  if (typeof limpiarUiDisenoTiendaAdmin === 'function') limpiarUiDisenoTiendaAdmin();
+  if ($('#pId')) $('#pId').value = '';
+  if ($('#buscadorExpress')) $('#buscadorExpress').value = '';
+  if ($('#gridProductosExpress')) $('#gridProductosExpress').innerHTML = '';
 
   $$('#adminTabs .nav-link').forEach(b => b.classList.toggle('active', b.dataset.target === 'tabPedidos'));
   if ($('#tabPedidos')) $('#tabPedidos').classList.remove('d-none');
-  ['#tabProductos', '#tabCaja', '#tabPOS', '#tabVentaExpress', '#tabUbicacion', '#tabMetodosPago', '#tabDiseno'].forEach(sel => {
+  ['#tabProductos', '#tabCaja', '#tabPOS', '#tabVentaExpress'].forEach(sel => {
     const el = $(sel);
     if (el) el.classList.add('d-none');
   });
-
-  if ($('#buscadorExpress')) $('#buscadorExpress').value = '';
-  if ($('#gridProductosExpress')) $('#gridProductosExpress').innerHTML = '';
   renderPosCart();
   renderCarritoExpress();
 }
 
-async function obtenerUrlFirmada(valor) {
-  if (!valor || !supabaseClient) return null;
+function normalizarPathComprobante(valor, negocioId = null) {
+  if (!valor) return null;
   try {
     let path = String(valor).trim();
     if (/^https?:\/\//i.test(path)) {
@@ -469,23 +433,133 @@ async function obtenerUrlFirmada(valor) {
     }
     path = path.replace(/^\/+/, '');
     if (!path || path.includes('..')) return null;
-    const { data, error } = await supabaseClient.storage.from('comprobantes').createSignedUrl(path, 3600);
-    if (error || !data || !data.signedUrl) {
-      if (error) console.error('Error generando URL firmada:', error);
-      return null;
+    if (negocioId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\//i.test(path)) {
+      const folder = path.split('/')[0].toLowerCase();
+      if (folder !== String(negocioId).trim().toLowerCase()) return null;
     }
-    return /^https:\/\//i.test(data.signedUrl) ? data.signedUrl : null;
-  } catch (err) {
-    console.error('Error en obtenerUrlFirmada:', err);
+    return path;
+  } catch (_) {
     return null;
   }
 }
 
+async function obtenerUrlsFirmadasLote(valores = [], negocioId = null) {
+  const resultado = new Array(valores.length).fill(null);
+  if (!valores.length || !supabaseClient) return resultado;
+
+  const ahora = Date.now();
+  const pathsPorIndice = valores.map(v => normalizarPathComprobante(v, negocioId));
+  const faltantes = [];
+  const vistos = new Set();
+
+  pathsPorIndice.forEach((path) => {
+    if (!path || vistos.has(path)) return;
+    vistos.add(path);
+    const cached = signedUrlCache.get(path);
+    if (cached && cached.expiresAt > ahora && /^https:\/\//i.test(cached.url)) {
+      return;
+    }
+    signedUrlCache.delete(path);
+    faltantes.push(path);
+  });
+
+  if (faltantes.length > 0) {
+    const storageBucket = supabaseClient.storage.from('comprobantes');
+    const BATCH_SIZE = 100;
+    for (let i = 0; i < faltantes.length; i += BATCH_SIZE) {
+      const lote = faltantes.slice(i, i + BATCH_SIZE);
+      try {
+        if (typeof storageBucket.createSignedUrls === 'function') {
+          const { data, error } = await storageBucket.createSignedUrls(lote, 3600);
+          if (error) {
+            console.error('Error generando URLs firmadas en lote:', error);
+            continue;
+          }
+          (data || []).forEach((item, idx) => {
+            const p = item?.path || lote[idx];
+            const url = item && !item.error && item.signedUrl && /^https:\/\//i.test(item.signedUrl)
+              ? item.signedUrl
+              : null;
+            if (p && url) {
+              if (signedUrlCache.size >= SIGNED_URL_CACHE_MAX_ENTRIES) {
+                const oldestKey = signedUrlCache.keys().next().value;
+                if (oldestKey) signedUrlCache.delete(oldestKey);
+              }
+              signedUrlCache.set(p, { url, expiresAt: Date.now() + SIGNED_URL_CACHE_TTL_MS });
+            }
+          });
+        } else {
+          const res = await Promise.all(lote.map(p => storageBucket.createSignedUrl(p, 3600)));
+          res.forEach((r, idx) => {
+            const p = lote[idx];
+            const url = r?.data?.signedUrl && /^https:\/\//i.test(r.data.signedUrl) ? r.data.signedUrl : null;
+            if (p && url) {
+              signedUrlCache.set(p, { url, expiresAt: Date.now() + SIGNED_URL_CACHE_TTL_MS });
+            }
+          });
+        }
+      } catch (err) {
+        console.error('Excepción en obtenerUrlsFirmadasLote:', err);
+      }
+    }
+  }
+
+  return pathsPorIndice.map(p => {
+    if (!p) return null;
+    const hit = signedUrlCache.get(p);
+    return (hit && hit.expiresAt > Date.now()) ? safeUrl(hit.url) : null;
+  });
+}
+
+async function obtenerUrlFirmada(valor) {
+  const [url] = await obtenerUrlsFirmadasLote([valor], getNegocioActivoId());
+  return url;
+}
+
+let adminToastSeq = 0;
 function toast(msg, type = 'success') {
-  const id = 't-' + Date.now(), bg = { success: 'text-bg-success', danger: 'text-bg-danger', warning: 'text-bg-warning' }[type] || 'text-bg-success';
-  $('#toastContainer').insertAdjacentHTML('beforeend', `<div id="${id}" class="toast ${bg} border-0"><div class="d-flex"><div class="toast-body">${msg}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div></div>`);
-  const t = new bootstrap.Toast(document.getElementById(id), { delay: 3000 }); t.show();
-  document.getElementById(id).addEventListener('hidden.bs.toast', () => document.getElementById(id).remove());
+  const container = $('#toastContainer');
+  if (!container) return;
+  const id = 't-' + Date.now() + '-' + (++adminToastSeq);
+  const bg = {
+    success: 'text-bg-success',
+    danger: 'text-bg-danger',
+    warning: 'text-bg-warning',
+    info: 'text-bg-info'
+  }[type] || 'text-bg-success';
+
+  const toastEl = document.createElement('div');
+  toastEl.id = id;
+  toastEl.className = `toast ${bg} border-0`;
+  toastEl.setAttribute('role', 'status');
+  toastEl.setAttribute('aria-live', 'polite');
+  toastEl.setAttribute('aria-atomic', 'true');
+
+  const flex = document.createElement('div');
+  flex.className = 'd-flex';
+
+  const body = document.createElement('div');
+  body.className = 'toast-body';
+  body.textContent = String(msg ?? '');
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = (type === 'warning' || type === 'info')
+    ? 'btn-close me-2 m-auto'
+    : 'btn-close btn-close-white me-2 m-auto';
+  closeBtn.setAttribute('data-bs-dismiss', 'toast');
+  closeBtn.setAttribute('aria-label', 'Cerrar');
+
+  flex.appendChild(body);
+  flex.appendChild(closeBtn);
+  toastEl.appendChild(flex);
+  container.appendChild(toastEl);
+
+  if (typeof bootstrap !== 'undefined' && bootstrap.Toast) {
+    const t = new bootstrap.Toast(toastEl, { delay: 3000 });
+    t.show();
+    toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove(), { once: true });
+  }
 }
 
 // =============================================================================
@@ -596,7 +670,43 @@ async function resolverNegocioYIniciar() {
       return;
     }
 
-    const negocioElegido = negociosPropios.find(n => n.activo !== false) || negociosPropios[0];
+    const storedNegId = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('adminActiveNegocioId') : null;
+    const negocioElegido = (storedNegId && negociosPropios.find(n => String(n.id) === String(storedNegId)))
+      || negociosPropios.find(n => n.activo !== false)
+      || negociosPropios[0];
+
+    const selectorNeg = $('#adminNegocioSelector');
+    if (selectorNeg) {
+      if (negociosPropios.length > 1) {
+        selectorNeg.innerHTML = negociosPropios.map(n =>
+          `<option value="${esc(n.id)}" ${String(n.id) === String(negocioElegido.id) ? 'selected' : ''}>${esc(n.nombre)}${n.activo === false ? ' (Suspendido)' : ''}</option>`
+        ).join('');
+        selectorNeg.classList.remove('d-none');
+        selectorNeg.onchange = () => {
+          if (typeof sessionStorage !== 'undefined') sessionStorage.setItem('adminActiveNegocioId', selectorNeg.value);
+          resolverNegocioYIniciar();
+        };
+      } else {
+        selectorNeg.innerHTML = '';
+        selectorNeg.classList.add('d-none');
+      }
+    }
+
+    // Consultar plan comercial vigente en negocios_gobierno (sin romper si la tabla no existe aún)
+    let planNegocio = negocioElegido.plan || 'basico';
+    try {
+      const { data: gobPlan } = await supabaseClient
+        .from('negocios_gobierno')
+        .select('plan')
+        .eq('negocio_id', negocioElegido.id)
+        .maybeSingle();
+      if (seq !== authResolutionSeq) return;
+      if (gobPlan && gobPlan.plan) {
+        planNegocio = gobPlan.plan;
+      }
+    } catch (_) {}
+    negocioElegido.plan = normalizarPlanAdmin(planNegocio);
+
     if (negocioElegido.activo === false) {
       window.negocioAdminActual = negocioElegido;
       await aplicarBloqueoSuspension(negocioElegido, user.email || '');
@@ -611,8 +721,8 @@ async function resolverNegocioYIniciar() {
     console.error('Excepción al resolver negocio:', err);
     try { if (supabaseClient) await supabaseClient.auth.signOut(); } catch (_) {}
     resetearEstadoAdmin();
-    alert('Ocurrió un error inesperado al resolver tu negocio.');
     showLogin();
+    mostrarErrorLogin('Ocurrió un error inesperado al resolver tu negocio.');
   }
 }
 
@@ -680,14 +790,69 @@ async function aplicarBloqueoSuspension(negocio, email = '') {
   }
 
   $$('#dashboardView .container-fluid button, #dashboardView .container-fluid input, #dashboardView .container-fluid select').forEach(el => {
-    if (el.id === 'logoutBtn') return;
+    if (el.id === 'logoutBtn' || el.id === 'adminNegocioSelector') return;
     if (!el.disabled) {
       el.disabled = true;
       el.dataset.suspendedLocked = '1';
     }
   });
+}
 
-  aplicarModoSoloLecturaPagos(true);
+function aplicarCapacidadesPlanUI() {
+  const caps = obtenerCapacidadesPlanActivo();
+
+  const planBadge = $('#planBadgeNavbar');
+  if (planBadge) {
+    planBadge.className = `badge ${caps.badgeClass} rounded-pill px-3 py-2 d-none d-sm-inline-block`;
+    planBadge.textContent = caps.label;
+  }
+
+  const totalProd = Array.isArray(allProducts) ? allProducts.length : 0;
+  const prodPlanEl = $('#productosPlanUso');
+  if (prodPlanEl) {
+    if (Number.isFinite(caps.maxProductos)) {
+      const limiteAlcanzado = totalProd >= caps.maxProductos;
+      prodPlanEl.className = limiteAlcanzado
+        ? 'badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-2'
+        : 'badge bg-light text-dark border rounded-pill px-3 py-2';
+      prodPlanEl.textContent = `${totalProd} / ${caps.maxProductos} productos (${caps.label})`;
+    } else {
+      prodPlanEl.className = 'badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2';
+      prodPlanEl.textContent = `${totalProd} productos · Ilimitado (${caps.label})`;
+    }
+  }
+
+  $$('#adminTabs .nav-link[data-target="tabPOS"], #adminTabs .nav-link[data-target="tabVentaExpress"]').forEach(btn => {
+    const li = btn.closest('li');
+    if (li) li.classList.toggle('d-none', !caps.posFisico);
+  });
+
+  if (!caps.posFisico) {
+    const posVisible = $('#tabPOS') && !$('#tabPOS').classList.contains('d-none');
+    const expressVisible = $('#tabVentaExpress') && !$('#tabVentaExpress').classList.contains('d-none');
+    if (posVisible || expressVisible) {
+      try { detenerEscanerPOS(); } catch (_) {}
+      $('#tabPOS')?.classList.add('d-none');
+      $('#tabVentaExpress')?.classList.add('d-none');
+      $('#tabPedidos')?.classList.remove('d-none');
+      $$('#adminTabs .nav-link').forEach(b => b.classList.toggle('active', b.dataset.target === 'tabPedidos'));
+    }
+  }
+
+  if ($('#panelAlertasVencimiento')) {
+    $('#panelAlertasVencimiento').classList.toggle('d-none', !caps.lotesFefo);
+  }
+}
+
+function validarCapacidadNuevoProductoAdmin({ mostrarToast = true } = {}) {
+  const caps = obtenerCapacidadesPlanActivo();
+  if (Number.isFinite(caps.maxProductos) && allProducts.length >= caps.maxProductos) {
+    if (mostrarToast) {
+      toast(`Has alcanzado el límite de ${caps.maxProductos} productos del ${caps.label}. Actualiza a Pro o Enterprise.`, 'warning');
+    }
+    return false;
+  }
+  return true;
 }
 
 function showDashboard(email) {
@@ -701,16 +866,19 @@ function showDashboard(email) {
   $('#dashboardView').classList.remove('d-none'); 
   $('#userEmail').textContent = email; 
 
-  // Hidratar identidad visual y categorías del giro del negocio en el panel
+  // Hidratar identidad visual, capacidades del plan y categorías del giro del negocio en el panel
   actualizarIdentidadPanel();
+  aplicarCapacidadesPlanUI();
 
   // Suscribir eventos en tiempo real exclusivamente para este negocio_id
   setupRealtimeOrders();
 
-  // Carga asíncrona aislada de pedidos, productos y alertas de vencimiento
+  // Carga asíncrona aislada de pedidos, productos y alertas de vencimiento (si el plan incluye Lotes)
   loadOrders(); 
   loadProducts();
-  cargarAlertasVencimiento();
+  if (obtenerCapacidadesPlanActivo().lotesFefo) {
+    cargarAlertasVencimiento();
+  }
 }
 
 function actualizarIdentidadPanel() {
@@ -747,12 +915,8 @@ function actualizarIdentidadPanel() {
     }
   }
 
-  // Sincronizar título, categorías del catálogo, formulario de ubicación y diseño de tienda
+  // Sincronizar título y categorías del catálogo
   sincronizarCategoriasAdmin();
-  sincronizarFormularioUbicacion();
-  if (typeof sincronizarFormularioDisenoAdmin === 'function') {
-    sincronizarFormularioDisenoAdmin();
-  }
 }
 
 // Suscripción Realtime filtrada estrictamente por negocio_id
@@ -779,7 +943,7 @@ function setupRealtimeOrders() {
 
       loadOrders();
       if (payload.eventType === 'INSERT' && payload.new && payload.new.tipo_entrega !== 'Presencial') {
-        toast(`🔔 ¡Nuevo pedido recibido! (#${esc(payload.new.numero_pedido || '')})`, 'success');
+        toast(`🔔 ¡Nuevo pedido recibido! (#${payload.new.numero_pedido || ''})`, 'success');
       }
     })
     .subscribe();
@@ -850,28 +1014,24 @@ $$('#adminTabs .nav-link').forEach(btn => {
     if (cuentaSuspendidaAdmin || window.negocioAdminActual?.activo === false) return;
     const target = btn.dataset.target;
     if (!target) return;
+    const caps = obtenerCapacidadesPlanActivo();
+    if ((target === 'tabPOS' || target === 'tabVentaExpress') && !caps.posFisico) {
+      toast('POS Físico y Venta Rápida requieren Plan Pro o Enterprise.', 'warning');
+      return;
+    }
     $$('#adminTabs .nav-link').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     // Ocultar todas las pestañas
-    $('#tabPedidos').classList.add('d-none'); 
-    $('#tabProductos').classList.add('d-none'); 
+    $('#tabPedidos').classList.add('d-none');
+    $('#tabProductos').classList.add('d-none');
     $('#tabCaja').classList.add('d-none');
     if ($('#tabPOS')) $('#tabPOS').classList.add('d-none');
     if ($('#tabVentaExpress')) $('#tabVentaExpress').classList.add('d-none');
-    if ($('#tabUbicacion')) $('#tabUbicacion').classList.add('d-none');
-    if ($('#tabMetodosPago')) $('#tabMetodosPago').classList.add('d-none');
-    if ($('#tabDiseno')) $('#tabDiseno').classList.add('d-none');
     // Mostrar la seleccionada
     const targetEl = $('#' + target);
     if (targetEl) targetEl.classList.remove('d-none');
-    if (target === 'tabUbicacion') {
-      sincronizarFormularioUbicacion();
-    }
-    if (target === 'tabMetodosPago') {
-      await cargarMetodosPagoAdmin();
-    }
-    if (target === 'tabDiseno') {
-      sincronizarFormularioDisenoAdmin();
+    if (target === 'tabCaja') {
+      renderCaja();
     }
     if (target === 'tabVentaExpress') {
       await cargarProductosExpress();
@@ -965,11 +1125,17 @@ function renderTopProducts(orders) {
 
 async function renderOrders(orders) {
   const negocioIdRender = getNegocioActivoId();
+  const seq = ++ordersRenderSeq;
   const search = $('#searchOrders').value.toLowerCase().trim();
-  const filtered = search ? orders.filter(o => (o.cliente_nombre || '').toLowerCase().includes(search) || (o.cliente_telefono || '').includes(search)) : orders;
+  const filtered = search ? orders.filter(o =>
+    (o.cliente_nombre || '').toLowerCase().includes(search) ||
+    (o.cliente_telefono || '').toLowerCase().includes(search) ||
+    String(o.numero_pedido || '').includes(search.replace(/^#/, '')) ||
+    (o.metodo_pago || '').toLowerCase().includes(search)
+  ) : orders;
   if (!filtered.length) return $('#ordersTable').innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">Sin pedidos</td></tr>';
-  const signedUrls = await Promise.all(filtered.map(o => obtenerUrlFirmada(o.comprobante_url)));
-  if (getNegocioActivoId() !== negocioIdRender) return;
+  const signedUrls = await obtenerUrlsFirmadasLote(filtered.map(o => o.comprobante_url), negocioIdRender);
+  if (seq !== ordersRenderSeq || getNegocioActivoId() !== negocioIdRender) return;
   $('#ordersTable').innerHTML = filtered.map((o, idx) => {
     const signedHref = safeUrl(signedUrls[idx]);
     return `
@@ -1005,7 +1171,7 @@ async function renderOrders(orders) {
       if (error) console.error(error);
       sel.value = sel.dataset.prev;
       const msg = (error?.code === 'P0001' && error?.message)
-        ? esc(error.message)
+        ? error.message
         : 'Error al actualizar el estado';
       return toast(msg, 'danger');
     }
@@ -1049,7 +1215,7 @@ if ($('#btnConfirmAcceptOrder')) {
 
     btn.disabled = false; btn.textContent = orig;
     bootstrap.Modal.getOrCreateInstance($('#acceptOrderModal')).hide();
-    if (error) { console.error(error); return toast('Error al aceptar el pedido: ' + esc(error.message), 'danger'); }
+    if (error) { console.error(error); return toast('Error al aceptar el pedido: ' + (error.message || ''), 'danger'); }
     if (!data || data.length === 0) {
       toast('No se pudo aceptar: el pedido ya no está en estado pendiente.', 'warning');
       return loadOrders();
@@ -1062,7 +1228,14 @@ if ($('#btnConfirmAcceptOrder')) {
 }
 
 $$('#periodFilter button').forEach(btn => btn.addEventListener('click', () => { $$('#periodFilter button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentPeriod = btn.dataset.period; renderDashboard(); }));
-$('#searchOrders').addEventListener('input', () => renderOrders(filterByPeriod(allOrders, currentPeriod)));
+$('#searchOrders').addEventListener('input', () => {
+  if (searchOrdersDebounceTimer) clearTimeout(searchOrdersDebounceTimer);
+  const negocioIdDebounce = getNegocioActivoId();
+  searchOrdersDebounceTimer = setTimeout(() => {
+    if (!negocioIdDebounce || getNegocioActivoId() !== negocioIdDebounce) return;
+    renderOrders(filterByPeriod(allOrders, currentPeriod));
+  }, 180);
+});
 
 $('#btnExportCSV').addEventListener('click', () => {
   const orders = filterByPeriod(allOrders, currentPeriod); if (!orders.length) return toast('Sin datos', 'warning');
@@ -1107,6 +1280,7 @@ async function loadProducts() {
   }
 
   allProducts = (data || []).filter(p => String(p.negocio_id || '') === negocioId);
+  aplicarCapacidadesPlanUI();
   sincronizarCategoriasAdmin();
   renderAdminProducts();
   actualizarSugerenciasPOS();
@@ -1157,6 +1331,7 @@ function hidratarMiniaturasProductosAdmin({ selector, idAttr, productos, placeho
 }
 
 function renderAdminProducts() {
+  const caps = obtenerCapacidadesPlanActivo();
   const filtered = currentAdminCategory === 'Todos' ? allProducts : allProducts.filter(p => p.categoria === currentAdminCategory);
   if (!filtered.length) { $('#productsTable').innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No hay productos en esta categoría.</td></tr>'; return; }
   const colorKit = obtenerColorPlaceholderProductoAdmin();
@@ -1171,21 +1346,29 @@ function renderAdminProducts() {
     const qrHtml = p.codigo_qr
       ? `<code class="small bg-light px-2 py-1 rounded border text-dark">${esc(p.codigo_qr)}</code>`
       : '<span class="text-muted small">—</span>';
+    const btnLotesHtml = caps.lotesFefo
+      ? `<button type="button" class="btn btn-sm btn-outline-success" data-action="lotes" data-id="${esc(p.id)}" title="Lotes / Ingreso"><i class="bi bi-boxes me-1"></i>Lotes / Ingreso</button>`
+      : '';
+    const presHtml = p.presentacion ? `<span class="badge bg-light text-dark border ms-1">${esc(p.presentacion)}</span>` : '';
+    const hiddenBadge = p.activo === false ? '<span class="badge bg-secondary ms-1">Oculto</span>' : '';
+    const priceAntHtml = (Number(p.precio_anterior) > Number(p.precio))
+      ? `<small class="text-muted text-decoration-line-through d-block">${fmt(p.precio_anterior)}</small>`
+      : '';
     return `
-    <tr>
+    <tr class="${p.activo === false ? 'opacity-75' : ''}">
       <td data-admin-prod-thumb="${esc(p.id)}">
         <div class="admin-prod-placeholder" style="background-color: ${esc(colorKit)};">${ADMIN_PROD_PLACEHOLDER_SVG}</div>
       </td>
-      <td><strong>${esc(p.nombre)}</strong></td>
-      <td>${fmt(p.precio)}</td>
+      <td><strong>${esc(p.nombre)}</strong>${presHtml}${hiddenBadge}</td>
+      <td>${priceAntHtml}${fmt(p.precio)}</td>
       <td>${stockBadge}</td>
       <td>${qrHtml}</td>
       <td><span class="badge bg-secondary">${esc(p.categoria)}</span></td>
       <td>
         <div class="d-inline-flex gap-1 flex-nowrap">
-          <button type="button" class="btn btn-sm btn-outline-success" onclick="abrirModalLotes('${esc(p.id)}')" title="Lotes / Ingreso"><i class="bi bi-boxes me-1"></i>Lotes / Ingreso</button>
-          <button type="button" class="btn btn-sm btn-outline-primary" onclick="editProduct('${esc(p.id)}')" title="Editar"><i class="bi bi-pencil"></i></button>
-          <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteProduct('${esc(p.id)}')" title="Eliminar"><i class="bi bi-trash"></i></button>
+          ${btnLotesHtml}
+          <button type="button" class="btn btn-sm btn-outline-primary" data-action="edit" data-id="${esc(p.id)}" title="Editar"><i class="bi bi-pencil"></i></button>
+          <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" data-id="${esc(p.id)}" title="Eliminar"><i class="bi bi-trash"></i></button>
         </div>
       </td>
     </tr>
@@ -1198,6 +1381,29 @@ function renderAdminProducts() {
     productos: filtered,
     placeholderSelector: '.admin-prod-placeholder',
     imgStyle: 'width:50px; height:50px; border-radius:8px; object-fit:cover;'
+  });
+}
+
+if ($('#productsTable')) {
+  $('#productsTable').addEventListener('click', (e) => {
+    const btn = e.target.closest ? e.target.closest('button[data-action][data-id]') : null;
+    if (!btn) return;
+    const { action, id } = btn.dataset;
+    if (!id) return;
+    if (action === 'lotes') abrirModalLotes(id);
+    else if (action === 'edit') editProduct(id);
+    else if (action === 'delete') deleteProduct(id);
+  });
+}
+
+if ($('#btnNuevoProductoAdmin')) {
+  $('#btnNuevoProductoAdmin').addEventListener('click', () => {
+    if (!validarCapacidadNuevoProductoAdmin({ mostrarToast: true })) return;
+    clearForm();
+    const modalEl = $('#productModal');
+    if (modalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+      bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
   });
 }
 
@@ -1257,6 +1463,189 @@ function extraerRutaBucketProductos(url, negocioId = null) {
   }
 }
 
+function obtenerKitDisenoGiroAdmin(tipoNegocio) {
+  if (window.GIROS_CONFIG && typeof window.GIROS_CONFIG.obtenerKitDisenoAdmin === 'function') {
+    return window.GIROS_CONFIG.obtenerKitDisenoAdmin(tipoNegocio);
+  }
+  return {
+    primario: '#1B4D3E',
+    secundario: '#D9822B',
+    titulo: 'Descubre nuestros productos',
+    subtitulo: 'Catálogo online',
+    badge: 'Tienda Online',
+    textoBtn: 'Ver Catálogo',
+    icono: 'bi-shop'
+  };
+}
+
+function formatearPesoArchivo(bytes) {
+  if (window.ImageCompressor && typeof window.ImageCompressor.formatBytes === 'function') {
+    return window.ImageCompressor.formatBytes(bytes);
+  }
+  const b = Number(bytes || 0);
+  if (b < 1024) return `${b} B`;
+  if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+  return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+const ETIQUETA_LABELS_ADMIN = {
+  mas_vendido: '🔥 Más vendido',
+  oferta: '🏷️ Oferta',
+  nuevo: '✨ Nuevo',
+  recomendado: '⭐ Recomendado',
+  edicion_limitada: '⏳ Limitado'
+};
+
+const PLANTILLAS_COPY_GIRO_ADMIN = {
+  panaderia: [
+    'Horneado fresco cada mañana con ingredientes seleccionados y textura irresistible.',
+    'Receta artesanal de fermentación lenta, corteza dorada y miga suave.',
+    'Ideal para compartir en familia o acompañar tu café favorito.'
+  ],
+  cafeteria: [
+    'Preparado al momento con grano de especialidad recién molido y aroma intenso.',
+    'Equilibrio perfecto entre cremosidad, dulzor suave y notas tostadas.',
+    'Acompáñalo frío o caliente, hecho a pedido para disfrutar donde estés.'
+  ],
+  restaurante: [
+    'Porción generosa preparada al instante con sazón casera e ingredientes frescos.',
+    'Receta de la casa lista para disfrutar caliente en casa o en el trabajo.',
+    'Combinación balanceada con guarniciones frescas y el toque especial del chef.'
+  ],
+  botica: [
+    'Producto original sellado con garantía de almacenamiento seguro y envío rápido.',
+    'Fórmula recomendada para el cuidado diario con respaldo de marca confiable.',
+    'Presentación práctica lista para botiquín o uso personal.'
+  ],
+  general: [
+    'Excelente relación calidad-precio con entrega rápida y atención directa por WhatsApp.',
+    'Producto seleccionado por su durabilidad, acabado y preferencia de nuestros clientes.',
+    'Listo para despacho hoy mismo con garantía de tienda.'
+  ]
+};
+
+function renderPlantillasDescripcionGiro() {
+  const wrap = $('#pDescTemplates');
+  if (!wrap) return;
+  const giro = String(window.negocioAdminActual?.tipo_negocio || 'general').toLowerCase();
+  const lista = PLANTILLAS_COPY_GIRO_ADMIN[giro] || PLANTILLAS_COPY_GIRO_ADMIN.general;
+  wrap.innerHTML = lista.map((txt, idx) =>
+    `<button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-copy-tpl="${esc(txt)}">Idea ${idx + 1}</button>`
+  ).join('');
+  wrap.querySelectorAll('[data-copy-tpl]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if ($('#pDesc')) {
+        $('#pDesc').value = btn.getAttribute('data-copy-tpl') || '';
+        actualizarVistaPreviaProductoAdmin();
+      }
+    });
+  });
+}
+
+function actualizarVistaPreviaProductoAdmin() {
+  const nombre = ($('#pNombre')?.value || '').trim();
+  const pres = ($('#pPresentacion')?.value || '').trim();
+  const desc = ($('#pDesc')?.value || '').trim();
+  const precio = parseFloat($('#pPrecio')?.value || '0');
+  const precioAnt = parseFloat($('#pPrecioAnterior')?.value || '0');
+  const cat = ($('#pCat')?.value || '').trim() || 'Categoría';
+  const etiqueta = ($('#pEtiquetaDestacada')?.value || '').trim();
+  const imgSrc = $('#pPreview')?.getAttribute('src') || '';
+
+  if ($('#pDescCount')) $('#pDescCount').textContent = `${desc.length} / 350`;
+
+  const ahorroPct = (Number.isFinite(precio) && Number.isFinite(precioAnt) && precio > 0 && precioAnt > precio)
+    ? Math.round(((precioAnt - precio) / precioAnt) * 100)
+    : 0;
+  if ($('#pAhorroHint')) {
+    $('#pAhorroHint').textContent = ahorroPct > 0
+      ? `Mostraremos -${ahorroPct}% de descuento al cliente`
+      : 'Muestra % de descuento si es mayor';
+  }
+
+  if ($('#adminPreviewNombre')) $('#adminPreviewNombre').textContent = nombre || 'Nombre del producto';
+  if ($('#adminPreviewCat')) $('#adminPreviewCat').textContent = cat;
+  if ($('#adminPreviewDesc')) $('#adminPreviewDesc').textContent = desc || 'Tu descripción aparecerá aquí para convencer al cliente.';
+  if ($('#adminPreviewPrecio')) $('#adminPreviewPrecio').textContent = Number.isFinite(precio) && precio >= 0 ? fmt(precio) : 'S/ 0.00';
+
+  const antEl = $('#adminPreviewPrecioAnt');
+  if (antEl) {
+    if (ahorroPct > 0) {
+      antEl.textContent = `${fmt(precioAnt)} (-${ahorroPct}%)`;
+      antEl.classList.remove('d-none');
+    } else {
+      antEl.classList.add('d-none');
+    }
+  }
+
+  const presEl = $('#adminPreviewPres');
+  if (presEl) {
+    if (pres) {
+      presEl.textContent = pres;
+      presEl.classList.remove('d-none');
+    } else {
+      presEl.classList.add('d-none');
+    }
+  }
+
+  const promoEl = $('#adminPreviewPromo');
+  if (promoEl) {
+    if (etiqueta && ETIQUETA_LABELS_ADMIN[etiqueta]) {
+      promoEl.textContent = ETIQUETA_LABELS_ADMIN[etiqueta];
+      promoEl.classList.remove('d-none');
+    } else if (ahorroPct >= 5) {
+      promoEl.textContent = `-${ahorroPct}% OFF`;
+      promoEl.classList.remove('d-none');
+    } else {
+      promoEl.classList.add('d-none');
+    }
+  }
+
+  const imgTag = $('#adminPreviewImgTag');
+  const phTag = $('#adminPreviewPlaceholder');
+  if (imgTag && phTag) {
+    if (imgSrc) {
+      imgTag.src = imgSrc;
+      imgTag.classList.remove('d-none');
+      phTag.classList.add('d-none');
+    } else {
+      imgTag.removeAttribute('src');
+      imgTag.classList.add('d-none');
+      phTag.classList.remove('d-none');
+    }
+  }
+
+  const checks = [
+    { ok: nombre.length >= 4, label: 'Nombre claro y descriptivo' },
+    { ok: desc.length >= 25, label: 'Descripción con beneficio (25+ caract.)' },
+    { ok: Boolean(imgSrc), label: 'Foto propia del producto' },
+    { ok: Boolean(pres), label: 'Presentación / peso definido' },
+    { ok: Number.isFinite(precio) && precio > 0, label: 'Precio válido mayor a S/ 0.00' }
+  ];
+  const score = Math.round((checks.filter(c => c.ok).length / checks.length) * 100);
+  const badge = $('#pCalidadBadge');
+  if (badge) {
+    badge.textContent = `${score}% atractivo`;
+    badge.className = score >= 80
+      ? 'badge rounded-pill text-bg-success'
+      : (score >= 50 ? 'badge rounded-pill text-bg-warning' : 'badge rounded-pill text-bg-secondary');
+  }
+  const list = $('#pCalidadChecklist');
+  if (list) {
+    list.innerHTML = checks.map(c =>
+      `<li class="mb-1 ${c.ok ? 'text-success fw-semibold' : ''}">${c.ok ? '✅' : '⬜'} ${esc(c.label)}</li>`
+    ).join('');
+  }
+}
+
+['#pNombre', '#pPresentacion', '#pDesc', '#pPrecio', '#pPrecioAnterior', '#pCat', '#pEtiquetaDestacada'].forEach(sel => {
+  const el = $(sel);
+  if (el) {
+    el.addEventListener('input', actualizarVistaPreviaProductoAdmin);
+    el.addEventListener('change', actualizarVistaPreviaProductoAdmin);
+  }
+});
+
 async function procesarImagenProductoSegura(file) {
   if (!window.ImageCompressor || typeof window.ImageCompressor.compressToWebp !== 'function') {
     throw new Error('No se cargó el módulo de compresión de imágenes.');
@@ -1280,17 +1669,27 @@ window.clearForm = () => {
   actualizarBadgePesoImagenProducto('');
   if ($('#pNuevaCategoriaInput')) $('#pNuevaCategoriaInput').value = '';
   sincronizarCategoriasAdmin();
+  renderPlantillasDescripcionGiro();
   $('#pId').value = ''; $('#pNombre').value = ''; $('#pDesc').value = ''; $('#pPrecio').value = '';
+  if ($('#pPresentacion')) $('#pPresentacion').value = '';
+  if ($('#pPrecioAnterior')) $('#pPrecioAnterior').value = '';
+  if ($('#pEtiquetaDestacada')) $('#pEtiquetaDestacada').value = '';
+  if ($('#pActivoSwitch')) $('#pActivoSwitch').checked = true;
   if ($('#pCat') && $('#pCat').options.length > 0) $('#pCat').selectedIndex = 0;
   if ($('#pCodigoQR')) $('#pCodigoQR').value = '';
   if ($('#pImagenUrlExterna')) $('#pImagenUrlExterna').value = '';
+  const caps = obtenerCapacidadesPlanActivo();
+  if ($('#pStockGroup')) $('#pStockGroup').classList.toggle('d-none', caps.lotesFefo);
+  if ($('#pStock')) $('#pStock').value = '0';
   if ($('#pStockInfo')) {
+    $('#pStockInfo').classList.toggle('d-none', !caps.lotesFefo);
     $('#pStockInfo').innerHTML = '<i class="bi bi-info-circle me-1"></i>El producto se creará con stock <strong>0</strong>. Luego podrás ingresar lotes desde el botón <strong>Lotes / Ingreso</strong>.';
   }
   $('#pImagen').value = '';
   $('#pPreview').removeAttribute('src');
   $('#pPreview').style.display = 'none';
   $('#modalTitle').textContent = 'Nuevo Producto';
+  actualizarVistaPreviaProductoAdmin();
 };
 
 function aplicarNuevaCategoriaDesdeInput() {
@@ -1332,14 +1731,24 @@ window.editProduct = (id) => {
   limpiarProductoImagenProcesadaPendiente();
   actualizarBadgePesoImagenProducto('');
   sincronizarCategoriasAdmin(p.categoria);
+  renderPlantillasDescripcionGiro();
   $('#pId').value = p.id; $('#pNombre').value = p.nombre; $('#pDesc').value = p.descripcion || ''; $('#pPrecio').value = p.precio; $('#pCat').value = p.categoria; $('#pImagen').value = '';
+  if ($('#pPresentacion')) $('#pPresentacion').value = p.presentacion || '';
+  if ($('#pPrecioAnterior')) $('#pPrecioAnterior').value = p.precio_anterior != null ? p.precio_anterior : '';
+  if ($('#pEtiquetaDestacada')) $('#pEtiquetaDestacada').value = p.etiqueta_destacada || '';
+  if ($('#pActivoSwitch')) $('#pActivoSwitch').checked = p.activo !== false;
   if ($('#pCodigoQR')) $('#pCodigoQR').value = p.codigo_qr || '';
   if ($('#pImagenUrlExterna')) $('#pImagenUrlExterna').value = '';
+  const caps = obtenerCapacidadesPlanActivo();
+  if ($('#pStockGroup')) $('#pStockGroup').classList.toggle('d-none', caps.lotesFefo);
+  if ($('#pStock')) $('#pStock').value = String(Math.max(0, parseInt(p.stock ?? 0, 10) || 0));
   if ($('#pStockInfo')) {
+    $('#pStockInfo').classList.toggle('d-none', !caps.lotesFefo);
     $('#pStockInfo').innerHTML = `<i class="bi bi-boxes me-1"></i>El stock se gestiona desde el botón <strong>Lotes</strong> (Stock actual: <strong>${esc(p.stock ?? 0)} u.</strong>).`;
   }
   if (p.imagen_url) { $('#pPreview').src = p.imagen_url; $('#pPreview').style.display = 'block'; }
   else { $('#pPreview').removeAttribute('src'); $('#pPreview').style.display = 'none'; }
+  actualizarVistaPreviaProductoAdmin();
   $('#modalTitle').textContent = 'Editar Producto'; bootstrap.Modal.getOrCreateInstance($('#productModal')).show();
 };
 
@@ -1375,7 +1784,7 @@ window.deleteProduct = async (id) => {
     .eq('negocio_id', negocioId)
     .select('id, imagen_url');
 
-  if (error) { console.error(error); return toast('No se pudo eliminar: ' + esc(error.message), 'danger'); }
+  if (error) { console.error(error); return toast('No se pudo eliminar: ' + (error.message || ''), 'danger'); }
   if (!delRows || delRows.length === 0) return toast('No se encontró el producto en este negocio', 'warning');
 
   const imagenUrlBorrada = delRows[0].imagen_url || prodLocal?.imagen_url || null;
@@ -1410,6 +1819,7 @@ $('#pImagen').addEventListener('change', async (e) => {
       $('#pPreview').removeAttribute('src');
       $('#pPreview').style.display = 'none';
     }
+    actualizarVistaPreviaProductoAdmin();
     return;
   }
 
@@ -1430,6 +1840,7 @@ $('#pImagen').addEventListener('change', async (e) => {
     productoImagenProcesadaPendiente = procesada;
     $('#pPreview').src = procesada.previewUrl;
     $('#pPreview').style.display = 'block';
+    actualizarVistaPreviaProductoAdmin();
     actualizarBadgePesoImagenProducto(
       `${formatearPesoArchivo(procesada.originalBytes)} → ${formatearPesoArchivo(procesada.bytes)} (${procesada.ext.toUpperCase()} · ${procesada.width}×${procesada.height} px)`,
       'bg-success-subtle text-success border border-success-subtle'
@@ -1446,9 +1857,10 @@ $('#pImagen').addEventListener('change', async (e) => {
       $('#pPreview').removeAttribute('src');
       $('#pPreview').style.display = 'none';
     }
+    actualizarVistaPreviaProductoAdmin();
     const msg = err?.message || 'Imagen no válida.';
     actualizarBadgePesoImagenProducto('Archivo rechazado', 'bg-danger-subtle text-danger border border-danger-subtle');
-    toast(esc(msg), 'danger');
+    toast(msg, 'danger');
   } finally {
     if (productoImagenPromise === tarea) {
       productoImagenPromise = null;
@@ -1459,11 +1871,18 @@ $('#pImagen').addEventListener('change', async (e) => {
 
 $('#btnSaveProduct').addEventListener('click', async () => {
   const negocioId = getNegocioActivoId();
-  if (!negocioId) return alert('No hay sesión de negocio activa.');
+  if (!negocioId) return toast('No hay sesión de negocio activa.', 'danger');
   if (editingProduct && editingProduct.negocio_id && String(editingProduct.negocio_id) !== negocioId) {
-    return alert('El producto no pertenece al negocio activo.');
+    return toast('El producto no pertenece al negocio activo.', 'danger');
   }
   const id = $('#pId').value, nombre = $('#pNombre').value.trim(), desc = $('#pDesc').value.trim();
+  const presentacion = String($('#pPresentacion')?.value || '').trim() || null;
+  const etiqueta_destacada = String($('#pEtiquetaDestacada')?.value || '').trim() || null;
+  const activo = $('#pActivoSwitch') ? $('#pActivoSwitch').checked : true;
+  const rawPrecioAnt = String($('#pPrecioAnterior')?.value || '').trim();
+  const parsedPrecioAnt = rawPrecioAnt ? parseFloat(rawPrecioAnt) : null;
+  const precio_anterior = (parsedPrecioAnt && !isNaN(parsedPrecioAnt) && parsedPrecioAnt > 0) ? Number(parsedPrecioAnt.toFixed(2)) : null;
+
   const catInputExtra = String($('#pNuevaCategoriaInput')?.value || '').trim();
   if (catInputExtra) {
     sincronizarCategoriasAdmin(catInputExtra);
@@ -1472,8 +1891,18 @@ $('#btnSaveProduct').addEventListener('click', async () => {
   const precio = parseFloat($('#pPrecio').value), cat = String($('#pCat').value || '').trim();
   const codigo_qr = $('#pCodigoQR') ? ($('#pCodigoQR').value.trim() || null) : null;
   const urlExterna = $('#pImagenUrlExterna') ? $('#pImagenUrlExterna').value.trim() : '';
-  if (!nombre || isNaN(precio) || precio < 0) return alert('Nombre y precio válidos obligatorios');
-  if (!cat) return alert('Selecciona una categoría existente, toca una sugerencia del giro o escribe una nueva categoría.');
+  if (!nombre || isNaN(precio) || precio <= 0) return toast('Ingresa un nombre y un precio mayor a 0.', 'warning');
+  if (!cat) return toast('Selecciona una categoría existente o escribe una nueva.', 'warning');
+  if (!id && !validarCapacidadNuevoProductoAdmin({ mostrarToast: true })) return;
+
+  const caps = obtenerCapacidadesPlanActivo();
+  let stockManual = 0;
+  if (!caps.lotesFefo) {
+    stockManual = parseInt($('#pStock')?.value ?? '0', 10);
+    if (isNaN(stockManual) || stockManual < 0) {
+      return toast('Ingresa un stock válido (entero igual o mayor a 0).', 'warning');
+    }
+  }
 
   const btn = $('#btnSaveProduct'); btn.textContent = 'Guardando...'; btn.disabled = true;
   const oldImageUrl = id && editingProduct ? editingProduct.imagen_url : null;
@@ -1514,15 +1943,21 @@ $('#btnSaveProduct').addEventListener('click', async () => {
     }
     const payload = { 
       nombre, 
-      descripcion: desc, 
-      precio, 
+      descripcion: desc,
+      presentacion,
+      precio,
+      precio_anterior,
+      etiqueta_destacada,
+      activo,
       codigo_qr,
       categoria: cat, 
       imagen_url,
       negocio_id: negocioId 
     };
-    // Productos nuevos inician con stock 0 (el stock se incrementa vía Lotes)
-    if (!id) {
+    if (!caps.lotesFefo) {
+      payload.stock = stockManual;
+    } else if (!id) {
+      // Productos nuevos con Lotes habilitado inician con stock 0 (el stock se incrementa vía Lotes)
       payload.stock = 0;
     }
 
@@ -1533,6 +1968,9 @@ $('#btnSaveProduct').addEventListener('click', async () => {
     if (dbErr) {
       if (dbErr.code === '23505') {
         throw new Error('Ya existe otro producto con ese código QR en tu negocio.');
+      }
+      if (dbErr.code === '42501') {
+        throw new Error(`Tu ${caps.label} alcanzó el límite permitido o no autoriza esta operación.`);
       }
       throw dbErr;
     }
@@ -1574,7 +2012,7 @@ $('#btnSaveProduct').addEventListener('click', async () => {
         if (Number(productoParaCarrito.stock ?? 0) > 0) {
           agregarProductoAlCarritoPOS(productoParaCarrito, true);
         } else {
-          toast(`"${esc(productoParaCarrito.nombre)}" guardado con stock 0. Ingresa un lote desde Productos → Lotes / Ingreso para venderlo.`, 'warning');
+          toast(`"${productoParaCarrito.nombre}" guardado con stock 0. Ingresa un lote desde Productos → Lotes / Ingreso para venderlo.`, 'warning');
         }
       }
       if ($('#posManualInput')) $('#posManualInput').value = '';
@@ -1586,8 +2024,8 @@ $('#btnSaveProduct').addEventListener('click', async () => {
         await supabaseClient.storage.from('productos').remove([newUploadedPath]);
       } catch (_) {}
     }
-    alert("Error al guardar: " + error.message);
-  } finally { btn.textContent = 'Guardar'; btn.disabled = false; }
+    toast("Error al guardar: " + error.message, 'danger');
+  } finally { btn.textContent = 'Guardar producto'; btn.disabled = false; }
 });
 
 // =============================================================================
@@ -1595,7 +2033,20 @@ $('#btnSaveProduct').addEventListener('click', async () => {
 // =============================================================================
 async function renderCaja() {
   const orders = filterByPeriod(allOrders, currentCajaPeriod);
-  const validOrders = orders.filter(o => o.estado !== 'cancelado');
+  const pendientesOrders = orders.filter(o => o.estado === 'pendiente');
+  const validOrders = orders.filter(o => o.estado !== 'cancelado' && o.estado !== 'pendiente');
+
+  const pendientesAviso = $('#cajaPendientesAviso');
+  if (pendientesAviso) {
+    if (pendientesOrders.length > 0) {
+      const montoPend = pendientesOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+      pendientesAviso.textContent = `⏳ ${pendientesOrders.length} pedido(s) pendiente(s) por verificar (${fmt(montoPend)}) no sumados aún al cierre.`;
+      pendientesAviso.classList.remove('d-none');
+    } else {
+      pendientesAviso.textContent = '';
+      pendientesAviso.classList.add('d-none');
+    }
+  }
 
   let totalEfectivo = 0, countEfectivo = 0;
   let totalYape = 0, countYape = 0;
@@ -1624,6 +2075,9 @@ async function renderCaja() {
   const elDigital = document.getElementById('cajaTotalDigital');
   if (elDigital) elDigital.textContent = fmt(totalYape + totalBanco);
 
+  const tabCajaEl = $('#tabCaja');
+  if (tabCajaEl && tabCajaEl.classList.contains('d-none')) return;
+
   if (!validOrders.length) {
     $('#cajaTableBody').innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No hay movimientos en este período.</td></tr>';
     return;
@@ -1631,8 +2085,9 @@ async function renderCaja() {
 
   const sorted = [...validOrders].sort((a,b) => new Date(b.fecha) - new Date(a.fecha));
   const negocioIdRender = getNegocioActivoId();
-  const signedUrls = await Promise.all(sorted.map(o => obtenerUrlFirmada(o.comprobante_url)));
-  if (getNegocioActivoId() !== negocioIdRender) return;
+  const seq = ++cajaRenderSeq;
+  const signedUrls = await obtenerUrlsFirmadasLote(sorted.map(o => o.comprobante_url), negocioIdRender);
+  if (seq !== cajaRenderSeq || getNegocioActivoId() !== negocioIdRender) return;
 
   $('#cajaTableBody').innerHTML = sorted.map((o, idx) => {
     const hora = new Date(o.fecha).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
@@ -1667,7 +2122,7 @@ $$('#cajaPeriodFilter button').forEach(btn => {
 function imprimirCierreCaja() {
   if (!getNegocioActivoId()) return toast('No hay negocio activo', 'danger');
   const orders = filterByPeriod(allOrders, currentCajaPeriod);
-  const validOrders = orders.filter(o => o.estado !== 'cancelado');
+  const validOrders = orders.filter(o => o.estado !== 'cancelado' && o.estado !== 'pendiente');
 
   let totalEfectivo = 0, countEfectivo = 0;
   let totalYape = 0, countYape = 0;
@@ -1771,14 +2226,18 @@ function imprimirCierreCaja() {
           Generado por el Sistema de ${esc(nombreNegocio)}<br>
           ¡Gracias por su trabajo hoy!
         </div>
-
-        <script>
-          window.onload = function() { window.print(); }
-        </script>
       </body>
     </html>
   `);
   ventanaImpresion.document.close();
+  try {
+    ventanaImpresion.focus();
+    setTimeout(() => { try { ventanaImpresion.print(); } catch (_) {} }, 150);
+  } catch (_) {}
+}
+
+if ($('#btnImprimirCaja')) {
+  $('#btnImprimirCaja').addEventListener('click', imprimirCierreCaja);
 }
 
 // =============================================================================
@@ -1852,6 +2311,10 @@ function crearInstanciaEscanerPOS() {
 }
 
 async function iniciarEscanerPOS() {
+  if (!obtenerCapacidadesPlanActivo().posFisico) {
+    toast('POS Físico requiere Plan Pro o Enterprise.', 'warning');
+    return;
+  }
   if (escanerActivo || escanerTransicionando) return;
   if (typeof Html5Qrcode === 'undefined') {
     setEstadoEscanerPOS(
@@ -2133,6 +2596,10 @@ function confirmarRegistroGlobalPOS({ codigo, encontrado, nombre, imagenUrl }) {
 }
 
 function abrirModalProductoDesdePOS({ codigo_qr, nombre, imagen_url }) {
+  if (!validarCapacidadNuevoProductoAdmin({ mostrarToast: true })) {
+    reanudarEscanerPOS().catch(() => {});
+    return;
+  }
   clearForm();
   modalProductoDesdePOS = true;
 
@@ -2219,6 +2686,7 @@ async function buscarYAgregarPorCodigoQR(codigoEscaneado) {
     .select('*')
     .eq('codigo_qr', codigoLimpio)
     .eq('negocio_id', negocioId)
+    .eq('activo', true)
     .maybeSingle();
 
   if (getNegocioActivoId() !== negocioId) return;
@@ -2253,6 +2721,7 @@ async function manejarIngresoManualPOS(e) {
       .select('*')
       .eq('codigo_qr', termino)
       .eq('negocio_id', negocioId)
+      .eq('activo', true)
       .maybeSingle();
 
     if (qrErr) throw qrErr;
@@ -2267,6 +2736,7 @@ async function manejarIngresoManualPOS(e) {
         .from('productos')
         .select('*')
         .eq('negocio_id', negocioId)
+        .eq('activo', true)
         .ilike('nombre', `%${patron}%`)
         .order('nombre')
         .limit(10);
@@ -2282,7 +2752,7 @@ async function manejarIngresoManualPOS(e) {
         } else if (filtrados.length === 1) {
           productoSeleccionado = filtrados[0];
         } else {
-          toast(`Varios productos coinciden con "${esc(termino)}". Selecciona uno exacto o usa su QR.`, 'warning');
+          toast(`Varios productos coinciden con "${termino}". Selecciona uno exacto o usa su QR.`, 'warning');
           return;
         }
       }
@@ -2315,7 +2785,7 @@ function agregarProductoAlCarritoPOS(producto, conBeep = true) {
   const cantidadEnCarrito = existente ? existente.cantidad : 0;
 
   if ((cantidadEnCarrito + 1) > stockDisponible) {
-    toast(`Stock insuficiente para "${esc(producto.nombre)}" (Disponible: ${stockDisponible})`, 'warning');
+    toast(`Stock insuficiente para "${producto.nombre}" (Disponible: ${stockDisponible})`, 'warning');
     return false;
   }
 
@@ -2336,7 +2806,7 @@ function agregarProductoAlCarritoPOS(producto, conBeep = true) {
 
   if (conBeep) reproducirBeepPOS();
   renderPosCart();
-  toast(`+1 ${esc(producto.nombre)}`, 'success');
+  toast(`+1 ${producto.nombre}`, 'success');
   return true;
 }
 
@@ -2355,7 +2825,7 @@ function cambiarCantidadPOS(id, delta) {
 
   const stockDisponible = obtenerStockDisponiblePOS(item);
   if (nuevaCantidad > stockDisponible) {
-    toast(`Stock insuficiente para "${esc(item.nombre)}" (Disponible: ${stockDisponible})`, 'warning');
+    toast(`Stock insuficiente para "${item.nombre}" (Disponible: ${stockDisponible})`, 'warning');
     return;
   }
 
@@ -2418,47 +2888,47 @@ function renderPosCart() {
   });
 }
 
-async function revertirStockPOS(descontados, negocioIdObjetivo = null) {
-  const negocioId = negocioIdObjetivo || getNegocioActivoId();
-  if (!descontados || !descontados.length || !negocioId) return;
-  for (const reg of descontados) {
-    try {
-      const { data: loteRec } = await supabaseClient
-        .from('lotes')
-        .select('id, cantidad_actual')
-        .eq('producto_id', reg.id)
-        .eq('negocio_id', negocioId)
-        .order('fecha_vencimiento', { ascending: true, nullsFirst: false })
-        .order('fecha_ingreso', { ascending: true })
-        .limit(1)
-        .maybeSingle();
-
-      if (loteRec) {
-        await supabaseClient
-          .from('lotes')
-          .update({ cantidad_actual: Number(loteRec.cantidad_actual) + Number(reg.cantidad) })
-          .eq('id', loteRec.id)
-          .eq('negocio_id', negocioId);
-      } else {
-        const { data: prodActual } = await supabaseClient
-          .from('productos')
-          .select('stock')
-          .eq('id', reg.id)
-          .eq('negocio_id', negocioId)
-          .maybeSingle();
-
-        if (prodActual) {
-          await supabaseClient
-            .from('productos')
-            .update({ stock: Number(prodActual.stock) + Number(reg.cantidad) })
-            .eq('id', reg.id)
-            .eq('negocio_id', negocioId);
-        }
-      }
-    } catch (revertErr) {
-      console.error('Error al revertir stock POS:', revertErr);
-    }
+function generarIdempotencyKeyAdmin() {
+  if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+    return window.crypto.randomUUID();
   }
+  const b = new Uint8Array(16);
+  if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+    window.crypto.getRandomValues(b);
+  } else {
+    for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+  }
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+async function ejecutarVentaPresencialAtomica({ negocioId, metodoPago, items, clienteNombre, esExpress = false, idempotencyKey }) {
+  if (!obtenerCapacidadesPlanActivo().posFisico) {
+    throw new Error('POS Físico y Venta Rápida requieren Plan Pro o Enterprise.');
+  }
+  const { data, error } = await supabaseClient.rpc('registrar_venta_pos_atomica', {
+    p_negocio_id: negocioId,
+    p_metodo_pago: metodoPago,
+    p_items: items,
+    p_cliente_nombre: clienteNombre,
+    p_es_express: Boolean(esExpress),
+    p_idempotency_key: idempotencyKey || generarIdempotencyKeyAdmin()
+  });
+
+  if (error) {
+    if (error.code === 'PGRST202' || error.code === '42883') {
+      throw new Error('Falta ejecutar la migración sql/20_pos_atomico_y_lotes_fefo.sql en Supabase.');
+    }
+    throw new Error(error.message || 'No se pudo registrar la venta presencial.');
+  }
+
+  if (!data || !data.id) {
+    throw new Error('No se recibió confirmación del servidor al registrar la venta.');
+  }
+
+  return data;
 }
 
 async function procesarVentaPOS() {
@@ -2471,125 +2941,34 @@ async function procesarVentaPOS() {
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Registrando venta...';
 
-  const descontados = [];
+  const idempotencyKey = generarIdempotencyKeyAdmin();
 
   try {
-    // 1. Verificar stock real actualizado en Supabase antes de cobrar
-    const ids = posCart.map(i => i.id);
-    const { data: productosDb, error: prodErr } = await supabaseClient
-      .from('productos')
-      .select('id, negocio_id, nombre, precio, stock')
-      .in('id', ids)
-      .eq('negocio_id', negocioId);
-
-    if (prodErr) throw prodErr;
-    if (getNegocioActivoId() !== negocioId) return;
-
-    const mapProductos = new Map(
-      (productosDb || [])
-        .filter(p => String(p.negocio_id || '') === negocioId)
-        .map(p => [String(p.id), p])
-    );
-    for (const item of posCart) {
-      const prodDb = mapProductos.get(String(item.id));
-      if (!prodDb) {
-        throw new Error(`El producto "${item.nombre}" ya no existe en el catálogo.`);
-      }
-      const stockReal = Number(prodDb.stock ?? 0);
-      if (item.cantidad > stockReal) {
-        item.stock = stockReal;
-        renderPosCart();
-        throw new Error(`Stock insuficiente para "${prodDb.nombre}". Disponible actual: ${stockReal}`);
-      }
-    }
-
-    // 2. Descontar stock por producto (RPC atómica con respaldo UPDATE filtrado por id + negocio_id)
-    for (const item of posCart) {
-      const prodDb = mapProductos.get(String(item.id));
-      const { error: rpcErr } = await supabaseClient.rpc('descontar_stock_pos', {
-        p_producto_id: item.id,
-        p_negocio_id: negocioId,
-        p_cantidad: item.cantidad
-      });
-
-      if (rpcErr) {
-        const rpcNoDisponible = rpcErr.code === 'PGRST202' || /Could not find the function/i.test(rpcErr.message || '');
-        if (!rpcNoDisponible) {
-          throw new Error(rpcErr.message || `No se pudo descontar stock de "${item.nombre}".`);
-        }
-
-        const nuevoStock = Number(prodDb.stock) - Number(item.cantidad);
-        const { data: updRows, error: updErr } = await supabaseClient
-          .from('productos')
-          .update({ stock: nuevoStock })
-          .eq('id', item.id)
-          .eq('negocio_id', negocioId)
-          .gte('stock', item.cantidad)
-          .select('id, stock');
-
-        if (updErr) throw updErr;
-        if (!updRows || updRows.length === 0) {
-          throw new Error(`Stock insuficiente para "${item.nombre}" al confirmar el cobro.`);
-        }
-      }
-
-      descontados.push({ id: item.id, cantidad: item.cantidad });
-    }
-
-    // 3. Registrar pedido presencial en 'pedidos' y sus detalles en 'pedido_items'
-    const total = posCart.reduce((sum, i) => sum + (Number(i.precio) * Number(i.cantidad)), 0);
     const metodoPago = $('#posMetodoPago') ? $('#posMetodoPago').value : 'Efectivo';
-
-    const pedidoPayload = {
-      negocio_id: negocioId,
-      cliente_nombre: 'Cliente POS',
-      cliente_telefono: 'Presencial',
-      tipo_entrega: 'Presencial',
-      direccion: null,
-      metodo_pago: metodoPago,
-      total: Number(total.toFixed(2)),
-      estado: 'entregado'
-    };
-
-    const { data: pedidoCreado, error: pedidoErr } = await supabaseClient
-      .from('pedidos')
-      .insert(pedidoPayload)
-      .select('id, numero_pedido')
-      .single();
-
-    if (pedidoErr || !pedidoCreado) {
-      throw pedidoErr || new Error('No se pudo registrar el pedido POS.');
-    }
-
     const itemsPayload = posCart.map(i => ({
-      pedido_id: pedidoCreado.id,
       producto_id: String(i.id),
-      producto_nombre: i.nombre,
-      precio_unitario: Number(i.precio),
-      cantidad: Number(i.cantidad),
-      subtotal: Number((Number(i.precio) * Number(i.cantidad)).toFixed(2))
+      cantidad: Number(i.cantidad)
     }));
 
-    const { error: itemsErr } = await supabaseClient
-      .from('pedido_items')
-      .insert(itemsPayload);
+    const resultado = await ejecutarVentaPresencialAtomica({
+      negocioId,
+      metodoPago,
+      items: itemsPayload,
+      clienteNombre: 'Cliente POS',
+      esExpress: false,
+      idempotencyKey
+    });
 
-    if (itemsErr) {
-      console.warn('Advertencia al insertar pedido_items POS:', itemsErr);
-    }
+    if (getNegocioActivoId() !== negocioId) return;
 
-    // 4. Limpiar carrito POS y refrescar productos, pedidos, métricas y alertas de vencimiento
     posCart = [];
     renderPosCart();
-    toast(`Venta POS #${pedidoCreado.numero_pedido || ''} registrada (${fmt(total)}) ✅`, 'success');
+    toast(`Venta POS #${resultado.numero_pedido || ''} registrada (${fmt(resultado.total)}) ✅`, 'success');
     await Promise.all([loadProducts(), loadOrders(), cargarAlertasVencimiento()]);
   } catch (err) {
     console.error('Error procesando venta POS:', err);
-    if (descontados.length > 0) {
-      await revertirStockPOS(descontados, negocioId);
-      await loadProducts();
-    }
-    toast(esc(err?.message || 'Error al registrar la venta POS'), 'danger');
+    toast(err?.message || 'Error al registrar la venta POS', 'danger');
+    await loadProducts().catch(() => {});
   } finally {
     btn.innerHTML = origHtml;
     btn.disabled = posCart.length === 0;
@@ -2685,6 +3064,9 @@ function obtenerEstadoBadgeLote(lote) {
 }
 
 window.abrirModalLotes = async (productoId) => {
+  if (!obtenerCapacidadesPlanActivo().lotesFefo) {
+    return toast('La gestión de Lotes FEFO requiere Plan Pro o Enterprise.', 'warning');
+  }
   const negocioId = getNegocioActivoId();
   if (!negocioId || !supabaseClient) return toast('No hay negocio activo', 'danger');
   const prod = allProducts.find(p => String(p.id) === String(productoId) && String(p.negocio_id || '') === negocioId);
@@ -2761,16 +3143,41 @@ function renderTablaLotes(lotes) {
       <td>${l.fecha_vencimiento ? esc(fmtFechaCorta(l.fecha_vencimiento)) : '<span class="text-muted">No vence</span>'}</td>
       <td>${obtenerEstadoBadgeLote(l)}</td>
       <td class="text-center">
-        <button type="button" class="btn btn-sm btn-outline-danger btn-del-lote" data-lote-id="${esc(l.id)}" data-prod-id="${esc(l.producto_id)}" title="Dar de baja / eliminar lote">
-          <i class="bi bi-trash"></i>
-        </button>
+        <div class="d-inline-flex gap-1">
+          ${Number(l.cantidad_actual) > 0 ? `<button type="button" class="btn btn-sm btn-outline-warning btn-merma-lote" data-lote-id="${esc(l.id)}" data-prod-id="${esc(l.producto_id)}" title="Dar de baja saldo (Merma)"><i class="bi bi-box-arrow-down"></i></button>` : ''}
+          <button type="button" class="btn btn-sm btn-outline-danger btn-del-lote" data-lote-id="${esc(l.id)}" data-prod-id="${esc(l.producto_id)}" title="Eliminar lote">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
       </td>
     </tr>
   `).join('');
 
+  $$('#tablaLotesBody .btn-merma-lote').forEach(btn => {
+    btn.addEventListener('click', () => darBajaMermaLote(btn.dataset.loteId, btn.dataset.prodId));
+  });
   $$('#tablaLotesBody .btn-del-lote').forEach(btn => {
     btn.addEventListener('click', () => eliminarLoteProducto(btn.dataset.loteId, btn.dataset.prodId));
   });
+}
+
+async function darBajaMermaLote(loteId, productoId) {
+  if (!confirm('¿Dar de baja todo el saldo restante de este lote como merma/vencido? Quedará registrado en historial con saldo 0.')) return;
+  const negocioId = getNegocioActivoId();
+  if (!negocioId || !supabaseClient) return;
+
+  const { data, error } = await supabaseClient.rpc('dar_baja_lote_merma', {
+    p_lote_id: loteId,
+    p_negocio_id: negocioId
+  });
+
+  if (error) {
+    console.error('Error registrando merma:', error);
+    return toast('No se pudo dar de baja el lote: ' + (error.message || ''), 'danger');
+  }
+
+  toast(`Merma registrada (${Number(data?.cantidad_baja || 0)} u. dadas de baja) ✅`);
+  await Promise.all([cargarLotesProducto(productoId), loadProducts(), cargarAlertasVencimiento()]);
 }
 
 async function eliminarLoteProducto(loteId, productoId) {
@@ -2788,7 +3195,7 @@ async function eliminarLoteProducto(loteId, productoId) {
 
   if (error) {
     console.error('Error eliminando lote:', error);
-    return toast('No se pudo eliminar el lote: ' + esc(error.message), 'danger');
+    return toast('No se pudo eliminar el lote: ' + (error.message || ''), 'danger');
   }
   if (!delRows || delRows.length === 0) {
     return toast('No se encontró el lote en este negocio.', 'warning');
@@ -2847,7 +3254,7 @@ if ($('#formNuevoLote')) {
       await Promise.all([cargarLotesProducto(productoId), loadProducts(), cargarAlertasVencimiento()]);
     } catch (err) {
       console.error('Error guardando lote:', err);
-      toast('Error al guardar lote: ' + esc(err?.message || 'Desconocido'), 'danger');
+      toast('Error al guardar lote: ' + (err?.message || 'Desconocido'), 'danger');
     } finally {
       if (btn) {
         btn.disabled = false;
@@ -2960,228 +3367,6 @@ function renderAlertasVencimiento(lotesAlerta) {
 
   $$('#alertasVencimientoList .btn-alerta-lote').forEach(btn => {
     btn.addEventListener('click', () => abrirModalLotes(btn.dataset.prodId));
-  });
-}
-
-// =============================================================================
-// GESTIÓN DE UBICACIÓN Y GOOGLE MAPS POR INQUILINO (ZERO-TRUST)
-// =============================================================================
-function analizarEnlaceMapaAdmin(valorBruto) {
-  let raw = String(valorBruto || '').trim();
-  if (!raw) return { ok: true, url: '', modo: 'vacio' };
-
-  const iframeMatch = raw.match(/<iframe[^>]+src\s*=\s*["']([^"']+)["']/i);
-  if (iframeMatch && iframeMatch[1]) {
-    raw = iframeMatch[1].trim();
-  }
-
-  let parsed;
-  try {
-    parsed = new URL(raw);
-  } catch (_) {
-    return { ok: false, url: '', modo: 'invalido' };
-  }
-
-  if (parsed.protocol !== 'https:') {
-    return { ok: false, url: '', modo: 'invalido' };
-  }
-
-  const host = parsed.hostname.toLowerCase();
-  const esHostGoogle = /(^|\.)google\.[a-z.]{2,}$/i.test(host) || host === 'goo.gl' || host === 'maps.app.goo.gl';
-  const esEmbed = esHostGoogle && (
-    /\/maps\/embed/i.test(parsed.pathname) ||
-    parsed.searchParams.get('output') === 'embed'
-  );
-
-  return {
-    ok: true,
-    url: parsed.href,
-    modo: esEmbed ? 'embed' : 'link'
-  };
-}
-
-function renderPreviewUbicacionAdmin() {
-  const previewEl = $('#ubicacionPreview');
-  const badgeEl = $('#ubicacionPreviewBadge');
-  if (!previewEl) return;
-
-  const direccion = String($('#ubicacionDireccion')?.value || '').trim();
-  const analisis = analizarEnlaceMapaAdmin($('#ubicacionMapsUrl')?.value || '');
-
-  if (!analisis.ok) {
-    if (badgeEl) {
-      badgeEl.className = 'badge bg-danger-subtle text-danger';
-      badgeEl.textContent = 'Enlace inválido';
-    }
-    previewEl.innerHTML = `
-      <div class="alert alert-warning mb-0 small">
-        <i class="bi bi-exclamation-triangle-fill me-1"></i>
-        Ingresa una URL segura de Google Maps (<code>https://...</code>) o pega el código <code>&lt;iframe&gt;</code> completo de "Insertar un mapa".
-      </div>
-    `;
-    return;
-  }
-
-  if (analisis.modo === 'embed') {
-    if (badgeEl) {
-      badgeEl.className = 'badge bg-success-subtle text-success';
-      badgeEl.textContent = 'Mapa interactivo (iframe)';
-    }
-    previewEl.innerHTML = `
-      <div class="border rounded-3 p-3 bg-light">
-        ${direccion ? `<p class="mb-2 small fw-semibold"><i class="bi bi-geo-alt-fill text-danger me-1"></i>${esc(direccion)}</p>` : ''}
-        <div class="ratio ratio-16x9 rounded overflow-hidden border bg-white">
-          <iframe src="${esc(analisis.url)}" style="border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-        </div>
-      </div>
-    `;
-    return;
-  }
-
-  if (analisis.modo === 'link') {
-    if (badgeEl) {
-      badgeEl.className = 'badge bg-primary-subtle text-primary';
-      badgeEl.textContent = 'Tarjeta + Botón Google Maps';
-    }
-    previewEl.innerHTML = `
-      <div class="border rounded-3 p-4 bg-light text-center">
-        <i class="bi bi-geo-alt-fill text-danger fs-2 mb-2 d-block"></i>
-        ${direccion
-          ? `<p class="fw-bold mb-2">${esc(direccion)}</p>`
-          : '<p class="text-muted small mb-2">Ubicación disponible en Google Maps</p>'}
-        <a href="${esc(analisis.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-sm rounded-pill px-4">
-          <i class="bi bi-map me-1"></i> Abrir ubicación en Google Maps
-        </a>
-        <div class="form-text small mt-2">Los enlaces cortos o normales se abren en una nueva pestaña para evitar bloqueos de navegador.</div>
-      </div>
-    `;
-    return;
-  }
-
-  if (direccion) {
-    if (badgeEl) {
-      badgeEl.className = 'badge bg-info-subtle text-info-emphasis';
-      badgeEl.textContent = 'Solo dirección física';
-    }
-    previewEl.innerHTML = `
-      <div class="border rounded-3 p-4 bg-light text-center">
-        <i class="bi bi-shop text-primary fs-2 mb-2 d-block"></i>
-        <p class="fw-bold mb-1">${esc(direccion)}</p>
-        <p class="text-muted small mb-0">Si deseas mostrar mapa o botón "Cómo llegar", agrega un enlace de Google Maps.</p>
-      </div>
-    `;
-    return;
-  }
-
-  if (badgeEl) {
-    badgeEl.className = 'badge bg-secondary-subtle text-dark';
-    badgeEl.textContent = 'Atención Online';
-  }
-  previewEl.innerHTML = `
-    <div class="border rounded-3 p-4 bg-light text-center">
-      <i class="bi bi-truck text-success fs-2 mb-2 d-block"></i>
-      <p class="fw-bold mb-1">Atención Online y Delivery</p>
-      <p class="text-muted small mb-0">Coordina tu entrega directamente por WhatsApp</p>
-    </div>
-  `;
-}
-
-function sincronizarFormularioUbicacion() {
-  const dirEl = $('#ubicacionDireccion');
-  const mapEl = $('#ubicacionMapsUrl');
-  if (!dirEl || !mapEl) return;
-
-  const negocio = window.negocioAdminActual || {};
-  dirEl.value = String(negocio.direccion || '').trim();
-  mapEl.value = String(negocio.google_maps_url || '').trim();
-  renderPreviewUbicacionAdmin();
-}
-
-async function guardarUbicacionNegocio(e) {
-  if (e && typeof e.preventDefault === 'function') e.preventDefault();
-  if (!supabaseClient) return;
-
-  let tenantId;
-  try {
-    tenantId = getTenantIdOrThrow();
-  } catch (err) {
-    toast(err.message || 'Sesión de negocio inválida.', 'danger');
-    return;
-  }
-
-  const direccion = String($('#ubicacionDireccion')?.value || '').trim();
-  const analisis = analizarEnlaceMapaAdmin($('#ubicacionMapsUrl')?.value || '');
-  if (!analisis.ok) {
-    toast('⚠️ Ingresa una URL segura de Google Maps (https://...) o el código iframe completo.', 'warning');
-    return;
-  }
-
-  if ($('#ubicacionMapsUrl') && analisis.url !== String($('#ubicacionMapsUrl').value || '').trim()) {
-    $('#ubicacionMapsUrl').value = analisis.url;
-  }
-
-  const btn = $('#btnGuardarUbicacion');
-  const origHtml = btn ? btn.innerHTML : '';
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Guardando...';
-  }
-
-  try {
-    const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
-    if (authError || !user) {
-      throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
-    }
-
-    const payload = {
-      direccion: direccion || null,
-      google_maps_url: analisis.url || null
-    };
-
-    const { data, error } = await supabaseClient
-      .from('negocios')
-      .update(payload)
-      .eq('id', tenantId)
-      .eq('owner_id', user.id)
-      .select('id, direccion, google_maps_url')
-      .single();
-
-    if (error || !data || String(data.id) !== tenantId) {
-      throw new Error(error?.message || 'No se pudo actualizar la ubicación del negocio.');
-    }
-
-    if (window.negocioAdminActual && String(window.negocioAdminActual.id) === tenantId) {
-      window.negocioAdminActual.direccion = data.direccion || null;
-      window.negocioAdminActual.google_maps_url = data.google_maps_url || null;
-    }
-
-    renderPreviewUbicacionAdmin();
-    toast('✅ Ubicación actualizada en tu tienda pública.', 'success');
-  } catch (err) {
-    console.error('Error guardando ubicación:', err);
-    toast(`❌ ${err.message || 'Error al guardar la ubicación'}`, 'danger');
-  } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = origHtml;
-    }
-  }
-}
-
-if ($('#ubicacionDireccion')) {
-  $('#ubicacionDireccion').addEventListener('input', renderPreviewUbicacionAdmin);
-}
-if ($('#ubicacionMapsUrl')) {
-  $('#ubicacionMapsUrl').addEventListener('input', renderPreviewUbicacionAdmin);
-}
-if ($('#formMiUbicacion')) {
-  $('#formMiUbicacion').addEventListener('submit', guardarUbicacionNegocio);
-}
-if ($('#btnLimpiarUbicacion')) {
-  $('#btnLimpiarUbicacion').addEventListener('click', () => {
-    if ($('#ubicacionDireccion')) $('#ubicacionDireccion').value = '';
-    if ($('#ubicacionMapsUrl')) $('#ubicacionMapsUrl').value = '';
-    renderPreviewUbicacionAdmin();
   });
 }
 
@@ -3340,7 +3525,7 @@ function agregarProductoExpress(prodId) {
   const nuevaCant = (existente ? existente.cantidad : 0) + 1;
 
   if (nuevaCant > stockReal) {
-    toast(`⚠️ Stock insuficiente para "${esc(prod.nombre)}" (disponible: ${stockReal}).`, 'warning');
+    toast(`⚠️ Stock insuficiente para "${prod.nombre}" (disponible: ${stockReal}).`, 'warning');
     return;
   }
 
@@ -3573,7 +3758,6 @@ function renderCarritoExpress() {
             step="0.10"
             min="0"
             inputmode="decimal"
-            onfocus="this.select()"
             class="form-control form-control-sm text-end fw-semibold input-express-precio"
             data-id="${esc(item.id)}"
             value="${Number(item.precioUnitario).toFixed(2)}"
@@ -3586,7 +3770,6 @@ function renderCarritoExpress() {
             step="0.10"
             min="0"
             inputmode="decimal"
-            onfocus="this.select()"
             class="form-control form-control-sm text-end fw-bold text-success input-express-subtotal"
             data-id="${esc(item.id)}"
             value="${Number(item.subtotal).toFixed(2)}"
@@ -3650,140 +3833,36 @@ async function procesarVentaExpress(metodoPago) {
     btnActivo.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Registrando...';
   }
 
-  const descontados = [];
-  let pedidoCreadoId = null;
+  const idempotencyKey = generarIdempotencyKeyAdmin();
 
   try {
-    // 0. Verificar stock real actualizado antes de emitir el pedido
-    const ids = carritoExpress.map(i => i.id);
-    const { data: productosDb, error: prodErr } = await supabaseClient
-      .from('productos')
-      .select('id, negocio_id, nombre, precio, stock')
-      .in('id', ids)
-      .eq('negocio_id', tenantId);
-
-    if (prodErr) throw prodErr;
-    if (getNegocioActivoId() !== tenantId) return;
-
-    const mapProductos = new Map(
-      (productosDb || [])
-        .filter(p => String(p.negocio_id || '') === tenantId)
-        .map(p => [String(p.id), p])
-    );
-
-    for (const item of carritoExpress) {
-      const prodDb = mapProductos.get(String(item.id));
-      if (!prodDb) {
-        throw new Error(`El producto "${item.nombre}" ya no existe en el catálogo.`);
-      }
-      const stockReal = Number(prodDb.stock ?? 0);
-      if (item.cantidad > stockReal) {
-        throw new Error(`Stock insuficiente para "${prodDb.nombre}" (disponible: ${stockReal}).`);
-      }
-    }
-
-    // 1. Registrar el pedido en 'pedidos' con cuadre contable exacto
-    const totalFinal = Number((calcularTotalExpressCents() / 100).toFixed(2));
     const metodoNormalizado = metodoPago === 'Yape' ? 'Yape' : 'Efectivo';
+    const itemsPayload = carritoExpress.map(i => ({
+      producto_id: String(i.id),
+      cantidad: Number(i.cantidad),
+      subtotal: Number(Number(i.subtotal || 0).toFixed(2))
+    }));
 
-    const pedidoPayload = {
-      negocio_id: tenantId,
-      cliente_nombre: 'Venta Express',
-      cliente_telefono: 'Presencial',
-      tipo_entrega: 'Presencial',
-      direccion: null,
-      metodo_pago: metodoNormalizado,
-      total: totalFinal,
-      estado: 'entregado'
-    };
-
-    const { data: pedidoCreado, error: pedidoErr } = await supabaseClient
-      .from('pedidos')
-      .insert(pedidoPayload)
-      .select('id, numero_pedido')
-      .single();
-
-    if (pedidoErr || !pedidoCreado) {
-      throw pedidoErr || new Error('No se pudo registrar la Venta Express.');
-    }
-    pedidoCreadoId = pedidoCreado.id;
-
-    // 2. Registrar los ítems con los precios unitarios efectivos y subtotales exactos
-    const itemsPayload = carritoExpress.map(i => {
-      const subtotalItem = Number(Number(i.subtotal || 0).toFixed(2));
-      const precioEfectivo = i.cantidad > 0 ? Number((subtotalItem / i.cantidad).toFixed(2)) : 0;
-      return {
-        pedido_id: pedidoCreado.id,
-        producto_id: String(i.id),
-        producto_nombre: i.nombre,
-        precio_unitario: precioEfectivo,
-        cantidad: Number(i.cantidad),
-        subtotal: subtotalItem
-      };
+    const resultado = await ejecutarVentaPresencialAtomica({
+      negocioId: tenantId,
+      metodoPago: metodoNormalizado,
+      items: itemsPayload,
+      clienteNombre: 'Venta Express',
+      esExpress: true,
+      idempotencyKey
     });
 
-    const { error: itemsErr } = await supabaseClient
-      .from('pedido_items')
-      .insert(itemsPayload);
+    if (getNegocioActivoId() !== tenantId) return;
 
-    if (itemsErr) {
-      throw itemsErr;
-    }
-
-    // 3. Descontar stock por producto usando la RPC FEFO descontar_stock_pos
-    for (const item of carritoExpress) {
-      const prodDb = mapProductos.get(String(item.id));
-      const { error: rpcErr } = await supabaseClient.rpc('descontar_stock_pos', {
-        p_producto_id: item.id,
-        p_negocio_id: tenantId,
-        p_cantidad: item.cantidad
-      });
-
-      if (rpcErr) {
-        const rpcNoDisponible = rpcErr.code === 'PGRST202' || /Could not find the function/i.test(rpcErr.message || '');
-        if (!rpcNoDisponible) {
-          throw new Error(rpcErr.message || `No se pudo descontar stock de "${item.nombre}".`);
-        }
-
-        const nuevoStock = Number(prodDb.stock) - Number(item.cantidad);
-        const { data: updRows, error: updErr } = await supabaseClient
-          .from('productos')
-          .update({ stock: nuevoStock })
-          .eq('id', item.id)
-          .eq('negocio_id', tenantId)
-          .gte('stock', item.cantidad)
-          .select('id, stock');
-
-        if (updErr) throw updErr;
-        if (!updRows || updRows.length === 0) {
-          throw new Error(`Stock insuficiente para "${item.nombre}" al confirmar el cobro.`);
-        }
-      }
-
-      descontados.push({ id: item.id, cantidad: item.cantidad });
-    }
-
-    // 4. Limpiar carrito Express, recargar grid y métricas del Dashboard
     carritoExpress = [];
     if ($('#buscadorExpress')) $('#buscadorExpress').value = '';
     renderCarritoExpress();
-    toast('¡Venta registrada!', 'success');
+    toast(`¡Venta #${resultado.numero_pedido || ''} registrada (${fmt(resultado.total)})!`, 'success');
     await Promise.all([cargarProductosExpress(), loadProducts(), loadOrders(), cargarAlertasVencimiento()]);
   } catch (err) {
     console.error('Error procesando Venta Express:', err);
-    if (descontados.length > 0) {
-      await revertirStockPOS(descontados, tenantId);
-    }
-    if (pedidoCreadoId) {
-      try {
-        await supabaseClient
-          .from('pedidos')
-          .delete()
-          .eq('id', pedidoCreadoId)
-          .eq('negocio_id', tenantId);
-      } catch (_) {}
-    }
-    toast(esc(err?.message || 'Error al registrar la Venta Express'), 'danger');
+    toast(err?.message || 'Error al registrar la Venta Express', 'danger');
+    await cargarProductosExpress().catch(() => {});
   } finally {
     procesandoVentaExpress = false;
     if (btnEf) btnEf.innerHTML = origEf;
@@ -3805,7 +3884,17 @@ if ($('#btnRecargarExpress')) {
 if ($('#btnVaciarExpress')) {
   $('#btnVaciarExpress').addEventListener('click', vaciarCarritoExpress);
 }
+if ($('#carritoExpressContainer')) {
+  $('#carritoExpressContainer').addEventListener('focusin', (e) => {
+    if (e.target && e.target.matches('.input-express-precio, .input-express-subtotal') && typeof e.target.select === 'function') {
+      e.target.select();
+    }
+  });
+}
 if ($('#totalExpressInput')) {
+  $('#totalExpressInput').addEventListener('focus', (e) => {
+    if (typeof e.target.select === 'function') e.target.select();
+  });
   $('#totalExpressInput').addEventListener('change', (e) => editarTotalGlobalExpress(e.target.value));
   $('#totalExpressInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 }
@@ -3814,1508 +3903,6 @@ if ($('#btnCobrarExpressEfectivo')) {
 }
 if ($('#btnCobrarExpressYape')) {
   $('#btnCobrarExpressYape').addEventListener('click', () => procesarVentaExpress('Yape'));
-}
-
-// =============================================================================
-// MÓDULO ADICIONAL: MÉTODOS DE PAGO POR NEGOCIO (negocios_pagos)
-// =============================================================================
-const PAGOS_INPUT_IDS = [
-  '#pagoTitularNombre',
-  '#pagoYapeNumero',
-  '#pagoYapeQrUrl',
-  '#pagoPlinNumero',
-  '#pagoBcpCuenta',
-  '#pagoBcpCci',
-  '#pagoBbvaCuenta',
-  '#pagoBbvaCci'
-];
-
-function mostrarAlertaMetodosPago(mensaje, tipo = 'warning') {
-  const el = $('#pagosEstadoAlerta');
-  if (!el) return;
-  if (!mensaje) {
-    el.textContent = '';
-    el.className = 'alert d-none small mb-3';
-    return;
-  }
-  const claseTipo = tipo === 'danger'
-    ? 'alert-danger'
-    : (tipo === 'info' ? 'alert-info' : 'alert-warning');
-  el.textContent = mensaje;
-  el.className = `alert ${claseTipo} small mb-3`;
-}
-
-function aplicarModoSoloLecturaPagos(soloLectura) {
-  PAGOS_INPUT_IDS.forEach(sel => {
-    const inp = $(sel);
-    if (!inp) return;
-    inp.readOnly = !!soloLectura;
-    inp.disabled = !!soloLectura;
-  });
-  const btnGuardar = $('#btnGuardarMetodosPago');
-  const btnLimpiar = $('#btnLimpiarMetodosPago');
-  if (btnGuardar) btnGuardar.disabled = !!soloLectura || pagosSqlFaltanteAdmin;
-  if (btnLimpiar) btnLimpiar.disabled = !!soloLectura || pagosSqlFaltanteAdmin;
-}
-
-function renderQrPreviewPagos() {
-  const url = String($('#pagoYapeQrUrl')?.value || '').trim();
-  const wrap = $('#pagoYapeQrPreviewWrap');
-  const img = $('#pagoYapeQrPreview');
-  const status = $('#pagoYapeQrPreviewStatus');
-  if (!wrap || !img || !status) return;
-
-  if (!url) {
-    img.removeAttribute('src');
-    delete img.dataset.previewUrl;
-    wrap.classList.add('d-none');
-    status.textContent = 'Sin URL de QR ingresada.';
-    return;
-  }
-
-  let urlValida = url.length <= 500 && /^https:\/\/[^\s]+$/i.test(url);
-  if (urlValida) {
-    try {
-      urlValida = new URL(url).protocol === 'https:';
-    } catch (_) {
-      urlValida = false;
-    }
-  }
-
-  if (!urlValida) {
-    img.removeAttribute('src');
-    delete img.dataset.previewUrl;
-    wrap.classList.add('d-none');
-    status.textContent = 'La URL debe empezar con https:// (máx. 500 caracteres sin espacios) para previsualizar el QR.';
-    return;
-  }
-
-  img.dataset.previewUrl = url;
-  img.src = url;
-  wrap.classList.remove('d-none');
-  status.textContent = 'Cargando vista previa del QR...';
-}
-
-function limpiarUiMetodosPagoAdmin() {
-  PAGOS_INPUT_IDS.forEach(sel => {
-    const inp = $(sel);
-    if (inp) inp.value = '';
-  });
-  mostrarAlertaMetodosPago('');
-  const badge = $('#pagosConfigBadge');
-  if (badge) {
-    badge.className = 'badge bg-light text-dark border rounded-pill px-3 py-2';
-    badge.textContent = 'Sin cargar';
-  }
-  aplicarModoSoloLecturaPagos(false);
-  renderQrPreviewPagos();
-}
-
-function hidratarFormularioMetodosPago(row) {
-  const r = row || {};
-  const setVal = (sel, val) => {
-    const el = $(sel);
-    if (el) el.value = String(val || '');
-  };
-  setVal('#pagoTitularNombre', r.pago_titular_nombre);
-  setVal('#pagoYapeNumero', r.pago_yape_numero);
-  setVal('#pagoYapeQrUrl', r.pago_yape_qr_url);
-  setVal('#pagoPlinNumero', r.pago_plin_numero);
-  setVal('#pagoBcpCuenta', r.pago_banco_bcp_cuenta);
-  setVal('#pagoBcpCci', r.pago_banco_bcp_cci);
-  setVal('#pagoBbvaCuenta', r.pago_banco_bbva_cuenta);
-  setVal('#pagoBbvaCci', r.pago_banco_bbva_cci);
-
-  const hayDigital = Boolean(
-    r.pago_yape_numero || r.pago_yape_qr_url || r.pago_plin_numero ||
-    r.pago_banco_bcp_cuenta || r.pago_banco_bcp_cci ||
-    r.pago_banco_bbva_cuenta || r.pago_banco_bbva_cci
-  );
-  const badge = $('#pagosConfigBadge');
-  if (badge) {
-    badge.className = hayDigital
-      ? 'badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2'
-      : 'badge bg-secondary-subtle text-dark rounded-pill px-3 py-2';
-    badge.textContent = hayDigital ? 'Métodos digitales activos' : 'Solo Contra entrega';
-  }
-
-  renderQrPreviewPagos();
-}
-
-function esErrorTablaPagosInexistente(error) {
-  if (!error) return false;
-  const code = String(error.code || '').toUpperCase();
-  if (code === '42P01' || code === 'PGRST205') return true;
-  const texto = `${error.message || ''} ${error.details || ''} ${error.hint || ''}`;
-  return /negocios_pagos.*(does not exist|no existe)|could not find the table/i.test(texto);
-}
-
-function mapearErrorDbPagos(error) {
-  if (esErrorTablaPagosInexistente(error)) {
-    return 'Falta ejecutar la actualización de base de datos (sql/11)';
-  }
-  const code = String(error?.code || '');
-  const raw = `${error?.message || ''} ${error?.details || ''}`.toLowerCase();
-  if (code === '42501' || raw.includes('row-level security') || raw.includes('permission denied')) {
-    return 'Tu cuenta está suspendida o no tienes permisos para editar estos datos.';
-  }
-  if (code === '23514') {
-    const mapaCheck = [
-      ['pagos_yape_fmt', 'El celular de Yape debe tener 9 dígitos y empezar con 9.'],
-      ['pagos_plin_fmt', 'El celular de Plin debe tener 9 dígitos y empezar con 9.'],
-      ['pagos_qr_fmt', 'La URL del QR Yape debe iniciar con https:// y tener máximo 500 caracteres sin espacios.'],
-      ['pagos_bcp_cta_fmt', 'La cuenta BCP debe tener entre 8 y 20 caracteres (solo dígitos y guiones).'],
-      ['pagos_bcp_cci_fmt', 'El CCI BCP debe tener exactamente 20 dígitos.'],
-      ['pagos_bbva_cta_fmt', 'La cuenta BBVA debe tener entre 8 y 20 caracteres (solo dígitos y guiones).'],
-      ['pagos_bbva_cci_fmt', 'El CCI BBVA debe tener exactamente 20 dígitos.'],
-      ['pagos_titular_len', 'El nombre del titular debe tener entre 2 y 100 caracteres.']
-    ];
-    for (const [nombreCheck, msgLegible] of mapaCheck) {
-      if (raw.includes(nombreCheck)) return msgLegible;
-    }
-    return 'Alguno de los datos ingresados no cumple con el formato permitido.';
-  }
-  return 'No se pudieron guardar los métodos de pago. Verifica tu conexión e intenta nuevamente.';
-}
-
-function normalizarCelularPago(raw, etiqueta) {
-  const limpio = String(raw || '')
-    .trim()
-    .replace(/[\s\-()]+/g, '')
-    .replace(/^\+?51(?=\d{9}$)/, '');
-  if (!limpio) return { ok: true, valor: null };
-  if (!/^9\d{8}$/.test(limpio)) {
-    return {
-      ok: false,
-      error: `El celular de ${etiqueta} debe tener 9 dígitos y empezar con 9 (ej. 987654321).`
-    };
-  }
-  return { ok: true, valor: limpio };
-}
-
-function validarCuentaBancariaPago(raw, banco) {
-  const val = String(raw || '').trim();
-  if (!val) return { ok: true, valor: null };
-  if (!/^[0-9-]{8,20}$/.test(val)) {
-    return {
-      ok: false,
-      error: `La cuenta ${banco} debe tener entre 8 y 20 caracteres (solo dígitos y guiones).`
-    };
-  }
-  return { ok: true, valor: val };
-}
-
-function validarCciPago(raw, banco) {
-  const val = String(raw || '').trim();
-  if (!val) return { ok: true, valor: null };
-  if (!/^\d{20}$/.test(val)) {
-    return {
-      ok: false,
-      error: `El CCI ${banco} debe tener exactamente 20 dígitos numéricos (sin guiones ni espacios).`
-    };
-  }
-  return { ok: true, valor: val };
-}
-
-function validarQrHttpsPago(raw) {
-  const val = String(raw || '').trim();
-  if (!val) return { ok: true, valor: null };
-  if (val.length > 500 || !/^https:\/\/[^\s]+$/i.test(val)) {
-    return {
-      ok: false,
-      error: 'La URL del QR Yape debe iniciar con https:// y tener máximo 500 caracteres sin espacios.'
-    };
-  }
-  try {
-    if (new URL(val).protocol !== 'https:') {
-      return { ok: false, error: 'La URL del QR Yape debe usar protocolo https://.' };
-    }
-  } catch (_) {
-    return { ok: false, error: 'La URL del QR Yape no es válida.' };
-  }
-  return { ok: true, valor: val };
-}
-
-async function cargarMetodosPagoAdmin() {
-  if (!supabaseClient) return;
-  let tenantId;
-  try {
-    tenantId = getTenantIdOrThrow();
-  } catch (_) {
-    limpiarUiMetodosPagoAdmin();
-    return;
-  }
-
-  pagosSqlFaltanteAdmin = false;
-  mostrarAlertaMetodosPago('');
-  const suspendido = cuentaSuspendidaAdmin || window.negocioAdminActual?.activo === false;
-
-  try {
-    const { data, error } = await supabaseClient
-      .from('negocios_pagos')
-      .select('*')
-      .eq('negocio_id', tenantId)
-      .maybeSingle();
-
-    if (getNegocioActivoId() !== tenantId) return;
-
-    if (error) {
-      console.error('Error consultando negocios_pagos:', error);
-      if (esErrorTablaPagosInexistente(error)) {
-        pagosSqlFaltanteAdmin = true;
-        mostrarAlertaMetodosPago('Falta ejecutar la actualización de base de datos (sql/11)', 'danger');
-        aplicarModoSoloLecturaPagos(true);
-      } else {
-        mostrarAlertaMetodosPago('No se pudieron cargar tus métodos de pago. Intenta nuevamente.', 'danger');
-      }
-      return;
-    }
-
-    hidratarFormularioMetodosPago(data);
-    aplicarModoSoloLecturaPagos(suspendido);
-    if (suspendido) {
-      mostrarAlertaMetodosPago('Tu negocio está suspendido: los métodos de pago están en modo solo lectura.', 'warning');
-    }
-  } catch (err) {
-    if (getNegocioActivoId() !== tenantId) return;
-    console.error('Excepción cargando métodos de pago:', err);
-    mostrarAlertaMetodosPago('No se pudieron cargar tus métodos de pago. Revisa tu conexión.', 'danger');
-  }
-}
-
-async function guardarMetodosPagoAdmin(e) {
-  if (e && typeof e.preventDefault === 'function') e.preventDefault();
-  if (!supabaseClient || guardandoPagosAdmin) return;
-
-  if (cuentaSuspendidaAdmin || window.negocioAdminActual?.activo === false) {
-    aplicarModoSoloLecturaPagos(true);
-    mostrarAlertaMetodosPago('Tu negocio está suspendido: no puedes modificar métodos de pago.', 'danger');
-    return;
-  }
-
-  if (pagosSqlFaltanteAdmin) {
-    mostrarAlertaMetodosPago('Falta ejecutar la actualización de base de datos (sql/11)', 'danger');
-    return;
-  }
-
-  let tenantId;
-  try {
-    tenantId = getTenantIdOrThrow();
-  } catch (err) {
-    toast(esc(err.message || 'Sesión de negocio inválida.'), 'danger');
-    return;
-  }
-
-  const yape = normalizarCelularPago($('#pagoYapeNumero')?.value, 'Yape');
-  if (!yape.ok) {
-    mostrarAlertaMetodosPago(yape.error, 'warning');
-    $('#pagoYapeNumero')?.focus();
-    return;
-  }
-  const qr = validarQrHttpsPago($('#pagoYapeQrUrl')?.value);
-  if (!qr.ok) {
-    mostrarAlertaMetodosPago(qr.error, 'warning');
-    $('#pagoYapeQrUrl')?.focus();
-    return;
-  }
-  const plin = normalizarCelularPago($('#pagoPlinNumero')?.value, 'Plin');
-  if (!plin.ok) {
-    mostrarAlertaMetodosPago(plin.error, 'warning');
-    $('#pagoPlinNumero')?.focus();
-    return;
-  }
-  const bcpCuenta = validarCuentaBancariaPago($('#pagoBcpCuenta')?.value, 'BCP');
-  if (!bcpCuenta.ok) {
-    mostrarAlertaMetodosPago(bcpCuenta.error, 'warning');
-    $('#pagoBcpCuenta')?.focus();
-    return;
-  }
-  const bcpCci = validarCciPago($('#pagoBcpCci')?.value, 'BCP');
-  if (!bcpCci.ok) {
-    mostrarAlertaMetodosPago(bcpCci.error, 'warning');
-    $('#pagoBcpCci')?.focus();
-    return;
-  }
-  const bbvaCuenta = validarCuentaBancariaPago($('#pagoBbvaCuenta')?.value, 'BBVA');
-  if (!bbvaCuenta.ok) {
-    mostrarAlertaMetodosPago(bbvaCuenta.error, 'warning');
-    $('#pagoBbvaCuenta')?.focus();
-    return;
-  }
-  const bbvaCci = validarCciPago($('#pagoBbvaCci')?.value, 'BBVA');
-  if (!bbvaCci.ok) {
-    mostrarAlertaMetodosPago(bbvaCci.error, 'warning');
-    $('#pagoBbvaCci')?.focus();
-    return;
-  }
-
-  const hayMetodoDigital = Boolean(
-    yape.valor || qr.valor || plin.valor ||
-    bcpCuenta.valor || bcpCci.valor || bbvaCuenta.valor || bbvaCci.valor
-  );
-
-  const titularLimpio = String($('#pagoTitularNombre')?.value || '')
-    .replace(/[\u0000-\u001F\u007F]/g, '')
-    .trim();
-
-  if (hayMetodoDigital && !titularLimpio) {
-    mostrarAlertaMetodosPago('Ingresa el nombre del titular (obligatorio si configuras al menos un método digital).', 'warning');
-    $('#pagoTitularNombre')?.focus();
-    return;
-  }
-
-  if (titularLimpio && (titularLimpio.length < 2 || titularLimpio.length > 100)) {
-    mostrarAlertaMetodosPago('El nombre del titular debe tener entre 2 y 100 caracteres.', 'warning');
-    $('#pagoTitularNombre')?.focus();
-    return;
-  }
-
-  mostrarAlertaMetodosPago('');
-  guardandoPagosAdmin = true;
-  const btn = $('#btnGuardarMetodosPago');
-  const origHtml = btn ? btn.innerHTML : '';
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Guardando...';
-  }
-
-  try {
-    const payload = {
-      negocio_id: tenantId,
-      pago_titular_nombre: titularLimpio || null,
-      pago_yape_numero: yape.valor || null,
-      pago_yape_qr_url: qr.valor || null,
-      pago_plin_numero: plin.valor || null,
-      pago_banco_bcp_cuenta: bcpCuenta.valor || null,
-      pago_banco_bcp_cci: bcpCci.valor || null,
-      pago_banco_bbva_cuenta: bbvaCuenta.valor || null,
-      pago_banco_bbva_cci: bbvaCci.valor || null
-    };
-
-    const { data, error } = await supabaseClient
-      .from('negocios_pagos')
-      .upsert(payload, { onConflict: 'negocio_id' })
-      .select()
-      .single();
-
-    if (error) {
-      if (esErrorTablaPagosInexistente(error)) {
-        pagosSqlFaltanteAdmin = true;
-      }
-      console.error('Error guardando negocios_pagos:', error);
-      const msg = mapearErrorDbPagos(error);
-      mostrarAlertaMetodosPago(msg, 'danger');
-      toast(esc(msg), 'danger');
-      return;
-    }
-
-    if (getNegocioActivoId() !== tenantId) return;
-    if (!data || String(data.negocio_id) !== tenantId) {
-      mostrarAlertaMetodosPago('No se pudo confirmar el guardado para este negocio.', 'danger');
-      return;
-    }
-
-    hidratarFormularioMetodosPago(data);
-    toast('✅ Métodos de pago guardados correctamente.', 'success');
-  } catch (err) {
-    console.error('Excepción guardando negocios_pagos:', err);
-    const msg = mapearErrorDbPagos(err);
-    mostrarAlertaMetodosPago(msg, 'danger');
-    toast(esc(msg), 'danger');
-  } finally {
-    guardandoPagosAdmin = false;
-    if (btn) {
-      btn.innerHTML = origHtml;
-      btn.disabled = cuentaSuspendidaAdmin || window.negocioAdminActual?.activo === false || pagosSqlFaltanteAdmin;
-    }
-  }
-}
-
-if ($('#pagoYapeQrUrl')) {
-  $('#pagoYapeQrUrl').addEventListener('input', renderQrPreviewPagos);
-}
-if ($('#pagoYapeQrPreview')) {
-  $('#pagoYapeQrPreview').addEventListener('load', () => {
-    const status = $('#pagoYapeQrPreviewStatus');
-    if (status && $('#pagoYapeQrPreview')?.getAttribute('src')) {
-      status.textContent = 'Vista previa del QR lista.';
-    }
-  });
-  $('#pagoYapeQrPreview').addEventListener('error', () => {
-    const wrap = $('#pagoYapeQrPreviewWrap');
-    const img = $('#pagoYapeQrPreview');
-    const status = $('#pagoYapeQrPreviewStatus');
-    if (img && img.getAttribute('src')) {
-      img.removeAttribute('src');
-      delete img.dataset.previewUrl;
-      if (wrap) wrap.classList.add('d-none');
-      if (status) status.textContent = 'No se pudo cargar la imagen desde esa URL.';
-    }
-  });
-}
-if ($('#formMetodosPago')) {
-  $('#formMetodosPago').addEventListener('submit', guardarMetodosPagoAdmin);
-}
-if ($('#btnLimpiarMetodosPago')) {
-  $('#btnLimpiarMetodosPago').addEventListener('click', () => {
-    if (cuentaSuspendidaAdmin || window.negocioAdminActual?.activo === false || pagosSqlFaltanteAdmin || guardandoPagosAdmin) return;
-    PAGOS_INPUT_IDS.forEach(sel => {
-      const el = $(sel);
-      if (el) el.value = '';
-    });
-    mostrarAlertaMetodosPago('Campos limpiados. Pulsa "Guardar Métodos de Pago" para aplicar el cambio en tu tienda.', 'info');
-    renderQrPreviewPagos();
-  });
-}
-
-// =============================================================================
-// MÓDULO PASO 5: DISEÑO DE MI TIENDA (PORTADA EDITABLE, FOCO, OVERLAY Y COLORES)
-// =============================================================================
-const MAX_PORTADA_WIDTH_PX = 1600;
-
-const FOCOS_LABELS_ADMIN = {
-  'left top': 'Arriba izquierda',
-  'top': 'Arriba centro',
-  'right top': 'Arriba derecha',
-  'left': 'Centro izquierda',
-  'center': 'Centro',
-  'right': 'Centro derecha',
-  'left bottom': 'Abajo izquierda',
-  'bottom': 'Abajo centro',
-  'right bottom': 'Abajo derecha'
-};
-
-const KIT_DISENO_GIROS_ADMIN = {
-  panaderia: {
-    primario: '#1B4D3E',
-    secundario: '#D9822B',
-    titulo: 'Tradición en cada camino',
-    subtitulo: 'Especialistas en pancitos artesanales rellenos recién salidos del horno y sánguches a la leña.',
-    badge: 'HORNO DE BARRO TRADICIONAL',
-    textoBtn: 'Ver Carta Completa',
-    icono: 'bi-shop',
-    fuente: "'Playfair Display', serif",
-    heroImagen: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1920&q=80'
-  },
-  botica: {
-    primario: '#0F766E',
-    secundario: '#0284C7',
-    titulo: 'Salud y Bienestar a tu alcance',
-    subtitulo: 'Medicamentos garantizados, vitaminas y productos de cuidado personal con envío seguro a tu hogar.',
-    badge: 'Atención 24/7 • Delivery Rápido',
-    textoBtn: 'Ver Catálogo',
-    icono: 'bi-capsule',
-    fuente: "'Plus Jakarta Sans', sans-serif",
-    heroImagen: 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=1920&q=80'
-  },
-  restaurante: {
-    primario: '#991B1B',
-    secundario: '#D97706',
-    titulo: 'El mejor sabor de la ciudad',
-    subtitulo: 'Platos preparados al instante con ingredientes frescos, porciones generosas y envío directo a tu mesa.',
-    badge: 'Cocina al Momento • Delivery Express',
-    textoBtn: 'Ver Carta Completa',
-    icono: 'bi-egg-fried',
-    fuente: "'Playfair Display', serif",
-    heroImagen: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1920&q=80'
-  },
-  ferreteria: {
-    primario: '#1E293B',
-    secundario: '#D97706',
-    titulo: 'Todo para tu obra y hogar',
-    subtitulo: 'Herramientas profesionales, materiales eléctricos, pinturas y acabados con despacho directo a tu proyecto.',
-    badge: 'Stock Garantizado • Asesoría Técnica',
-    textoBtn: 'Ver Catálogo',
-    icono: 'bi-tools',
-    fuente: "'Plus Jakarta Sans', sans-serif",
-    heroImagen: 'https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=1920&q=80'
-  },
-  ropa: {
-    primario: '#18181B',
-    secundario: '#D4AF37',
-    titulo: 'Viste tu mejor versión',
-    subtitulo: 'Prendas exclusivas, cortes actuales y accesorios seleccionados para elevar tu estilo cada día.',
-    badge: 'Nueva Colección • Moda & Estilo',
-    textoBtn: 'Ver Colección',
-    icono: 'bi-handbag-fill',
-    fuente: "'Playfair Display', serif",
-    heroImagen: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1920&q=80'
-  },
-  licoreria: {
-    primario: '#3B0764',
-    secundario: '#F59E0B',
-    titulo: 'Brinda en cada ocasión especial',
-    subtitulo: 'Cervezas bien heladas, vinos seleccionados, destilados y combos listos para tu reunión.',
-    badge: 'Delivery Nocturno • Licores Originales',
-    textoBtn: 'Ver Catálogo',
-    icono: 'bi-cup-straw',
-    fuente: "'Playfair Display', serif",
-    heroImagen: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1920&q=80'
-  },
-  libreria: {
-    primario: '#0284C7',
-    secundario: '#F59E0B',
-    titulo: 'Todo para estudiar, trabajar y crear',
-    subtitulo: 'Útiles escolares, papelería premium, artículos de oficina y detalles especiales en un solo lugar.',
-    badge: 'Útiles • Oficina • Creatividad',
-    textoBtn: 'Ver Catálogo',
-    icono: 'bi-book-half',
-    fuente: "'Plus Jakarta Sans', sans-serif",
-    heroImagen: 'https://images.unsplash.com/photo-1456735190827-d1262f71b8a3?auto=format&fit=crop&w=1920&q=80'
-  },
-  minimarket: {
-    primario: '#047857',
-    secundario: '#F97316',
-    titulo: 'Tu compra diaria sin hacer colas',
-    subtitulo: 'Abarrotes, bebidas frías, lácteos, snacks y productos de limpieza directo a tu puerta.',
-    badge: 'Tu Bodega Moderna • Delivery Rápido',
-    textoBtn: 'Ver Catálogo',
-    icono: 'bi-basket2-fill',
-    fuente: "'Plus Jakarta Sans', sans-serif",
-    heroImagen: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1920&q=80'
-  },
-  cafeteria: {
-    primario: '#4A2C2A',
-    secundario: '#D97706',
-    titulo: 'Un respiro delicioso en tu día',
-    subtitulo: 'Cafés recién pasados, jugos naturales, sánguches y postres artesanales preparados al momento.',
-    badge: 'Café de Especialidad • Postres & Jugos',
-    textoBtn: 'Ver Carta',
-    icono: 'bi-cup-hot-fill',
-    fuente: "'Playfair Display', serif",
-    heroImagen: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1920&q=80'
-  },
-  veterinaria: {
-    primario: '#0D9488',
-    secundario: '#F97316',
-    titulo: 'Todo para el bienestar de tu engreído',
-    subtitulo: 'Alimento balanceado, farmacia veterinaria, higiene y accesorios para perros y gatos.',
-    badge: 'Amor y Cuidado para tu Mascota',
-    textoBtn: 'Ver Catálogo',
-    icono: 'bi-heart-pulse-fill',
-    fuente: "'Plus Jakarta Sans', sans-serif",
-    heroImagen: 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1920&q=80'
-  },
-  peluqueria: {
-    primario: '#3F1D38',
-    secundario: '#EC4899',
-    titulo: 'Resalta tu mejor estilo hoy',
-    subtitulo: 'Cortes modernos, barbería profesional, tratamientos capilares y productos de cuidado personal.',
-    badge: 'Estilo • Barbería • Belleza',
-    textoBtn: 'Ver Catálogo',
-    icono: 'bi-scissors',
-    fuente: "'Playfair Display', serif",
-    heroImagen: 'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1920&q=80'
-  },
-  taller: {
-    primario: '#1E293B',
-    secundario: '#EF4444',
-    titulo: 'Potencia y seguridad para tu vehículo',
-    subtitulo: 'Lubricantes certificados, repuestos, baterías y mantenimiento confiable para autos y motos.',
-    badge: 'Servicio Automotriz • Repuestos',
-    textoBtn: 'Ver Catálogo',
-    icono: 'bi-wrench-adjustable-circle-fill',
-    fuente: "'Plus Jakarta Sans', sans-serif",
-    heroImagen: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1920&q=80'
-  },
-  general: {
-    primario: '#4F46E5',
-    secundario: '#F97316',
-    titulo: 'Descubre productos elegidos para ti',
-    subtitulo: 'Explora nuestro catálogo actualizado, arma tu carrito en segundos y confirma tu pedido directo por WhatsApp.',
-    badge: 'Tienda Online • Compra Fácil',
-    textoBtn: 'Ver Catálogo',
-    icono: 'bi-shop',
-    fuente: "'Plus Jakarta Sans', sans-serif",
-    heroImagen: 'https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1920&q=80'
-  }
-};
-
-function obtenerKitDisenoGiroAdmin(tipoNegocio) {
-  const clave = String(tipoNegocio || '').trim().toLowerCase();
-  return Object.prototype.hasOwnProperty.call(KIT_DISENO_GIROS_ADMIN, clave)
-    ? KIT_DISENO_GIROS_ADMIN[clave]
-    : KIT_DISENO_GIROS_ADMIN.general;
-}
-
-function normalizarHexDisenoAdmin(val) {
-  const s = String(val || '').trim();
-  if (/^#[0-9a-f]{6}$/i.test(s)) return s.toUpperCase();
-  if (/^#[0-9a-f]{3}$/i.test(s)) {
-    return `#${s[1]}${s[1]}${s[2]}${s[2]}${s[3]}${s[3]}`.toUpperCase();
-  }
-  return '';
-}
-
-function normalizarFocoDisenoAdmin(val) {
-  const s = String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
-  return Object.prototype.hasOwnProperty.call(FOCOS_LABELS_ADMIN, s) ? s : 'center';
-}
-
-function normalizarOverlayDisenoAdmin(val) {
-  if (val === null || val === undefined || val === '') return 40;
-  const n = Number(val);
-  if (!Number.isFinite(n)) return 40;
-  return Math.min(80, Math.max(0, Math.round(n)));
-}
-
-function esUrlBucketNegociosMediaAdmin(url, negocioId = null) {
-  const raw = String(url || '').trim();
-  if (!raw || raw.length > 500 || !/^https:\/\//i.test(raw) || raw.includes('..')) {
-    return false;
-  }
-  try {
-    const parsed = new URL(raw);
-    if (parsed.protocol !== 'https:') return false;
-    const baseSupa = window.SUPABASE_URL ? new URL(window.SUPABASE_URL) : null;
-    if (!baseSupa || parsed.origin !== baseSupa.origin) return false;
-    const prefix = '/storage/v1/object/public/negocios-media/';
-    if (!parsed.pathname.startsWith(prefix)) return false;
-    const objectPath = decodeURIComponent(parsed.pathname.slice(prefix.length));
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/portada-[0-9]+\.(webp|jpg|jpeg|png)$/i.test(objectPath)) {
-      return false;
-    }
-    if (negocioId) {
-      const folder = objectPath.split('/')[0].toLowerCase();
-      if (folder !== String(negocioId).trim().toLowerCase()) return false;
-    }
-    return true;
-  } catch (_) {
-    return false;
-  }
-}
-
-function extraerRutaBucketNegociosMedia(url, negocioId) {
-  if (!esUrlBucketNegociosMediaAdmin(url, negocioId)) return null;
-  try {
-    const parsed = new URL(String(url).trim());
-    const prefix = '/storage/v1/object/public/negocios-media/';
-    const relPath = decodeURIComponent(parsed.pathname.slice(prefix.length));
-    if (!relPath || relPath.includes('..')) return null;
-    return relPath;
-  } catch (_) {
-    return null;
-  }
-}
-
-function limpiarPortadaProcesadaPendiente() {
-  if (window.ImageCompressor && typeof window.ImageCompressor.revokePreview === 'function') {
-    window.ImageCompressor.revokePreview(portadaProcesadaPendiente);
-  } else if (portadaProcesadaPendiente && portadaProcesadaPendiente.previewUrl) {
-    try { URL.revokeObjectURL(portadaProcesadaPendiente.previewUrl); } catch (_) {}
-  }
-  portadaProcesadaPendiente = null;
-}
-
-function mostrarAlertaDisenoAdmin(mensaje, tipo = 'warning') {
-  const el = $('#disenoEstadoAlerta');
-  if (!el) return;
-  if (!mensaje) {
-    el.textContent = '';
-    el.className = 'alert d-none small mb-3';
-    return;
-  }
-  const clase = tipo === 'danger'
-    ? 'alert-danger'
-    : (tipo === 'success' ? 'alert-success' : (tipo === 'info' ? 'alert-info' : 'alert-warning'));
-  el.textContent = mensaje;
-  el.className = `alert ${clase} small mb-3`;
-}
-
-function formatearPesoArchivo(bytes) {
-  if (window.ImageCompressor && typeof window.ImageCompressor.formatBytes === 'function') {
-    return window.ImageCompressor.formatBytes(bytes);
-  }
-  const b = Number(bytes || 0);
-  if (b < 1024) return `${b} B`;
-  if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
-  return `${(b / (1024 * 1024)).toFixed(2)} MB`;
-}
-
-async function procesarImagenPortadaSegura(file) {
-  if (!window.ImageCompressor || typeof window.ImageCompressor.compressToWebp !== 'function') {
-    throw new Error('No se cargó el módulo de compresión de imágenes.');
-  }
-  return window.ImageCompressor.compressToWebp(file, {
-    maxWidth: MAX_PORTADA_WIDTH_PX,
-    maxHeight: MAX_PORTADA_WIDTH_PX,
-    targetMaxBytes: IMAGEN_TARGET_MAX_BYTES,
-    maxInputBytes: IMAGEN_MAX_INPUT_BYTES
-  });
-}
-
-function hexToRgbDisenoAdmin(hex) {
-  const norm = normalizarHexDisenoAdmin(hex) || '#1B4D3E';
-  return {
-    r: parseInt(norm.slice(1, 3), 16),
-    g: parseInt(norm.slice(3, 5), 16),
-    b: parseInt(norm.slice(5, 7), 16)
-  };
-}
-
-function luminanciaRelativaDisenoAdmin({ r, g, b }) {
-  const toLinear = (c) => {
-    const v = c / 255;
-    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-  };
-  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-}
-
-function ratioContrasteDisenoAdmin(rgbA, rgbB) {
-  const l1 = luminanciaRelativaDisenoAdmin(rgbA);
-  const l2 = luminanciaRelativaDisenoAdmin(rgbB);
-  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-}
-
-function mezclarConOverlayDisenoAdmin(rgbBase, overlayPct) {
-  const alpha = Math.min(0.80, Math.max(0, Number(overlayPct || 0) / 100));
-  const ov = { r: 10, g: 15, b: 13 };
-  return {
-    r: Math.round(rgbBase.r * (1 - alpha) + ov.r * alpha),
-    g: Math.round(rgbBase.g * (1 - alpha) + ov.g * alpha),
-    b: Math.round(rgbBase.b * (1 - alpha) + ov.b * alpha)
-  };
-}
-
-function calcularColoresContrasteDisenoAdmin(colorPrimarioHex, colorSecundarioHex, overlayPct, tieneImagen) {
-  const rgbPrim = hexToRgbDisenoAdmin(colorPrimarioHex);
-  const rgbSec = hexToRgbDisenoAdmin(colorSecundarioHex);
-  const rgbBlanco = { r: 255, g: 255, b: 255 };
-  const rgbOscuro = { r: 17, g: 24, b: 39 };
-
-  const rgbFondoEfectivo = mezclarConOverlayDisenoAdmin(rgbPrim, overlayPct);
-  const contrasteHeroBlanco = ratioContrasteDisenoAdmin(rgbFondoEfectivo, rgbBlanco);
-  const contrasteHeroOscuro = ratioContrasteDisenoAdmin(rgbFondoEfectivo, rgbOscuro);
-
-  const usarTextoOscuroHero = (!tieneImagen && contrasteHeroOscuro > contrasteHeroBlanco) ||
-    (tieneImagen && overlayPct < 20 && contrasteHeroOscuro > contrasteHeroBlanco + 1.5);
-
-  const heroTextColor = usarTextoOscuroHero ? '#111827' : '#FFFFFF';
-  const heroSubTextColor = usarTextoOscuroHero ? 'rgba(17, 24, 39, 0.88)' : 'rgba(255, 255, 255, 0.92)';
-  const heroTextShadow = usarTextoOscuroHero ? '0 1px 10px rgba(255, 255, 255, 0.55)' : '0 2px 14px rgba(0, 0, 0, 0.48)';
-  const ratioHeroEfectivo = usarTextoOscuroHero ? contrasteHeroOscuro : contrasteHeroBlanco;
-
-  const btnContrasteBlanco = ratioContrasteDisenoAdmin(rgbSec, rgbBlanco);
-  const btnContrasteOscuro = ratioContrasteDisenoAdmin(rgbSec, rgbOscuro);
-  const usarTextoOscuroBtn = btnContrasteOscuro > btnContrasteBlanco + 0.6;
-  const btnTextColor = usarTextoOscuroBtn ? '#111827' : '#FFFFFF';
-  const ratioBtnEfectivo = usarTextoOscuroBtn ? btnContrasteOscuro : btnContrasteBlanco;
-
-  const ratioPrimarioVsSecundario = ratioContrasteDisenoAdmin(rgbPrim, rgbSec);
-  const avisos = [];
-
-  if (ratioPrimarioVsSecundario < 1.35) {
-    avisos.push('El color principal y el color secundario son muy parecidos (contraste ' + ratioPrimarioVsSecundario.toFixed(1) + ':1). Elige un color secundario más diferenciable para que los botones destaquen.');
-  }
-  if (tieneImagen && overlayPct < 20) {
-    avisos.push('La oscuridad del filtro está por debajo de 20%. Si tu foto tiene zonas claras, sube el filtro a 30%–50% para garantizar una lectura perfecta.');
-  }
-  if (!tieneImagen && ratioHeroEfectivo < 4.5) {
-    avisos.push('El contraste entre el fondo y el texto de portada es moderado (' + ratioHeroEfectivo.toFixed(1) + ':1). Ajusta el color principal o la oscuridad del filtro.');
-  }
-  if (ratioBtnEfectivo < 3.0) {
-    avisos.push('El color secundario tiene contraste bajo para el botón de acción (' + ratioBtnEfectivo.toFixed(1) + ':1).');
-  }
-
-  return {
-    heroTextColor,
-    heroSubTextColor,
-    heroTextShadow,
-    btnTextColor,
-    usarTextoOscuroHero,
-    avisos
-  };
-}
-
-function seleccionarFocoDisenoUI(focoRaw) {
-  const foco = normalizarFocoDisenoAdmin(focoRaw);
-  const hiddenInput = $('#disenoHeroFoco');
-  if (hiddenInput) hiddenInput.value = foco;
-  const labelEl = $('#disenoFocoLabel');
-  if (labelEl) labelEl.textContent = FOCOS_LABELS_ADMIN[foco] || 'Centro';
-  $$('#disenoFocoGrid .diseno-foco-btn').forEach(btn => {
-    const activo = btn.dataset.foco === foco;
-    btn.classList.toggle('active', activo);
-    btn.setAttribute('aria-checked', activo ? 'true' : 'false');
-  });
-}
-
-function actualizarContadoresTextoDiseno() {
-  const tit = String($('#disenoHeroTitulo')?.value || '');
-  const sub = String($('#disenoHeroSubtitulo')?.value || '');
-  if ($('#disenoHeroTituloCount')) $('#disenoHeroTituloCount').textContent = `${tit.length} / 140`;
-  if ($('#disenoHeroSubtituloCount')) $('#disenoHeroSubtituloCount').textContent = `${sub.length} / 160`;
-}
-
-function obtenerEstadoActualFormularioDiseno() {
-  const negocio = window.negocioAdminActual || {};
-  const kit = obtenerKitDisenoGiroAdmin(negocio.tipo_negocio);
-
-  const foco = normalizarFocoDisenoAdmin($('#disenoHeroFoco')?.value);
-  const overlay = normalizarOverlayDisenoAdmin($('#disenoHeroOverlay')?.value);
-  const tituloCustom = String($('#disenoHeroTitulo')?.value || '').trim();
-  const subtituloCustom = String($('#disenoHeroSubtitulo')?.value || '').trim();
-  const hexPrim = normalizarHexDisenoAdmin($('#disenoColorPrimarioHex')?.value) || kit.primario;
-  const hexSec = normalizarHexDisenoAdmin($('#disenoColorSecundarioHex')?.value) || kit.secundario;
-
-  // Resolver fuente de imagen según prioridad 5.1:
-  // 1) Nueva imagen procesada en memoria o hero_imagen_url guardada del dueño (si no fue marcada para quitar)
-  // 2) heroImagen del kit del giro
-  // 3) Fondo de color sólido del kit
-  let urlPortadaActiva = '';
-  let fuentePortada = 'color-kit';
-
-  const urlGuardadaValida = (!portadaMarcadaParaQuitar && esUrlBucketNegociosMediaAdmin(negocio.hero_imagen_url, negocio.id))
-    ? String(negocio.hero_imagen_url).trim()
-    : '';
-
-  if (portadaProcesadaPendiente && portadaProcesadaPendiente.previewUrl) {
-    urlPortadaActiva = portadaProcesadaPendiente.previewUrl;
-    fuentePortada = 'foto-dueno-nueva';
-  } else if (urlGuardadaValida) {
-    urlPortadaActiva = urlGuardadaValida;
-    fuentePortada = 'foto-dueno-guardada';
-  } else if (kit.heroImagen) {
-    urlPortadaActiva = kit.heroImagen;
-    fuentePortada = 'foto-kit';
-  }
-
-  return {
-    kit,
-    foco,
-    overlay,
-    tituloCustom,
-    subtituloCustom,
-    tituloEfectivo: tituloCustom || kit.titulo,
-    subtituloEfectivo: subtituloCustom || kit.subtitulo,
-    colorPrimario: hexPrim,
-    colorSecundario: hexSec,
-    urlPortadaActiva,
-    fuentePortada,
-    tieneFotoPropia: fuentePortada === 'foto-dueno-nueva' || fuentePortada === 'foto-dueno-guardada'
-  };
-}
-
-function renderPreviewDisenoAdmin() {
-  const st = obtenerEstadoActualFormularioDiseno();
-  actualizarContadoresTextoDiseno();
-
-  if ($('#disenoHeroOverlayVal')) {
-    $('#disenoHeroOverlayVal').textContent = `${st.overlay}%`;
-  }
-
-  const btnQuitar = $('#btnQuitarPortadaDiseno');
-  if (btnQuitar) {
-    btnQuitar.classList.toggle('d-none', !st.tieneFotoPropia);
-  }
-
-  const badgeFuente = $('#disenoEstadoFuenteBadge');
-  if (badgeFuente) {
-    if (st.fuentePortada === 'foto-dueno-nueva') {
-      badgeFuente.className = 'badge bg-warning-subtle text-dark border border-warning-subtle rounded-pill px-3 py-2';
-      badgeFuente.textContent = 'Nueva portada lista (sin guardar)';
-    } else if (st.fuentePortada === 'foto-dueno-guardada') {
-      badgeFuente.className = 'badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2';
-      badgeFuente.textContent = 'Portada propia activa';
-    } else if (st.fuentePortada === 'foto-kit') {
-      badgeFuente.className = 'badge bg-light text-dark border rounded-pill px-3 py-2';
-      badgeFuente.textContent = 'Respaldo visual del giro';
-    } else {
-      badgeFuente.className = 'badge bg-secondary-subtle text-dark rounded-pill px-3 py-2';
-      badgeFuente.textContent = 'Fondo de color del giro';
-    }
-  }
-
-  const tieneImagen = Boolean(st.urlPortadaActiva);
-  const contraste = calcularColoresContrasteDisenoAdmin(
-    st.colorPrimario,
-    st.colorSecundario,
-    st.overlay,
-    tieneImagen
-  );
-
-  const avisoEl = $('#disenoContrasteAviso');
-  if (avisoEl) {
-    if (contraste.avisos.length > 0) {
-      avisoEl.textContent = '⚠️ ' + contraste.avisos.join(' ');
-      avisoEl.classList.remove('d-none');
-    } else {
-      avisoEl.textContent = '';
-      avisoEl.classList.add('d-none');
-    }
-  }
-
-  const tagContraste = $('#disenoPreviewContrasteTag');
-  if (tagContraste) {
-    tagContraste.textContent = contraste.usarTextoOscuroHero
-      ? 'Contraste auto: Texto oscuro (#111827)'
-      : 'Contraste auto: Texto claro (#FFFFFF)';
-  }
-
-  const aplicarEnCajaPreview = (prefix) => {
-    const box = $(`#${prefix}Box`);
-    const img = $(`#${prefix}Img`);
-    const ov = $(`#${prefix}Overlay`);
-    const badge = $(`#${prefix}Badge`);
-    const tit = $(`#${prefix}Titulo`);
-    const sub = $(`#${prefix}Subtitulo`);
-    const btn = $(`#${prefix}Btn`);
-
-    if (box) {
-      box.style.backgroundColor = st.colorPrimario;
-      box.style.color = contraste.heroTextColor;
-    }
-    if (ov) {
-      ov.style.backgroundColor = `rgba(10, 15, 13, ${(st.overlay / 100).toFixed(2)})`;
-    }
-    if (img) {
-      img.style.objectFit = 'cover';
-      img.style.objectPosition = st.foco;
-      if (st.urlPortadaActiva) {
-        img.onerror = () => {
-          if (st.kit.heroImagen && img.src !== st.kit.heroImagen) {
-            img.src = st.kit.heroImagen;
-          } else {
-            img.classList.add('d-none');
-            img.removeAttribute('src');
-          }
-        };
-        if (img.getAttribute('src') !== st.urlPortadaActiva) {
-          img.src = st.urlPortadaActiva;
-        }
-        img.classList.remove('d-none');
-      } else {
-        img.onerror = null;
-        img.classList.add('d-none');
-        img.removeAttribute('src');
-      }
-    }
-    if (badge) {
-      badge.textContent = st.kit.badge;
-      badge.style.borderColor = st.colorSecundario;
-      badge.style.color = contraste.heroTextColor;
-    }
-    if (tit) {
-      tit.textContent = st.tituloEfectivo;
-      tit.style.fontFamily = st.kit.fuente;
-      tit.style.color = contraste.heroTextColor;
-      tit.style.textShadow = contraste.heroTextShadow;
-    }
-    if (sub) {
-      sub.textContent = st.subtituloEfectivo;
-      sub.style.color = contraste.heroSubTextColor;
-      sub.style.textShadow = contraste.heroTextShadow;
-    }
-    if (btn) {
-      btn.textContent = st.kit.textoBtn;
-      btn.style.backgroundColor = st.colorSecundario;
-      btn.style.color = contraste.btnTextColor;
-    }
-  };
-
-  aplicarEnCajaPreview('disenoPreviewDesktop');
-  aplicarEnCajaPreview('disenoPreviewMobile');
-}
-
-function sincronizarFormularioDisenoAdmin() {
-  const negocio = window.negocioAdminActual || {};
-  const kit = obtenerKitDisenoGiroAdmin(negocio.tipo_negocio);
-
-  limpiarPortadaProcesadaPendiente();
-  portadaMarcadaParaQuitar = false;
-  mostrarAlertaDisenoAdmin('');
-
-  if ($('#disenoPortadaInput')) $('#disenoPortadaInput').value = '';
-
-  const tieneFotoPropia = esUrlBucketNegociosMediaAdmin(negocio.hero_imagen_url, negocio.id);
-  const pesoInfoEl = $('#disenoPortadaPesoInfo');
-  if (pesoInfoEl) {
-    pesoInfoEl.textContent = tieneFotoPropia
-      ? 'Portada personalizada activa en Storage'
-      : 'Sin foto propia (usando respaldo del giro)';
-  }
-
-  const focoInicial = normalizarFocoDisenoAdmin(negocio.hero_foco);
-  seleccionarFocoDisenoUI(focoInicial);
-
-  const overlayInicial = normalizarOverlayDisenoAdmin(negocio.hero_overlay);
-  if ($('#disenoHeroOverlay')) $('#disenoHeroOverlay').value = String(overlayInicial);
-
-  if ($('#disenoHeroTitulo')) {
-    $('#disenoHeroTitulo').value = String(negocio.hero_titulo_custom || '');
-    $('#disenoHeroTitulo').placeholder = kit.titulo;
-  }
-  if ($('#disenoHeroSubtitulo')) {
-    $('#disenoHeroSubtitulo').value = String(negocio.hero_subtitulo_custom || '');
-    $('#disenoHeroSubtitulo').placeholder = kit.subtitulo;
-  }
-
-  const primHex = normalizarHexDisenoAdmin(negocio.color_primario) || kit.primario;
-  const secHex = normalizarHexDisenoAdmin(negocio.color_secundario) || kit.secundario;
-
-  if ($('#disenoColorPrimarioPicker')) $('#disenoColorPrimarioPicker').value = primHex;
-  if ($('#disenoColorPrimarioHex')) {
-    $('#disenoColorPrimarioHex').value = primHex;
-    $('#disenoColorPrimarioHex').placeholder = kit.primario;
-  }
-  if ($('#disenoColorSecundarioPicker')) $('#disenoColorSecundarioPicker').value = secHex;
-  if ($('#disenoColorSecundarioHex')) {
-    $('#disenoColorSecundarioHex').value = secHex;
-    $('#disenoColorSecundarioHex').placeholder = kit.secundario;
-  }
-
-  renderPreviewDisenoAdmin();
-}
-
-function limpiarUiDisenoTiendaAdmin() {
-  limpiarPortadaProcesadaPendiente();
-  portadaMarcadaParaQuitar = false;
-  mostrarAlertaDisenoAdmin('');
-  if ($('#disenoPortadaInput')) $('#disenoPortadaInput').value = '';
-  if ($('#disenoPortadaPesoInfo')) $('#disenoPortadaPesoInfo').textContent = 'Sin archivo nuevo seleccionado';
-  if ($('#disenoHeroTitulo')) $('#disenoHeroTitulo').value = '';
-  if ($('#disenoHeroSubtitulo')) $('#disenoHeroSubtitulo').value = '';
-  seleccionarFocoDisenoUI('center');
-  if ($('#disenoHeroOverlay')) $('#disenoHeroOverlay').value = '40';
-}
-
-function restaurarDisenoGiroAdmin() {
-  if (cuentaSuspendidaAdmin || window.negocioAdminActual?.activo === false || guardandoDisenoAdmin) return;
-  const negocio = window.negocioAdminActual || {};
-  const kit = obtenerKitDisenoGiroAdmin(negocio.tipo_negocio);
-
-  limpiarPortadaProcesadaPendiente();
-  portadaMarcadaParaQuitar = true;
-
-  if ($('#disenoPortadaInput')) $('#disenoPortadaInput').value = '';
-  if ($('#disenoPortadaPesoInfo')) {
-    $('#disenoPortadaPesoInfo').textContent = 'Se restaurará el respaldo del giro al guardar';
-  }
-
-  seleccionarFocoDisenoUI('center');
-  if ($('#disenoHeroOverlay')) $('#disenoHeroOverlay').value = '40';
-  if ($('#disenoHeroTitulo')) $('#disenoHeroTitulo').value = '';
-  if ($('#disenoHeroSubtitulo')) $('#disenoHeroSubtitulo').value = '';
-
-  if ($('#disenoColorPrimarioPicker')) $('#disenoColorPrimarioPicker').value = kit.primario;
-  if ($('#disenoColorPrimarioHex')) $('#disenoColorPrimarioHex').value = kit.primario;
-  if ($('#disenoColorSecundarioPicker')) $('#disenoColorSecundarioPicker').value = kit.secundario;
-  if ($('#disenoColorSecundarioHex')) $('#disenoColorSecundarioHex').value = kit.secundario;
-
-  renderPreviewDisenoAdmin();
-  mostrarAlertaDisenoAdmin(
-    'Diseño original del giro cargado en la vista previa. Pulsa "Guardar cambios" para aplicarlo en tu tienda.',
-    'info'
-  );
-}
-
-async function manejarSeleccionPortadaDiseno(e) {
-  const input = e?.target || $('#disenoPortadaInput');
-  const file = input?.files?.[0];
-  if (!file) return;
-
-  if (cuentaSuspendidaAdmin || window.negocioAdminActual?.activo === false || guardandoDisenoAdmin) {
-    input.value = '';
-    return;
-  }
-
-  procesandoImagenDiseno = true;
-  mostrarAlertaDisenoAdmin('');
-  const pesoInfoEl = $('#disenoPortadaPesoInfo');
-  if (pesoInfoEl) {
-    pesoInfoEl.textContent = 'Optimizando y verificando imagen...';
-  }
-
-  try {
-    const procesada = await procesarImagenPortadaSegura(file);
-    limpiarPortadaProcesadaPendiente();
-    portadaProcesadaPendiente = procesada;
-    portadaMarcadaParaQuitar = false;
-
-    if (pesoInfoEl) {
-      pesoInfoEl.textContent = `Peso final: ${formatearPesoArchivo(procesada.originalBytes)} → ${formatearPesoArchivo(procesada.bytes)} (${procesada.ext.toUpperCase()} · ${procesada.width}×${procesada.height} px)`;
-    }
-    mostrarAlertaDisenoAdmin(
-      `Imagen optimizada correctamente (${formatearPesoArchivo(procesada.bytes)}). Pulsa "Guardar cambios" para publicarla.`,
-      'info'
-    );
-    renderPreviewDisenoAdmin();
-  } catch (err) {
-    limpiarPortadaProcesadaPendiente();
-    input.value = '';
-    const msg = err?.message || 'El archivo seleccionado no es válido.';
-    if (pesoInfoEl) {
-      pesoInfoEl.textContent = 'Archivo rechazado';
-    }
-    mostrarAlertaDisenoAdmin(msg, 'danger');
-    toast(esc(msg), 'danger');
-    renderPreviewDisenoAdmin();
-  } finally {
-    procesandoImagenDiseno = false;
-  }
-}
-
-async function guardarDisenoTiendaAdmin(e) {
-  if (e && typeof e.preventDefault === 'function') e.preventDefault();
-  if (!supabaseClient || guardandoDisenoAdmin || procesandoImagenDiseno) return;
-
-  if (cuentaSuspendidaAdmin || window.negocioAdminActual?.activo === false) {
-    mostrarAlertaDisenoAdmin('Tu negocio está suspendido: no puedes modificar el diseño.', 'danger');
-    return;
-  }
-
-  let tenantId;
-  try {
-    tenantId = getTenantIdOrThrow();
-  } catch (err) {
-    toast(esc(err.message || 'Sesión de negocio inválida.'), 'danger');
-    return;
-  }
-
-  const negocio = window.negocioAdminActual || {};
-  const kit = obtenerKitDisenoGiroAdmin(negocio.tipo_negocio);
-
-  const rawPrimHex = String($('#disenoColorPrimarioHex')?.value || '').trim();
-  const rawSecHex = String($('#disenoColorSecundarioHex')?.value || '').trim();
-  const normPrimHex = normalizarHexDisenoAdmin(rawPrimHex);
-  const normSecHex = normalizarHexDisenoAdmin(rawSecHex);
-
-  if (rawPrimHex && !normPrimHex) {
-    mostrarAlertaDisenoAdmin('El color principal debe tener formato hexadecimal válido (ej. #1B4D3E).', 'warning');
-    $('#disenoColorPrimarioHex')?.focus();
-    return;
-  }
-  if (rawSecHex && !normSecHex) {
-    mostrarAlertaDisenoAdmin('El color secundario debe tener formato hexadecimal válido (ej. #D9822B).', 'warning');
-    $('#disenoColorSecundarioHex')?.focus();
-    return;
-  }
-
-  const tituloCustom = String($('#disenoHeroTitulo')?.value || '')
-    .replace(/[\u0000-\u001F\u007F]/g, '')
-    .trim();
-  if (tituloCustom.length > 140) {
-    mostrarAlertaDisenoAdmin('El título de portada no puede superar los 140 caracteres.', 'warning');
-    $('#disenoHeroTitulo')?.focus();
-    return;
-  }
-
-  const subtituloCustom = String($('#disenoHeroSubtitulo')?.value || '')
-    .replace(/[\u0000-\u001F\u007F]/g, '')
-    .trim();
-  if (subtituloCustom.length > 160) {
-    mostrarAlertaDisenoAdmin('El subtítulo de portada no puede superar los 160 caracteres.', 'warning');
-    $('#disenoHeroSubtitulo')?.focus();
-    return;
-  }
-
-  const foco = normalizarFocoDisenoAdmin($('#disenoHeroFoco')?.value);
-  const overlay = normalizarOverlayDisenoAdmin($('#disenoHeroOverlay')?.value);
-
-  const colorPrimarioGuardar = (normPrimHex && normPrimHex.toUpperCase() !== kit.primario.toUpperCase())
-    ? normPrimHex
-    : null;
-  const colorSecundarioGuardar = (normSecHex && normSecHex.toUpperCase() !== kit.secundario.toUpperCase())
-    ? normSecHex
-    : null;
-
-  guardandoDisenoAdmin = true;
-  mostrarAlertaDisenoAdmin('');
-  const btn = $('#btnGuardarDisenoTienda');
-  const btnRestaurar = $('#btnRestaurarDisenoGiro');
-  const origHtml = btn ? btn.innerHTML : '';
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Guardando cambios...';
-  }
-  if (btnRestaurar) btnRestaurar.disabled = true;
-
-  const oldHeroUrl = String(negocio.hero_imagen_url || '').trim();
-  const oldStoragePath = extraerRutaBucketNegociosMedia(oldHeroUrl, tenantId);
-  const oldValidHeroUrl = esUrlBucketNegociosMediaAdmin(oldHeroUrl, tenantId) ? oldHeroUrl : null;
-  let newUploadedPath = null;
-  let finalHeroImagenUrl = portadaMarcadaParaQuitar ? null : oldValidHeroUrl;
-
-  try {
-    const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
-    if (authError || !user) {
-      throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
-    }
-
-    // 1. Si hay nueva imagen procesada en memoria, subirla a negocios-media/<negocio_id>/portada-<timestamp>.<ext>
-    if (portadaProcesadaPendiente && portadaProcesadaPendiente.blob) {
-      const timestamp = Date.now();
-      const rutaObjeto = `${tenantId}/portada-${timestamp}.${portadaProcesadaPendiente.ext}`;
-      const { error: uploadErr } = await supabaseClient
-        .storage
-        .from('negocios-media')
-        .upload(rutaObjeto, portadaProcesadaPendiente.blob, {
-          contentType: portadaProcesadaPendiente.mime,
-          cacheControl: '3600',
-          upsert: false
-        });
-
-      if (uploadErr) {
-        const msgUp = String(uploadErr.message || '');
-        if (/bucket.*not found/i.test(msgUp)) {
-          throw new Error('Falta crear el bucket "negocios-media" ejecutando sql/12_expansion_giros_visuales.sql en el SQL Editor de Supabase.');
-        }
-        throw new Error(`No se pudo subir la portada a Storage: ${msgUp || 'verifica tus permisos.'}`);
-      }
-
-      newUploadedPath = rutaObjeto;
-      const { data: pubData } = supabaseClient
-        .storage
-        .from('negocios-media')
-        .getPublicUrl(rutaObjeto);
-
-      const publicUrl = String(pubData?.publicUrl || '').trim();
-      if (!esUrlBucketNegociosMediaAdmin(publicUrl, tenantId)) {
-        throw new Error('La URL generada para la portada no pertenece al bucket seguro del proyecto.');
-      }
-      finalHeroImagenUrl = publicUrl;
-    }
-
-    // 2. Actualizar columnas de diseño en public.negocios
-    const payloadCompleto = {
-      hero_imagen_url: finalHeroImagenUrl,
-      hero_titulo_custom: tituloCustom || null,
-      hero_subtitulo_custom: subtituloCustom || null,
-      hero_foco: foco,
-      hero_overlay: overlay,
-      color_primario: colorPrimarioGuardar,
-      color_secundario: colorSecundarioGuardar
-    };
-
-    let avisoSql12Pendiente = false;
-    let { data: updatedNegocio, error: updateErr } = await supabaseClient
-      .from('negocios')
-      .update(payloadCompleto)
-      .eq('id', tenantId)
-      .eq('owner_id', user.id)
-      .select('*')
-      .single();
-
-    // Si las 3 columnas nuevas de sql/12 aún no fueron creadas en la BD, guardar las columnas base de sql/08
-    if (updateErr) {
-      const errText = `${updateErr.code || ''} ${updateErr.message || ''} ${updateErr.details || ''}`;
-      if (/hero_subtitulo_custom|hero_foco|hero_overlay|PGRST204|42703/i.test(errText)) {
-        avisoSql12Pendiente = true;
-        const payloadBase = {
-          hero_imagen_url: finalHeroImagenUrl,
-          hero_titulo_custom: tituloCustom || null,
-          color_primario: colorPrimarioGuardar,
-          color_secundario: colorSecundarioGuardar
-        };
-        const retryRes = await supabaseClient
-          .from('negocios')
-          .update(payloadBase)
-          .eq('id', tenantId)
-          .eq('owner_id', user.id)
-          .select('*')
-          .single();
-        updatedNegocio = retryRes.data;
-        updateErr = retryRes.error;
-      }
-    }
-
-    if (updateErr || !updatedNegocio) {
-      throw new Error(updateErr?.message || 'No se pudieron guardar los cambios de diseño en la base de datos.');
-    }
-
-    // 3. Si se reemplazó o eliminó la portada anterior, borrar el archivo previo del bucket para no acumular archivos
-    const debeBorrarAnterior = Boolean(
-      oldStoragePath &&
-      (portadaMarcadaParaQuitar || (newUploadedPath && oldStoragePath !== newUploadedPath))
-    );
-    if (debeBorrarAnterior) {
-      try {
-        await supabaseClient.storage.from('negocios-media').remove([oldStoragePath]);
-      } catch (remErr) {
-        console.warn('No se pudo eliminar la portada anterior de Storage:', remErr);
-      }
-    }
-
-    // 4. Actualizar estado en memoria y refrescar UI
-    window.negocioAdminActual = {
-      ...window.negocioAdminActual,
-      ...updatedNegocio,
-      hero_subtitulo_custom: updatedNegocio.hero_subtitulo_custom ?? (subtituloCustom || null),
-      hero_foco: updatedNegocio.hero_foco ?? foco,
-      hero_overlay: updatedNegocio.hero_overlay ?? overlay
-    };
-
-    sincronizarFormularioDisenoAdmin();
-    renderAdminProducts();
-
-    if (avisoSql12Pendiente) {
-      mostrarAlertaDisenoAdmin(
-        'Se guardaron la portada, el título y los colores. Para persistir subtítulo, punto de enfoque y filtro en la base de datos, ejecuta sql/12_expansion_giros_visuales.sql en Supabase.',
-        'warning'
-      );
-      toast('Diseño base guardado (falta ejecutar sql/12 en Supabase)', 'warning');
-    } else {
-      mostrarAlertaDisenoAdmin('✅ Diseño guardado y publicado en tu tienda.', 'success');
-      toast('✅ Diseño de tu tienda actualizado correctamente.', 'success');
-    }
-  } catch (err) {
-    console.error('Error guardando diseño de la tienda:', err);
-    if (newUploadedPath) {
-      try {
-        await supabaseClient.storage.from('negocios-media').remove([newUploadedPath]);
-      } catch (_) {}
-    }
-    const msg = err?.message || 'No se pudieron guardar los cambios de diseño.';
-    mostrarAlertaDisenoAdmin(`❌ ${msg}`, 'danger');
-    toast(esc(msg), 'danger');
-  } finally {
-    guardandoDisenoAdmin = false;
-    if (btn) {
-      btn.disabled = cuentaSuspendidaAdmin || window.negocioAdminActual?.activo === false;
-      btn.innerHTML = origHtml;
-    }
-    if (btnRestaurar) {
-      btnRestaurar.disabled = cuentaSuspendidaAdmin || window.negocioAdminActual?.activo === false;
-    }
-  }
-}
-
-// Eventos interactivos del módulo "Diseño de mi tienda"
-if ($('#disenoPortadaInput')) {
-  $('#disenoPortadaInput').addEventListener('change', manejarSeleccionPortadaDiseno);
-}
-
-if ($('#btnQuitarPortadaDiseno')) {
-  $('#btnQuitarPortadaDiseno').addEventListener('click', () => {
-    if (cuentaSuspendidaAdmin || window.negocioAdminActual?.activo === false || guardandoDisenoAdmin) return;
-    limpiarPortadaProcesadaPendiente();
-    portadaMarcadaParaQuitar = true;
-    if ($('#disenoPortadaInput')) $('#disenoPortadaInput').value = '';
-    if ($('#disenoPortadaPesoInfo')) {
-      $('#disenoPortadaPesoInfo').textContent = 'Se quitará tu foto propia al guardar (usará respaldo del giro)';
-    }
-    mostrarAlertaDisenoAdmin('Foto propia marcada para quitar. Pulsa "Guardar cambios" para confirmar.', 'info');
-    renderPreviewDisenoAdmin();
-  });
-}
-
-$$('#disenoFocoGrid .diseno-foco-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    if (cuentaSuspendidaAdmin || window.negocioAdminActual?.activo === false || guardandoDisenoAdmin) return;
-    seleccionarFocoDisenoUI(btn.dataset.foco);
-    renderPreviewDisenoAdmin();
-  });
-});
-
-function configurarArrastreFocoEnPreview(boxSelector) {
-  const box = $(boxSelector);
-  if (!box) return;
-  let arrastrando = false;
-
-  const aplicarDesdeEvento = (ev) => {
-    if (cuentaSuspendidaAdmin || window.negocioAdminActual?.activo === false || guardandoDisenoAdmin) return;
-    const rect = box.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const clientX = ev.touches && ev.touches[0] ? ev.touches[0].clientX : ev.clientX;
-    const clientY = ev.touches && ev.touches[0] ? ev.touches[0].clientY : ev.clientY;
-    const relX = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-    const relY = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
-
-    const col = relX < 0.333 ? 'left' : (relX > 0.666 ? 'right' : 'center');
-    const row = relY < 0.333 ? 'top' : (relY > 0.666 ? 'bottom' : 'center');
-
-    let foco = 'center';
-    if (col === 'center' && row === 'center') foco = 'center';
-    else if (col === 'center') foco = row;
-    else if (row === 'center') foco = col;
-    else foco = `${col} ${row}`;
-
-    seleccionarFocoDisenoUI(foco);
-    renderPreviewDisenoAdmin();
-  };
-
-  box.addEventListener('mousedown', (ev) => {
-    arrastrando = true;
-    aplicarDesdeEvento(ev);
-  });
-  window.addEventListener('mousemove', (ev) => {
-    if (arrastrando) aplicarDesdeEvento(ev);
-  });
-  window.addEventListener('mouseup', () => {
-    arrastrando = false;
-  });
-  box.addEventListener('touchstart', (ev) => {
-    arrastrando = true;
-    aplicarDesdeEvento(ev);
-  }, { passive: true });
-  box.addEventListener('touchmove', (ev) => {
-    if (arrastrando) aplicarDesdeEvento(ev);
-  }, { passive: true });
-  box.addEventListener('touchend', () => {
-    arrastrando = false;
-  });
-}
-
-configurarArrastreFocoEnPreview('#disenoPreviewDesktopBox');
-configurarArrastreFocoEnPreview('#disenoPreviewMobileBox');
-
-if ($('#disenoHeroOverlay')) {
-  $('#disenoHeroOverlay').addEventListener('input', renderPreviewDisenoAdmin);
-}
-if ($('#disenoHeroTitulo')) {
-  $('#disenoHeroTitulo').addEventListener('input', renderPreviewDisenoAdmin);
-}
-if ($('#disenoHeroSubtitulo')) {
-  $('#disenoHeroSubtitulo').addEventListener('input', renderPreviewDisenoAdmin);
-}
-
-if ($('#disenoColorPrimarioPicker')) {
-  $('#disenoColorPrimarioPicker').addEventListener('input', (e) => {
-    const hex = normalizarHexDisenoAdmin(e.target.value);
-    if (hex && $('#disenoColorPrimarioHex')) $('#disenoColorPrimarioHex').value = hex;
-    renderPreviewDisenoAdmin();
-  });
-}
-if ($('#disenoColorPrimarioHex')) {
-  $('#disenoColorPrimarioHex').addEventListener('input', (e) => {
-    const hex = normalizarHexDisenoAdmin(e.target.value);
-    if (hex && $('#disenoColorPrimarioPicker')) $('#disenoColorPrimarioPicker').value = hex;
-    renderPreviewDisenoAdmin();
-  });
-}
-
-if ($('#disenoColorSecundarioPicker')) {
-  $('#disenoColorSecundarioPicker').addEventListener('input', (e) => {
-    const hex = normalizarHexDisenoAdmin(e.target.value);
-    if (hex && $('#disenoColorSecundarioHex')) $('#disenoColorSecundarioHex').value = hex;
-    renderPreviewDisenoAdmin();
-  });
-}
-if ($('#disenoColorSecundarioHex')) {
-  $('#disenoColorSecundarioHex').addEventListener('input', (e) => {
-    const hex = normalizarHexDisenoAdmin(e.target.value);
-    if (hex && $('#disenoColorSecundarioPicker')) $('#disenoColorSecundarioPicker').value = hex;
-    renderPreviewDisenoAdmin();
-  });
-}
-
-$$('#disenoPreviewModoGroup button[data-modo]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    $$('#disenoPreviewModoGroup button[data-modo]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    const modo = btn.dataset.modo;
-    const deskWrap = $('#disenoPreviewDesktopWrap');
-    const mobWrap = $('#disenoPreviewMobileWrap');
-    if (deskWrap) deskWrap.classList.toggle('d-none', modo === 'celular');
-    if (mobWrap) mobWrap.classList.toggle('d-none', modo === 'escritorio');
-  });
-});
-
-if ($('#btnRestaurarDisenoGiro')) {
-  $('#btnRestaurarDisenoGiro').addEventListener('click', restaurarDisenoGiroAdmin);
-}
-if ($('#formDisenoTienda')) {
-  $('#formDisenoTienda').addEventListener('submit', guardarDisenoTiendaAdmin);
 }
 
 // Inicialización de la sesión al cargar el archivo

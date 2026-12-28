@@ -1,12 +1,6 @@
 // ARCHIVO: supabase/functions/crear-negocio/index.ts
-// TODO: fijar versión exacta @supabase/supabase-js@2.x.y verificada contra esm.sh antes del despliegue
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-const ALLOWED_ORIGINS = new Set([
-  'https://hinostrozaluis757-netizen.github.io',
-  'http://localhost:5500',
-  'http://127.0.0.1:5500',
-]);
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.120.0';
+import { buildCorsHeaders, jsonResponse } from '../_shared/cors.ts';
 
 const PLANES_PERMITIDOS = new Set(['basico', 'pro', 'enterprise']);
 
@@ -25,29 +19,6 @@ const TIPOS_NEGOCIO_PERMITIDOS = new Set([
   'peluqueria',
   'taller',
 ]);
-
-function buildCorsHeaders(req: Request): Record<string, string> {
-  const origin = req.headers.get('Origin') || '';
-  const headers: Record<string, string> = {
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Vary': 'Origin',
-  };
-  if (ALLOWED_ORIGINS.has(origin)) {
-    headers['Access-Control-Allow-Origin'] = origin;
-  }
-  return headers;
-}
-
-function jsonResponse(req: Request, payload: unknown, status = 200): Response {
-  return new Response(JSON.stringify(payload), {
-    status,
-    headers: {
-      ...buildCorsHeaders(req),
-      'Content-Type': 'application/json',
-    },
-  });
-}
 
 function normalizarSlug(raw: string): string {
   return String(raw || '')
@@ -217,6 +188,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const whatsappDigits = rawWhatsapp.replace(/\D/g, '');
     const whatsappClean = whatsappDigits ? whatsappDigits : null;
     const emailDueno = String(body?.email_dueno ?? '').trim().toLowerCase();
+    const emailContactoRaw = String(body?.email_contacto ?? '').trim();
+    const emailContacto = emailContactoRaw && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailContactoRaw) ? emailContactoRaw : null;
+    const direccion = String(body?.direccion ?? '').trim().slice(0, 240) || null;
     const password = String(body?.password ?? '');
 
     if (!nombreNegocio || nombreNegocio.length > 100) {
@@ -341,6 +315,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
           nombre: nombreNegocio,
           slug,
           whatsapp: whatsappClean,
+          email_contacto: emailContacto,
+          direccion,
           tipo_negocio: rawTipo,
           owner_id: ownerId,
           activo: true,
