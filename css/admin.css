@@ -512,3 +512,41 @@ body {
   overflow: hidden;
   min-height: 2.5em;
 }
+
+.gastos-kpi-egreso {
+  background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);
+  color: #ffffff;
+}
+
+.gastos-kpi-negativo {
+  background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%) !important;
+  color: #ffffff;
+}
+
+.gastos-big-btn {
+  border-radius: 14px;
+  font-size: 1rem;
+}
+
+.mov-caja-item {
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: #ffffff;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mov-caja-item:hover {
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.mov-caja-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.1rem;
+}

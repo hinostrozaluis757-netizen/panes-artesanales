@@ -88,6 +88,9 @@ let allOrders = [], currentPeriod = 'hoy', chartInstance = null;
 let allProducts = [], editingProduct = null;
 let currentAdminCategory = 'Todos';
 let currentCajaPeriod = 'hoy'; // Variable para el filtro de caja
+let currentGastosPeriod = 'hoy';
+let currentGastosTipoFiltro = 'todos';
+let allMovimientosCaja = [];
 
 // Variables de estado del módulo POS y Escáner QR
 let html5QrCode = null;
@@ -287,6 +290,7 @@ function resetearEstadoAdmin() {
 
   allOrders = [];
   allProducts = [];
+  allMovimientosCaja = [];
   editingProduct = null;
   ordersRenderSeq++;
   cajaRenderSeq++;
@@ -298,6 +302,8 @@ function resetearEstadoAdmin() {
   currentAdminCategory = 'Todos';
   currentPeriod = 'hoy';
   currentCajaPeriod = 'hoy';
+  currentGastosPeriod = 'hoy';
+  currentGastosTipoFiltro = 'todos';
   posCart = [];
   posScanCooldowns.clear();
   posLookupEnCurso = false;
@@ -308,11 +314,6 @@ function resetearEstadoAdmin() {
   productosExpressCache = [];
   procesandoVentaExpress = false;
 
-  pagosSqlFaltanteAdmin = false;
-  guardandoPagosAdmin = false;
-  guardandoDisenoAdmin = false;
-  procesandoImagenDiseno = false;
-  portadaMarcadaParaQuitar = false;
   categoriasSesionAdmin.clear();
   productoImagenSeq++;
   procesandoImagenProducto = false;
@@ -320,7 +321,6 @@ function resetearEstadoAdmin() {
   if (typeof limpiarProductoImagenProcesadaPendiente === 'function') {
     limpiarProductoImagenProcesadaPendiente();
   }
-  limpiarPortadaProcesadaPendiente();
 
   if (chartInstance) {
     try { chartInstance.destroy(); } catch (_) {}
@@ -328,7 +328,7 @@ function resetearEstadoAdmin() {
   }
 
   if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
-    ['#productModal', '#acceptOrderModal', '#posGlobalLookupModal', '#modalLotesProducto'].forEach(sel => {
+    ['#productModal', '#acceptOrderModal', '#posGlobalLookupModal', '#modalLotesProducto', '#modalMovimientoCaja'].forEach(sel => {
       const el = $(sel);
       if (!el) return;
       const inst = bootstrap.Modal.getInstance(el);
@@ -400,6 +400,8 @@ function resetearEstadoAdmin() {
 
   $$('#periodFilter button').forEach(b => b.classList.toggle('active', b.dataset.period === 'hoy'));
   $$('#cajaPeriodFilter button').forEach(b => b.classList.toggle('active', b.dataset.period === 'hoy'));
+  $$('#gastosPeriodFilter button').forEach(b => b.classList.toggle('active', b.dataset.period === 'hoy'));
+  $$('#gastosTipoFiltro button').forEach(b => b.classList.toggle('active', b.dataset.tipo === 'todos'));
 
   if ($('#productosSectionTitle')) $('#productosSectionTitle').textContent = 'Gestión de Productos';
   if ($('#adminCategoryFilter')) {
@@ -413,7 +415,7 @@ function resetearEstadoAdmin() {
 
   $$('#adminTabs .nav-link').forEach(b => b.classList.toggle('active', b.dataset.target === 'tabPedidos'));
   if ($('#tabPedidos')) $('#tabPedidos').classList.remove('d-none');
-  ['#tabProductos', '#tabCaja', '#tabPOS', '#tabVentaExpress'].forEach(sel => {
+  ['#tabProductos', '#tabGastos', '#tabCaja', '#tabPOS', '#tabVentaExpress'].forEach(sel => {
     const el = $(sel);
     if (el) el.classList.add('d-none');
   });
@@ -873,9 +875,10 @@ function showDashboard(email) {
   // Suscribir eventos en tiempo real exclusivamente para este negocio_id
   setupRealtimeOrders();
 
-  // Carga asíncrona aislada de pedidos, productos y alertas de vencimiento (si el plan incluye Lotes)
+  // Carga asíncrona aislada de pedidos, productos, movimientos de caja y alertas de vencimiento
   loadOrders(); 
   loadProducts();
+  loadMovimientosCaja();
   if (obtenerCapacidadesPlanActivo().lotesFefo) {
     cargarAlertasVencimiento();
   }
@@ -1024,12 +1027,16 @@ $$('#adminTabs .nav-link').forEach(btn => {
     // Ocultar todas las pestañas
     $('#tabPedidos').classList.add('d-none');
     $('#tabProductos').classList.add('d-none');
+    if ($('#tabGastos')) $('#tabGastos').classList.add('d-none');
     $('#tabCaja').classList.add('d-none');
     if ($('#tabPOS')) $('#tabPOS').classList.add('d-none');
     if ($('#tabVentaExpress')) $('#tabVentaExpress').classList.add('d-none');
     // Mostrar la seleccionada
     const targetEl = $('#' + target);
     if (targetEl) targetEl.classList.remove('d-none');
+    if (target === 'tabGastos') {
+      renderGastosDia();
+    }
     if (target === 'tabCaja') {
       renderCaja();
     }
@@ -1074,6 +1081,7 @@ async function loadOrders() {
   allOrders = (data || []).filter(o => String(o.negocio_id || '') === negocioId);
   renderDashboard();
   renderCaja(); // Actualizar la caja al cargar pedidos
+  renderGastosDia();
 }
 
 function getPeriodRange(p) {
@@ -1295,7 +1303,8 @@ function obtenerColorPlaceholderProductoAdmin() {
   const kitGiro = typeof obtenerKitDisenoGiroAdmin === 'function'
     ? obtenerKitDisenoGiroAdmin(window.negocioAdminActual?.tipo_negocio)
     : { primario: '#1B4D3E' };
-  return normalizarHexDisenoAdmin(window.negocioAdminActual?.color_primario) || kitGiro.primario;
+  const rawHex = String(window.negocioAdminActual?.color_primario || '').trim();
+  return /^#[0-9a-f]{6}$/i.test(rawHex) ? rawHex.toUpperCase() : kitGiro.primario;
 }
 
 /**
@@ -2075,6 +2084,12 @@ async function renderCaja() {
   const elDigital = document.getElementById('cajaTotalDigital');
   if (elDigital) elDigital.textContent = fmt(totalYape + totalBanco);
 
+  const resumenGastosCaja = calcularResumenFinancieroPeriodo(currentCajaPeriod);
+  if ($('#cajaExtraIngresos')) $('#cajaExtraIngresos').textContent = fmt(resumenGastosCaja.ingresosExtraTotal);
+  if ($('#cajaTotalGastos')) $('#cajaTotalGastos').textContent = fmt(resumenGastosCaja.egresosTotal);
+  if ($('#cajaEfectivoNeto')) $('#cajaEfectivoNeto').textContent = fmt(resumenGastosCaja.efectivoNeto);
+  if ($('#cajaSaldoNetoTotal')) $('#cajaSaldoNetoTotal').textContent = fmt(resumenGastosCaja.saldoNeto);
+
   const tabCajaEl = $('#tabCaja');
   if (tabCajaEl && tabCajaEl.classList.contains('d-none')) return;
 
@@ -2207,12 +2222,25 @@ function imprimirCierreCaja() {
         </div>
 
         <div class="total-general">
-          TOTAL GENERAL: S/ ${totalGeneral.toFixed(2)}
+          VENTAS BRUTAS: S/ ${totalGeneral.toFixed(2)}
         </div>
 
         <div class="total-digital">
           TOTAL DIGITAL (Yape + Banco): S/ ${(totalYape + totalBanco).toFixed(2)}
         </div>
+
+        ${(() => {
+          const fin = calcularResumenFinancieroPeriodo(currentCajaPeriod);
+          return `
+            <div class="box" style="margin-top: 10px;">
+              <h4>📒 CONTROL DE GASTOS E INGRESOS EXTRA</h4>
+              <div>Ingresos en pista/extra (+): S/ ${fin.ingresosExtraTotal.toFixed(2)}</div>
+              <div>Gastos del período (−): S/ ${fin.egresosTotal.toFixed(2)}</div>
+              <div>Efectivo neto en mano: S/ ${fin.efectivoNeto.toFixed(2)}</div>
+              <div><strong>QUEDA LIBRE (NETO): S/ ${fin.saldoNeto.toFixed(2)}</strong></div>
+            </div>
+          `;
+        })()}
 
         <table>
           <tr><th>Pedido</th><th>Hora</th><th>Monto</th></tr>
@@ -3903,6 +3931,438 @@ if ($('#btnCobrarExpressEfectivo')) {
 }
 if ($('#btnCobrarExpressYape')) {
   $('#btnCobrarExpressYape').addEventListener('click', () => procesarVentaExpress('Yape'));
+}
+
+// =============================================================================
+// MÓDULO MÓVIL: GASTOS DEL DÍA E INGRESOS EN PISTA (movimientos_caja)
+// =============================================================================
+const CATEGORIAS_GASTO_DIA = [
+  'Insumos / Mercadería',
+  'Bolsas / Envases',
+  'Combustible / Pasajes',
+  'Servicios (Luz/Gas)',
+  'Personal / Ayuda',
+  'Alquiler',
+  'Otros'
+];
+
+const CATEGORIAS_INGRESO_DIA = [
+  'Venta en pista',
+  'Venta directa',
+  'Sencillo / Aporte caja',
+  'Cobro de deuda',
+  'Otros'
+];
+
+function obtenerFechaLimaHoyIso() {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Lima',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(new Date());
+    const y = parts.find(p => p.type === 'year')?.value;
+    const m = parts.find(p => p.type === 'month')?.value;
+    const d = parts.find(p => p.type === 'day')?.value;
+    if (y && m && d) return `${y}-${m}-${d}`;
+  } catch (_) {}
+  const dt = new Date();
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
+function parseFechaIsoLocal(isoDate) {
+  const m = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0, 0);
+}
+
+function filtrarMovimientosPorPeriodo(movs, p) {
+  const hoyIso = obtenerFechaLimaHoyIso();
+  const hoyDate = parseFechaIsoLocal(hoyIso) || new Date();
+  if (p === 'hoy') {
+    return (movs || []).filter(m => String(m.fecha_movimiento || '').slice(0, 10) === hoyIso);
+  }
+  let inicio = new Date(hoyDate);
+  if (p === 'semana') {
+    inicio.setDate(inicio.getDate() - ((inicio.getDay() + 6) % 7));
+  } else if (p === 'mes') {
+    inicio = new Date(hoyDate.getFullYear(), hoyDate.getMonth(), 1, 0, 0, 0, 0);
+  } else {
+    return movs || [];
+  }
+  inicio.setHours(0, 0, 0, 0);
+  const fin = new Date(hoyDate);
+  fin.setHours(23, 59, 59, 999);
+  return (movs || []).filter(m => {
+    const dt = parseFechaIsoLocal(m.fecha_movimiento);
+    return dt && dt >= inicio && dt <= fin;
+  });
+}
+
+function calcularResumenFinancieroPeriodo(p) {
+  const ordersPeriodo = filterByPeriod(allOrders, p).filter(o => o.estado !== 'cancelado' && o.estado !== 'pendiente');
+  let ventasEfectivo = 0;
+  let ventasDigital = 0;
+
+  ordersPeriodo.forEach(o => {
+    const monto = Number(o.total || 0);
+    const met = String(o.metodo_pago || '').toLowerCase();
+    if (met.includes('contra entrega') || met.includes('efectivo')) {
+      ventasEfectivo += monto;
+    } else {
+      ventasDigital += monto;
+    }
+  });
+  const ventasTotal = ventasEfectivo + ventasDigital;
+
+  const movsPeriodo = filtrarMovimientosPorPeriodo(allMovimientosCaja, p);
+  let ingresosExtraEfectivo = 0;
+  let ingresosExtraDigital = 0;
+  let egresosEfectivo = 0;
+  let egresosDigital = 0;
+  let egresosCount = 0;
+
+  movsPeriodo.forEach(m => {
+    const monto = Number(m.monto || 0);
+    const esEfectivo = String(m.metodo_pago || 'Efectivo') === 'Efectivo';
+    if (m.tipo === 'ingreso') {
+      if (esEfectivo) ingresosExtraEfectivo += monto;
+      else ingresosExtraDigital += monto;
+    } else {
+      egresosCount++;
+      if (esEfectivo) egresosEfectivo += monto;
+      else egresosDigital += monto;
+    }
+  });
+
+  const ingresosExtraTotal = ingresosExtraEfectivo + ingresosExtraDigital;
+  const ingresosTotales = ventasTotal + ingresosExtraTotal;
+  const egresosTotal = egresosEfectivo + egresosDigital;
+  const saldoNeto = ingresosTotales - egresosTotal;
+  const efectivoNeto = ventasEfectivo + ingresosExtraEfectivo - egresosEfectivo;
+  const digitalNeto = ventasDigital + ingresosExtraDigital - egresosDigital;
+
+  return {
+    ventasTotal,
+    ingresosExtraTotal,
+    ingresosTotales,
+    egresosTotal,
+    egresosCount,
+    saldoNeto,
+    efectivoNeto,
+    digitalNeto,
+    movsPeriodo
+  };
+}
+
+async function loadMovimientosCaja() {
+  if (cuentaSuspendidaAdmin || window.negocioAdminActual?.activo === false) return;
+  const negocioId = getNegocioActivoId();
+  if (!negocioId || !supabaseClient) return;
+
+  const { data, error } = await supabaseClient
+    .from('movimientos_caja')
+    .select('*')
+    .eq('negocio_id', negocioId)
+    .order('fecha_movimiento', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(500);
+
+  if (getNegocioActivoId() !== negocioId) return;
+  if (error) {
+    console.error('Error cargando movimientos_caja:', error);
+    return;
+  }
+
+  allMovimientosCaja = (data || []).filter(m => String(m.negocio_id || '') === negocioId);
+  renderGastosDia();
+  renderCaja();
+}
+
+function renderGastosDia() {
+  const res = calcularResumenFinancieroPeriodo(currentGastosPeriod);
+
+  if ($('#gastosTotalIngresos')) $('#gastosTotalIngresos').textContent = fmt(res.ingresosTotales);
+  if ($('#gastosIngresosDetalle')) {
+    $('#gastosIngresosDetalle').textContent = `Tienda/POS: ${fmt(res.ventasTotal)} · Pista/Extra: ${fmt(res.ingresosExtraTotal)}`;
+  }
+  if ($('#gastosTotalEgresos')) $('#gastosTotalEgresos').textContent = fmt(res.egresosTotal);
+  if ($('#gastosEgresosCount')) {
+    $('#gastosEgresosCount').textContent = `${res.egresosCount} gasto${res.egresosCount === 1 ? '' : 's'} anotado${res.egresosCount === 1 ? '' : 's'}`;
+  }
+  if ($('#gastosSaldoNeto')) $('#gastosSaldoNeto').textContent = fmt(res.saldoNeto);
+
+  const cardNeto = $('#gastosCardNeto');
+  if (cardNeto) {
+    cardNeto.classList.toggle('kpi-blue', res.saldoNeto >= 0);
+    cardNeto.classList.toggle('gastos-kpi-negativo', res.saldoNeto < 0);
+  }
+  if ($('#gastosNetoSub')) {
+    $('#gastosNetoSub').textContent = res.saldoNeto >= 0
+      ? 'Saldo positivo del período'
+      : 'Los gastos superan los ingresos';
+  }
+  if ($('#gastosEfectivoMano')) $('#gastosEfectivoMano').textContent = fmt(res.efectivoNeto);
+  if ($('#gastosDigitalNeto')) $('#gastosDigitalNeto').textContent = fmt(res.digitalNeto);
+
+  // Actualizar botón de compartir por WhatsApp para el papá
+  const waBtn = $('#btnCompartirResumenWa');
+  if (waBtn) {
+    const nombreNeg = String(window.negocioAdminActual?.nombre || 'Mi Negocio').trim();
+    const labelPer = currentGastosPeriod === 'hoy' ? 'Hoy' : (currentGastosPeriod === 'semana' ? 'Esta Semana' : 'Este Mes');
+    const fechaHoy = new Date().toLocaleDateString('es-PE');
+    const msgWa =
+      `📊 *Resumen ${labelPer} - ${nombreNeg}* (${fechaHoy})\n` +
+      `💵 Entró total: ${fmt(res.ingresosTotales)}\n` +
+      `   • Tienda/POS: ${fmt(res.ventasTotal)}\n` +
+      `   • Venta en pista/extra: ${fmt(res.ingresosExtraTotal)}\n` +
+      `💸 Gastos del día: -${fmt(res.egresosTotal)}\n` +
+      `✅ *Queda libre (Neto): ${fmt(res.saldoNeto)}*\n` +
+      `🪙 Efectivo en mano aprox: ${fmt(res.efectivoNeto)} | 📱 Digital: ${fmt(res.digitalNeto)}`;
+    waBtn.href = `https://wa.me/?text=${encodeURIComponent(msgWa)}`;
+  }
+
+  // Breakdown de gastos por categoría
+  const catBox = $('#gastosCategoriasBreakdown');
+  if (catBox) {
+    const porCat = {};
+    res.movsPeriodo.filter(m => m.tipo === 'egreso').forEach(m => {
+      const cat = String(m.categoria || 'Otros');
+      porCat[cat] = (porCat[cat] || 0) + Number(m.monto || 0);
+    });
+    const ordenadas = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
+    if (!ordenadas.length) {
+      catBox.innerHTML = '<p class="text-muted small mb-0">Sin gastos registrados en este período.</p>';
+    } else {
+      catBox.innerHTML = ordenadas.map(([cat, val]) => {
+        const pct = res.egresosTotal > 0 ? Math.round((val / res.egresosTotal) * 100) : 0;
+        return `
+          <div class="mb-2">
+            <div class="d-flex justify-content-between small mb-1">
+              <span class="fw-semibold text-dark">${esc(cat)}</span>
+              <span class="fw-bold text-danger">${fmt(val)} (${pct}%)</span>
+            </div>
+            <div class="progress" style="height: 7px;">
+              <div class="progress-bar bg-danger" role="progressbar" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  // Lista móvil de movimientos
+  const listEl = $('#listaMovimientosCaja');
+  if (!listEl) return;
+  const filtrados = res.movsPeriodo.filter(m => {
+    if (currentGastosTipoFiltro === 'todos') return true;
+    return m.tipo === currentGastosTipoFiltro;
+  });
+
+  if (!filtrados.length) {
+    listEl.innerHTML = '<div class="text-center text-muted py-4 small">No hay movimientos anotados en este filtro. Toca <strong>Anotar Gasto del Día</strong> o <strong>Venta en Pista</strong> para empezar.</div>';
+    return;
+  }
+
+  listEl.innerHTML = filtrados.map(m => {
+    const esGasto = m.tipo === 'egreso';
+    const iconBg = esGasto ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success';
+    const iconCls = esGasto ? 'bi-arrow-up-right' : 'bi-arrow-down-left';
+    const montoColor = esGasto ? 'text-danger' : 'text-success';
+    const signo = esGasto ? '−' : '+';
+    const fechaCorta = m.fecha_movimiento ? String(m.fecha_movimiento).split('-').reverse().slice(0, 2).join('/') : '';
+    return `
+      <div class="mov-caja-item d-flex align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2 min-w-0">
+          <div class="mov-caja-icon ${iconBg}"><i class="bi ${iconCls}"></i></div>
+          <div class="min-w-0">
+            <div class="fw-bold text-dark text-truncate">${esc(m.descripcion)}</div>
+            <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+              <span class="badge bg-light text-dark border">${esc(m.categoria)}</span>
+              <span class="badge bg-secondary-subtle text-dark">${esc(m.metodo_pago)}</span>
+              <small class="text-muted ms-1">${esc(fechaCorta)}</small>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+          <span class="fw-bold fs-6 ${montoColor}">${signo}${fmt(m.monto)}</span>
+          <button type="button" class="btn btn-sm btn-outline-danger rounded-pill btn-del-mov" data-mov-id="${esc(m.id)}" title="Eliminar registro">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  $$('#listaMovimientosCaja .btn-del-mov').forEach(btn => {
+    btn.addEventListener('click', () => eliminarMovimientoCaja(btn.dataset.movId));
+  });
+}
+
+function sincronizarModalMovimientoTipo(tipo) {
+  const esGasto = tipo !== 'ingreso';
+  if ($('#movTipo')) $('#movTipo').value = esGasto ? 'egreso' : 'ingreso';
+  if ($('#modalMovHeader')) {
+    $('#modalMovHeader').className = `modal-header text-white ${esGasto ? 'bg-danger' : 'bg-success'}`;
+  }
+  if ($('#modalMovTitulo')) {
+    $('#modalMovTitulo').innerHTML = esGasto
+      ? '<i class="bi bi-dash-circle me-2"></i>Anotar Gasto del Día'
+      : '<i class="bi bi-plus-circle me-2"></i>Registrar Venta en Pista / Ingreso';
+  }
+  if ($('#movDescLabel')) {
+    $('#movDescLabel').textContent = esGasto ? '¿En qué se gastó? *' : 'Detalle del ingreso / venta *';
+  }
+  if ($('#movDescripcion')) {
+    $('#movDescripcion').placeholder = esGasto
+      ? 'Ej. Harina, manteca, bolsas, pasajes...'
+      : 'Ej. Venta de la mañana en pista / cliente';
+  }
+
+  const gBtn = $('#movTipoGastoBtn');
+  const iBtn = $('#movTipoIngresoBtn');
+  if (gBtn) gBtn.className = esGasto ? 'btn btn-danger fw-bold active' : 'btn btn-outline-danger fw-bold';
+  if (iBtn) iBtn.className = !esGasto ? 'btn btn-success fw-bold active' : 'btn btn-outline-success fw-bold';
+
+  const saveBtn = $('#btnGuardarMovimiento');
+  if (saveBtn) {
+    saveBtn.className = `btn fw-bold rounded-pill px-4 ${esGasto ? 'btn-danger' : 'btn-success'}`;
+    saveBtn.textContent = esGasto ? 'Guardar Gasto' : 'Guardar Ingreso';
+  }
+
+  const listaCats = esGasto ? CATEGORIAS_GASTO_DIA : CATEGORIAS_INGRESO_DIA;
+  const chipsWrap = $('#movCategoriaChips');
+  if (chipsWrap) {
+    chipsWrap.innerHTML = listaCats.map(c =>
+      `<button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0 px-2" data-cat-chip="${esc(c)}">${esc(c)}</button>`
+    ).join('');
+    chipsWrap.querySelectorAll('[data-cat-chip]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if ($('#movCategoria')) $('#movCategoria').value = btn.getAttribute('data-cat-chip') || '';
+        chipsWrap.querySelectorAll('[data-cat-chip]').forEach(b => {
+          b.classList.toggle('btn-dark', b === btn);
+          b.classList.toggle('text-white', b === btn);
+          b.classList.toggle('btn-outline-secondary', b !== btn);
+        });
+      });
+    });
+  }
+  if ($('#movCategoria')) $('#movCategoria').value = listaCats[0];
+}
+
+function abrirModalMovimientoCaja(tipo = 'egreso') {
+  if ($('#formMovimientoCaja')) $('#formMovimientoCaja').reset();
+  if ($('#movFecha')) $('#movFecha').value = obtenerFechaLimaHoyIso();
+  if ($('#movMetodoPago')) $('#movMetodoPago').value = 'Efectivo';
+  $$('#movMetodoGroup button[data-metodo]').forEach(b => {
+    const activo = b.getAttribute('data-metodo') === 'Efectivo';
+    b.className = activo ? 'btn btn-dark btn-sm fw-bold py-2 active' : 'btn btn-outline-secondary btn-sm fw-bold py-2';
+  });
+  sincronizarModalMovimientoTipo(tipo);
+  const modalEl = $('#modalMovimientoCaja');
+  if (modalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  }
+  setTimeout(() => { if ($('#movMonto')) $('#movMonto').focus(); }, 250);
+}
+
+async function eliminarMovimientoCaja(movId) {
+  if (!confirm('¿Eliminar este movimiento de caja?')) return;
+  const negocioId = getNegocioActivoId();
+  if (!negocioId || !supabaseClient) return;
+  const { error } = await supabaseClient
+    .from('movimientos_caja')
+    .delete()
+    .eq('id', movId)
+    .eq('negocio_id', negocioId);
+  if (error) {
+    toast('No se pudo eliminar: ' + (error.message || ''), 'danger');
+    return;
+  }
+  toast('Movimiento eliminado ✅');
+  await loadMovimientosCaja();
+}
+
+if ($('#btnNuevoGastoDia')) $('#btnNuevoGastoDia').addEventListener('click', () => abrirModalMovimientoCaja('egreso'));
+if ($('#btnNuevoIngresoDia')) $('#btnNuevoIngresoDia').addEventListener('click', () => abrirModalMovimientoCaja('ingreso'));
+if ($('#movTipoGastoBtn')) $('#movTipoGastoBtn').addEventListener('click', () => sincronizarModalMovimientoTipo('egreso'));
+if ($('#movTipoIngresoBtn')) $('#movTipoIngresoBtn').addEventListener('click', () => sincronizarModalMovimientoTipo('ingreso'));
+
+$$('#movMetodoGroup button[data-metodo]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const met = btn.getAttribute('data-metodo') || 'Efectivo';
+    if ($('#movMetodoPago')) $('#movMetodoPago').value = met;
+    $$('#movMetodoGroup button[data-metodo]').forEach(b => {
+      const activo = b === btn;
+      b.className = activo ? 'btn btn-dark btn-sm fw-bold py-2 active' : 'btn btn-outline-secondary btn-sm fw-bold py-2';
+    });
+  });
+});
+
+$$('#gastosPeriodFilter button[data-period]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('#gastosPeriodFilter button[data-period]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentGastosPeriod = btn.dataset.period || 'hoy';
+    renderGastosDia();
+  });
+});
+
+$$('#gastosTipoFiltro button[data-tipo]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('#gastosTipoFiltro button[data-tipo]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentGastosTipoFiltro = btn.dataset.tipo || 'todos';
+    renderGastosDia();
+  });
+});
+
+if ($('#formMovimientoCaja')) {
+  $('#formMovimientoCaja').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const negocioId = getNegocioActivoId();
+    if (!negocioId || !supabaseClient) return toast('No hay negocio activo', 'danger');
+
+    const tipo = $('#movTipo')?.value === 'ingreso' ? 'ingreso' : 'egreso';
+    const monto = Number(parseFloat($('#movMonto')?.value || '0').toFixed(2));
+    const categoria = String($('#movCategoria')?.value || '').trim();
+    const descripcion = String($('#movDescripcion')?.value || '').trim();
+    const metodo_pago = String($('#movMetodoPago')?.value || 'Efectivo').trim();
+    const fecha_movimiento = String($('#movFecha')?.value || '').trim() || obtenerFechaLimaHoyIso();
+
+    if (!Number.isFinite(monto) || monto <= 0) return toast('Ingresa un monto mayor a S/ 0.00', 'warning');
+    if (categoria.length < 2) return toast('Selecciona o escribe una categoría', 'warning');
+    if (!descripcion) return toast('Escribe una descripción corta', 'warning');
+
+    const btn = $('#btnGuardarMovimiento');
+    const origTxt = btn ? btn.textContent : 'Guardar';
+    if (btn) { btn.disabled = true; btn.textContent = 'Guardando...'; }
+
+    try {
+      const { error } = await supabaseClient.from('movimientos_caja').insert({
+        negocio_id: negocioId,
+        tipo,
+        categoria,
+        descripcion,
+        monto,
+        metodo_pago,
+        fecha_movimiento
+      });
+      if (error) throw error;
+
+      const modalEl = $('#modalMovimientoCaja');
+      if (modalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+        (bootstrap.Modal.getInstance(modalEl) || bootstrap.Modal.getOrCreateInstance(modalEl)).hide();
+      }
+      toast(tipo === 'egreso' ? `Gasto anotado (−${fmt(monto)}) ✅` : `Ingreso anotado (+${fmt(monto)}) ✅`, 'success');
+      await loadMovimientosCaja();
+    } catch (err) {
+      toast('Error al guardar movimiento: ' + (err?.message || 'Desconocido'), 'danger');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+    }
+  });
 }
 
 // Inicialización de la sesión al cargar el archivo

@@ -66,6 +66,7 @@
         <ul class="nav nav-pills flex-wrap" id="adminTabs">
           <li class="nav-item"><button class="nav-link active" data-target="tabPedidos"><i class="bi bi-graph-up-arrow me-1"></i> Ventas</button></li>
           <li class="nav-item"><button class="nav-link" data-target="tabProductos"><i class="bi bi-box-seam me-1"></i> Productos</button></li>
+          <li class="nav-item"><button class="nav-link" data-target="tabGastos"><i class="bi bi-wallet-fill me-1"></i> Gastos del Día</button></li>
           <li class="nav-item"><button class="nav-link" data-target="tabCaja"><i class="bi bi-cash-stack me-1"></i> Cierre de Caja</button></li>
           <li class="nav-item"><button class="nav-link" data-target="tabPOS"><i class="bi bi-qr-code-scan me-1"></i> POS Físico</button></li>
           <li class="nav-item"><button class="nav-link" data-target="tabVentaExpress"><i class="bi bi-lightning-charge-fill me-1"></i> Venta Rápida</button></li>
@@ -218,6 +219,33 @@
             <div class="kpi-value" id="cajaBanco">S/ 0.00</div>
             <div class="small mt-2 opacity-75" id="cajaBancoCount">0 pedidos</div>
           </div>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4" id="cajaBalanceNetoBox">
+        <div class="col-6 col-md-3">
+          <div class="card border-0 shadow-sm h-100"><div class="card-body py-3">
+            <div class="small text-muted fw-semibold">Pista / Extra (+)</div>
+            <div class="fs-5 fw-bold text-success" id="cajaExtraIngresos">S/ 0.00</div>
+          </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card border-0 shadow-sm h-100"><div class="card-body py-3">
+            <div class="small text-muted fw-semibold">Gastos del período (−)</div>
+            <div class="fs-5 fw-bold text-danger" id="cajaTotalGastos">S/ 0.00</div>
+          </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card border-0 shadow-sm h-100"><div class="card-body py-3">
+            <div class="small text-muted fw-semibold">Efectivo real en caja</div>
+            <div class="fs-5 fw-bold text-dark" id="cajaEfectivoNeto">S/ 0.00</div>
+          </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card border-0 shadow-sm h-100"><div class="card-body py-3">
+            <div class="small text-muted fw-semibold">Saldo Libre Total</div>
+            <div class="fs-5 fw-bold text-primary" id="cajaSaldoNetoTotal">S/ 0.00</div>
+          </div></div>
         </div>
       </div>
 
@@ -413,6 +441,113 @@
                   <i class="bi bi-phone-fill me-2"></i>COBRAR YAPE / DIGITAL
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PESTAÑA: GASTOS E INGRESOS DEL DÍA (OPTIMIZADO PARA CELULAR) -->
+    <div id="tabGastos" class="d-none">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+          <h4 class="fw-bold mb-0"><i class="bi bi-wallet-fill text-danger me-2"></i>Gastos e Ingresos del Día</h4>
+          <p class="text-muted small mb-0">Anota en segundos tus gastos y ventas en pista para ver cuánto queda libre</p>
+        </div>
+        <div class="btn-group filter-group" role="group" id="gastosPeriodFilter">
+          <button type="button" class="btn filter-btn active" data-period="hoy">Hoy</button>
+          <button type="button" class="btn filter-btn" data-period="semana">Semana</button>
+          <button type="button" class="btn filter-btn" data-period="mes">Mes</button>
+        </div>
+      </div>
+
+      <!-- BOTONES GRANDES PARA CELULAR -->
+      <div class="row g-2 mb-4">
+        <div class="col-12 col-sm-5 d-grid">
+          <button type="button" class="btn btn-danger btn-lg fw-bold shadow-sm py-3 gastos-big-btn" id="btnNuevoGastoDia">
+            <i class="bi bi-dash-circle-fill me-2"></i>Anotar Gasto del Día
+          </button>
+        </div>
+        <div class="col-12 col-sm-4 d-grid">
+          <button type="button" class="btn btn-success btn-lg fw-bold shadow-sm py-3 gastos-big-btn" id="btnNuevoIngresoDia">
+            <i class="bi bi-plus-circle-fill me-2"></i>Venta en Pista / Ingreso
+          </button>
+        </div>
+        <div class="col-12 col-sm-3 d-grid">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-lg fw-bold py-3 d-flex align-items-center justify-content-center" id="btnCompartirResumenWa">
+            <i class="bi bi-whatsapp me-2"></i>Enviar resumen
+          </a>
+        </div>
+      </div>
+
+      <!-- RESUMEN EN 3 TARJETAS CLARAS -->
+      <div class="row g-3 mb-3">
+        <div class="col-12 col-md-4">
+          <div class="kpi-card kpi-green">
+            <div class="kpi-icon"><i class="bi bi-arrow-down-circle-fill"></i></div>
+            <div class="kpi-label">Entró al negocio</div>
+            <div class="kpi-value" id="gastosTotalIngresos">S/ 0.00</div>
+            <div class="small mt-2 opacity-75" id="gastosIngresosDetalle">Tienda: S/ 0.00 · Pista: S/ 0.00</div>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="kpi-card gastos-kpi-egreso">
+            <div class="kpi-icon"><i class="bi bi-arrow-up-circle-fill"></i></div>
+            <div class="kpi-label">Salió en gastos</div>
+            <div class="kpi-value" id="gastosTotalEgresos">S/ 0.00</div>
+            <div class="small mt-2 opacity-75" id="gastosEgresosCount">0 gastos anotados</div>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="kpi-card kpi-blue" id="gastosCardNeto">
+            <div class="kpi-icon"><i class="bi bi-piggy-bank-fill"></i></div>
+            <div class="kpi-label">Queda libre (Neto)</div>
+            <div class="kpi-value" id="gastosSaldoNeto">S/ 0.00</div>
+            <div class="small mt-2 opacity-75" id="gastosNetoSub">Ingresos menos gastos del período</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CUADRE DE EFECTIVO EN MANO VS DIGITAL -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body py-3">
+          <div class="row g-2 text-center text-md-start align-items-center">
+            <div class="col-6 border-end">
+              <div class="small text-muted fw-semibold"><i class="bi bi-cash-coin text-success me-1"></i>Efectivo real en mano</div>
+              <div class="fs-4 fw-bold text-dark" id="gastosEfectivoMano">S/ 0.00</div>
+            </div>
+            <div class="col-6">
+              <div class="small text-muted fw-semibold"><i class="bi bi-phone text-primary me-1"></i>Digital (Yape / Banco)</div>
+              <div class="fs-4 fw-bold text-primary" id="gastosDigitalNeto">S/ 0.00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- MOVIMIENTOS REGISTRADOS (TARJETAS MÓVILES) -->
+        <div class="col-lg-8">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-list-ul me-1"></i>Movimientos registrados</h6>
+                <div class="btn-group btn-group-sm" id="gastosTipoFiltro">
+                  <button type="button" class="btn btn-outline-dark active" data-tipo="todos">Todos</button>
+                  <button type="button" class="btn btn-outline-danger" data-tipo="egreso">Solo Gastos</button>
+                  <button type="button" class="btn btn-outline-success" data-tipo="ingreso">Solo Ingresos</button>
+                </div>
+              </div>
+              <div id="listaMovimientosCaja" class="d-flex flex-column gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESUMEN POR CATEGORÍA -->
+        <div class="col-lg-4">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <h6 class="fw-bold mb-3"><i class="bi bi-pie-chart-fill text-warning me-1"></i>¿En qué se gastó más?</h6>
+              <div id="gastosCategoriasBreakdown" class="small text-muted">Sin gastos registrados en este período.</div>
             </div>
           </div>
         </div>
@@ -714,6 +849,66 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: REGISTRAR GASTO / INGRESO DEL DÍA -->
+<div class="modal fade" id="modalMovimientoCaja" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-dark text-white" id="modalMovHeader">
+        <h5 class="modal-title fw-bold mb-0" id="modalMovTitulo"><i class="bi bi-wallet2 me-2"></i>Anotar Gasto del Día</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <form id="formMovimientoCaja">
+        <div class="modal-body p-4">
+          <input type="hidden" id="movTipo" value="egreso">
+
+          <div class="btn-group w-100 mb-3" role="group">
+            <button type="button" class="btn btn-danger fw-bold active" id="movTipoGastoBtn"><i class="bi bi-dash-circle me-1"></i>Gasto (Salida)</button>
+            <button type="button" class="btn btn-outline-success fw-bold" id="movTipoIngresoBtn"><i class="bi bi-plus-circle me-1"></i>Venta / Ingreso</button>
+          </div>
+
+          <div class="mb-3">
+            <label for="movMonto" class="form-label small fw-bold">¿Cuánto dinero fue? (S/) *</label>
+            <div class="input-group input-group-lg">
+              <span class="input-group-text fw-bold">S/</span>
+              <input type="number" class="form-control fw-bold fs-4" id="movMonto" step="0.10" min="0.10" max="999999.99" inputmode="decimal" placeholder="0.00" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Categoría rápida (toca una)</label>
+            <div class="d-flex flex-wrap gap-1 mb-2" id="movCategoriaChips"></div>
+            <input type="text" class="form-control form-control-sm" id="movCategoria" maxlength="50" placeholder="O escribe categoría..." required>
+          </div>
+
+          <div class="mb-3">
+            <label for="movDescripcion" class="form-label small fw-bold" id="movDescLabel">¿En qué se gastó? *</label>
+            <input type="text" class="form-control" id="movDescripcion" maxlength="180" placeholder="Ej. 2 sacos de harina, levadura y bolsas" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold">¿Cómo se pagó / cobró?</label>
+            <input type="hidden" id="movMetodoPago" value="Efectivo">
+            <div class="row g-2" id="movMetodoGroup">
+              <div class="col-4 d-grid"><button type="button" class="btn btn-dark btn-sm fw-bold py-2 active" data-metodo="Efectivo">💵 Efectivo</button></div>
+              <div class="col-4 d-grid"><button type="button" class="btn btn-outline-secondary btn-sm fw-bold py-2" data-metodo="Yape / Plin">📱 Yape/Plin</button></div>
+              <div class="col-4 d-grid"><button type="button" class="btn btn-outline-secondary btn-sm fw-bold py-2" data-metodo="Transferencia / Banco">🏦 Banco</button></div>
+            </div>
+          </div>
+
+          <div class="mb-1">
+            <label for="movFecha" class="form-label small fw-bold">Fecha</label>
+            <input type="date" class="form-control form-control-sm" id="movFecha" required>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-danger fw-bold rounded-pill px-4" id="btnGuardarMovimiento">Guardar movimiento</button>
+        </div>
+      </form>
     </div>
   </div>
 </div>
