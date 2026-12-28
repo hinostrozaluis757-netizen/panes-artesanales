@@ -660,11 +660,9 @@ function renderUbicacion(negocio, waUrl) {
   const direccion = String(negocio?.direccion || '').trim();
   const nombreNegocio = String(negocio?.nombre || 'Nuestra Tienda').trim();
   const mapa = analizarUrlMapaTienda(negocio?.google_maps_url || '');
-  const kicker = $('#localesKicker');
   const titulo = $('#localesTitulo');
 
   if (mapa.modo === 'embed') {
-    if (kicker) kicker.textContent = 'Ubicación Exacta';
     if (titulo) titulo.textContent = 'Visítanos en Nuestro Local';
     container.innerHTML = `
       <div class="col-lg-8">
@@ -683,7 +681,6 @@ function renderUbicacion(negocio, waUrl) {
   }
 
   if (mapa.modo === 'link') {
-    if (kicker) kicker.textContent = 'Ubicación Exacta';
     if (titulo) titulo.textContent = 'Cómo Llegar a Nuestro Local';
     container.innerHTML = `
       <div class="col-lg-8">
@@ -703,7 +700,6 @@ function renderUbicacion(negocio, waUrl) {
   }
 
   if (direccion) {
-    if (kicker) kicker.textContent = 'Ubicación Exacta';
     if (titulo) titulo.textContent = 'Dirección del Local';
     container.innerHTML = `
       <div class="col-lg-8">
@@ -720,7 +716,6 @@ function renderUbicacion(negocio, waUrl) {
     return;
   }
 
-  if (kicker) kicker.textContent = 'Modalidad de Atención';
   if (titulo) titulo.textContent = 'Pedidos y Entregas';
   container.innerHTML = `
     <div class="col-lg-8">
@@ -958,7 +953,6 @@ function hidratarDOM(negocio) {
   if (heroSection) heroSection.classList.add('is-hydrated');
 
   // 5. Encabezado del catálogo (sin sembrar categoriasDefault; las pestañas se generan de los productos reales)
-  if ($('#cartaSubtitulo')) $('#cartaSubtitulo').textContent = plantilla.cartaSubtitulo;
   if ($('#cartaTitulo')) $('#cartaTitulo').textContent = plantilla.cartaTitulo;
   renderCategoryPills([], plantilla);
 
