@@ -2148,6 +2148,12 @@ if ($('#formEliminarNegocio')) {
 let iaHistorialChat = [];
 let iaConsultaEnCurso = false;
 
+function formatearTextoChatIASeguro(texto) {
+  return esc(String(texto || ''))
+    .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`\n]+)`/g, '<code class="px-1 rounded bg-light text-dark border">$1</code>');
+}
+
 function agregarBurbujaChatIA(role, texto, acciones = []) {
   const box = $('#iaChatMessages');
   if (!box) return;
@@ -2168,7 +2174,11 @@ function agregarBurbujaChatIA(role, texto, acciones = []) {
 
   const bodyDiv = document.createElement('div');
   bodyDiv.style.whiteSpace = 'pre-wrap';
-  bodyDiv.textContent = String(texto || '');
+  if (isUser) {
+    bodyDiv.textContent = String(texto || '');
+  } else {
+    bodyDiv.innerHTML = formatearTextoChatIASeguro(texto);
+  }
   wrap.appendChild(bodyDiv);
 
   box.appendChild(wrap);

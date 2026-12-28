@@ -3,8 +3,115 @@
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.120.0';
 import { buildCorsHeaders, jsonResponse } from '../_shared/cors.ts';
 
-const GEMINI_MODEL = 'gemini-2.5-flash';
-const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+const GEMINI_BASE_MODELS = [
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-2.0-flash'
+];
+const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function descubrirModelosFlashDisponibles(geminiKey: string): Promise<string[]> {
+  try {
+    const resp = await fetch(`${GEMINI_API_BASE}?key=${encodeURIComponent(geminiKey)}`, {
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!resp.ok) return [];
+    const data = await resp.json().catch(() => ({}));
+    const models = Array.isArray(data?.models) ? data.models : [];
+    return models
+      .filter((m: Record<string, unknown>) => {
+        const name = String(m?.name || '').toLowerCase();
+        const methods = Array.isArray(m?.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
+        return (
+          methods.includes('generateContent') &&
+          name.includes('flash') &&
+          !name.includes('image') &&
+          !name.includes('tts') &&
+          !name.includes('audio') &&
+          !name.includes('live') &&
+          !name.includes('robotics')
+        );
+      })
+      .map((m: Record<string, unknown>) => String(m.name || '').replace(/^models\//, ''))
+      .filter(Boolean)
+      .sort((a: string, b: string) => b.localeCompare(a));
+  } catch {
+    return [];
+  }
+}
+
+async function llamarGeminiConRespaldo(
+  geminiKey: string,
+  payload: Record<string, unknown>
+): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; error: string }> {
+  const tried = new Set<string>();
+  const queue = [...GEMINI_BASE_MODELS];
+  let ultimoStatus = 0;
+  let ultimoMensaje = '';
+  let yaDescubrio = false;
+
+  const intentarModelo = async (modelo: string) => {
+    try {
+      const resp = await fetch(`${GEMINI_API_BASE}/${encodeURIComponent(modelo)}:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(18000)
+      });
+      const json = await resp.json().catch(() => ({}));
+      return { ok: resp.ok, status: resp.status, json };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Timeout al conectar con Gemini.';
+      return { ok: false, status: 504, json: { error: { message: msg } } };
+    }
+  };
+
+  for (let i = 0; i < queue.length; i++) {
+    const modelo = queue[i];
+    if (!modelo || tried.has(modelo)) continue;
+    tried.add(modelo);
+
+    let res = await intentarModelo(modelo);
+    // Un reintento breve solo en el modelo principal si hay pico temporal de demanda
+    if (i === 0 && (res.status === 503 || res.status === 429)) {
+      await sleep(700);
+      res = await intentarModelo(modelo);
+    }
+
+    if (res.ok) {
+      return { ok: true, data: res.json as Record<string, unknown> };
+    }
+
+    ultimoStatus = res.status;
+    ultimoMensaje = String(res.json?.error?.message || `Error Gemini API (${res.status})`);
+
+    if (![404, 429, 500, 503, 504].includes(res.status)) {
+      break;
+    }
+
+    // Si los modelos base fallan por alta demanda o deprecación, descubrir una vez modelos Flash activos
+    if (!yaDescubrio && i === queue.length - 1) {
+      yaDescubrio = true;
+      const descubiertos = await descubrirModelosFlashDisponibles(geminiKey);
+      for (const d of descubiertos) {
+        if (!tried.has(d) && !queue.includes(d)) {
+          queue.push(d);
+          if (queue.length >= 6) break;
+        }
+      }
+    }
+  }
+
+  if (ultimoStatus === 503 || ultimoStatus === 429 || /high demand|overloaded|quota/i.test(ultimoMensaje)) {
+    return {
+      ok: false,
+      error: 'Los servidores de Gemini tienen alta demanda en este momento (incluso en los modelos de respaldo). Intenta nuevamente en unos segundos.'
+    };
+  }
+  return { ok: false, error: ultimoMensaje || 'No se pudo conectar con Gemini API.' };
+}
 
 const TIPOS_VALIDOS = new Set([
   'panaderia', 'botica', 'restaurante', 'ferreteria', 'ropa', 'general',
@@ -95,7 +202,7 @@ const TOOL_DECLARATIONS = [
         slug_o_id: { type: 'STRING', description: 'Slug o UUID de la tienda a modificar.' },
         datos: {
           type: 'OBJECT',
-          description: 'Campos de public.negocios a actualizar: nombre, whatsapp, email_contacto, tipo_negocio, direccion, google_maps_url, hero_titulo_custom, hero_subtitulo_custom, hero_foco, hero_overlay (0-80), color_primario, color_secundario.'
+          description: 'Campos de public.negocios a actualizar: nombre, whatsapp, email_contacto, tipo_negocio, direccion, google_maps_url, logo_url (URL https o null para restaurar ícono por defecto), hero_imagen_url (URL o null), hero_titulo_custom, hero_subtitulo_custom, hero_foco, hero_overlay (0-80), color_primario (Hex o null para colores del giro), color_secundario (Hex o null).'
         },
         gobierno: {
           type: 'OBJECT',
@@ -105,6 +212,19 @@ const TOOL_DECLARATIONS = [
           type: 'OBJECT',
           description: 'Métodos de pago: pago_titular_nombre, pago_yape_numero (9 digits starting with 9), pago_plin_numero (9 digits), pago_yape_qr_url, pago_banco_bcp_cuenta, pago_banco_bcp_cci (20 digits), pago_banco_bbva_cuenta, pago_banco_bbva_cci (20 digits).'
         }
+      },
+      required: ['slug_o_id']
+    }
+  },
+  {
+    name: 'restaurar_cambio_negocio',
+    description: 'Revierte cambios recientes de una tienda usando el historial real de logs_auditoria (antes -> despues), o quita logo y colores personalizados para volver a su diseño original por defecto.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        slug_o_id: { type: 'STRING', description: 'Slug o UUID de la tienda a restaurar.' },
+        modo: { type: 'STRING', description: 'ultimo_cambio (deshace la última edición en logs_auditoria), pasos_atras (retrocede N ediciones usando pasos), o volver_a_original_por_defecto (pone logo_url=null, color_primario=null, color_secundario=null).' },
+        pasos: { type: 'INTEGER', description: 'Cuando modo sea pasos_atras, cuántas ediciones retroceder (1 a 5, default 1).' }
       },
       required: ['slug_o_id']
     }
@@ -190,7 +310,7 @@ Reglas clave del sistema:
    - Hero título: directo y aspiracional (5-8 palabras). Hero subtítulo: propuesta de valor + entrega rápida.
    - Logos: elige un estilo acorde al rubro (panaderia/cafeteria -> circular o emblema; ropa/libreria -> monograma o minimalista; minimarket/ferreteria/botica -> duotono o minimalista) con colores armoniosos y buen contraste. Usa la herramienta sugerir_y_generar_logo.
    - Productos: nombres claros, presentación específica ("Bolsa x 6 unid.", "250 ml"), descripciones persuasivas enfocadas en beneficio/sabor/calidad (25-120 caracteres), solo 1 etiqueta_destacada en los productos estrella, y precio_anterior realista solo si hay promoción.
-5. Seguridad y veracidad: NUNCA inventes UUIDs ni digas que hiciste un cambio sin haber llamado antes a la herramienta correspondiente y recibido éxito. Si falta un dato obligatorio (como el correo o contraseña al crear una tienda nueva, salvo que el usuario ya lo dio), pídelo de forma breve y clara antes de llamar crear_negocio_completo.
+5. Seguridad, restauración y veracidad: NUNCA inventes UUIDs ni digas que hiciste un cambio sin haber llamado antes a la herramienta correspondiente y recibido éxito. Si falta un dato obligatorio (como el correo o contraseña al crear una tienda nueva, salvo que el usuario ya lo dio), pídelo de forma breve y clara antes de llamar crear_negocio_completo. Si el usuario pide "ponle a la normalidad", "como estaba antes", "deshacer", "revertir" o "quitar el logo generado", NUNCA generes otro logo nuevo con sugerir_y_generar_logo: usa restaurar_cambio_negocio (o revisar consultar_auditoria para restaurar exactamente los valores "antes").
 6. Responde siempre en español claro, conciso y estructurado con viñetas de lo ejecutado.`;
 
 async function resolverNegocio(adminClient: SupabaseClient, slugOId: string) {
@@ -346,6 +466,66 @@ async function ejecutarTool(
     return { ok: true, resultado: data };
   }
 
+  if (name === 'restaurar_cambio_negocio') {
+    const neg = await resolverNegocio(adminClient, String(args.slug_o_id || ''));
+    if (!neg) return { ok: false, error: 'Negocio no encontrado.' };
+
+    const modo = String(args.modo || 'ultimo_cambio').trim().toLowerCase();
+    if (modo === 'volver_a_original_por_defecto') {
+      const { data, error } = await userClient.rpc('superadmin_guardar_negocio_completo', {
+        p_negocio_id: neg.id,
+        p_payload: {
+          datos: {
+            logo_url: null,
+            color_primario: null,
+            color_secundario: null
+          }
+        }
+      });
+      if (error) return { ok: false, error: error.message };
+      mutated.flag = true;
+      return { ok: true, restaurado: { logo_url: null, color_primario: null, color_secundario: null }, resultado: data };
+    }
+
+    const pasos = modo === 'pasos_atras'
+      ? Math.min(5, Math.max(1, Number(args.pasos || 1)))
+      : 1;
+
+    const { data: logs, error: logErr } = await adminClient
+      .from('logs_auditoria')
+      .select('id, created_at, detalles')
+      .eq('accion', 'EDITAR_NEGOCIO')
+      .eq('entidad', 'negocios')
+      .eq('entidad_id', String(neg.id))
+      .order('created_at', { ascending: false })
+      .limit(pasos);
+
+    if (logErr) return { ok: false, error: logErr.message };
+    if (!logs || !logs.length) {
+      return { ok: false, error: 'No hay ediciones previas registradas en auditoría para revertir.' };
+    }
+
+    const datosRestaurar: Record<string, unknown> = {};
+    for (const row of logs) {
+      const antes = (row?.detalles as Record<string, unknown>)?.antes;
+      if (antes && typeof antes === 'object' && !Array.isArray(antes)) {
+        Object.assign(datosRestaurar, antes as Record<string, unknown>);
+      }
+    }
+
+    if (!Object.keys(datosRestaurar).length) {
+      return { ok: false, error: 'Los registros de auditoría no contienen valores previos para restaurar.' };
+    }
+
+    const { data, error } = await userClient.rpc('superadmin_guardar_negocio_completo', {
+      p_negocio_id: neg.id,
+      p_payload: { datos: datosRestaurar }
+    });
+    if (error) return { ok: false, error: error.message };
+    mutated.flag = true;
+    return { ok: true, pasos_revertidos: logs.length, restaurado: datosRestaurar, resultado: data };
+  }
+
   if (name === 'cambiar_estado_negocio') {
     const neg = await resolverNegocio(adminClient, String(args.slug_o_id || ''));
     if (!neg) return { ok: false, error: 'Negocio no encontrado.' };
@@ -496,22 +676,18 @@ Deno.serve(async (req: Request) => {
     let finalReply = '';
 
     for (let step = 0; step < 6; step++) {
-      const gemResp = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(geminiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-          contents,
-          tools: [{ functionDeclarations: TOOL_DECLARATIONS }],
-          generationConfig: { temperature: 0.35, maxOutputTokens: 1600 }
-        })
+      const gemRes = await llamarGeminiConRespaldo(geminiKey, {
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents,
+        tools: [{ functionDeclarations: TOOL_DECLARATIONS }],
+        generationConfig: { temperature: 0.35, maxOutputTokens: 1600 }
       });
 
-      const gemJson = await gemResp.json().catch(() => ({}));
-      if (!gemResp.ok) {
-        const msg = gemJson?.error?.message || `Error Gemini API (${gemResp.status})`;
-        return jsonResponse(req, { error: msg }, 502, 'POST, OPTIONS');
+      if (!gemRes.ok) {
+        return jsonResponse(req, { error: gemRes.error }, 502, 'POST, OPTIONS');
       }
+
+      const gemJson = gemRes.data;
 
       const candidate = gemJson?.candidates?.[0];
       const parts = Array.isArray(candidate?.content?.parts) ? candidate.content.parts : [];
